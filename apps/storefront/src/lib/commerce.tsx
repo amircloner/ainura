@@ -26,6 +26,7 @@ import {
   unsettledZarinpalSession,
 } from "./payment"
 import { isValidEmail } from "./profile"
+import { demoShippingOptions } from "./checkout"
 
 type CartLine = {
   id: string
@@ -60,6 +61,25 @@ export function customerContactEmail(
   const email = customer?.metadata?.contact_email
   if (typeof email === "string" && isValidEmail(email)) return email.trim()
   return contactEmail(customer?.email)
+}
+
+export async function checkoutShippingOptions(
+  cartId: string | undefined,
+  subtotal: number
+) {
+  if (!cartId) return demoShippingOptions(subtotal)
+
+  const { shipping_options } = await sdk.store.fulfillment.listCartOptions({
+    cart_id: cartId,
+  })
+  return shipping_options.map(({ id, name, amount }) => ({ id, name, amount }))
+}
+
+export async function checkoutPaymentOptions(regionId: string) {
+  const { payment_providers } = await sdk.store.payment.listPaymentProviders({
+    region_id: regionId,
+  })
+  return paymentMethods(payment_providers.map(({ id }) => id))
 }
 
 function useCommerceState(
@@ -107,7 +127,7 @@ function useCommerceState(
     const saved = readLocal<string | null>(cartKey, null)
     if (saved) {
       sdk.store.cart
-        .retrieve(saved)
+        .retrieve(saved, { fields: "+shipping_methods.name" })
         .then(({ cart }) => {
           if (!active || readLocal(cartKey, null) !== saved) return
           if (!cart.completed_at && cart.items?.length)
@@ -468,15 +488,7 @@ function useCommerceState(
 
   async function prepareCheckout(email: string, address: Address) {
     return run(async () => {
-      if (isDemoCart)
-        return [
-          {
-            id: "demo-standard",
-            name: "ارسال عادی",
-            amount: subtotal >= 2_500_000 ? 0 : 85000,
-          },
-          { id: "demo-express", name: "ارسال اکسپرس", amount: 145000 },
-        ]
+      if (isDemoCart) return
       if (!liveCart) throw new Error("سبد خرید خالی است.")
       const { cart: updated } = await sdk.store.cart.update(liveCart.id, {
         email,
@@ -484,31 +496,42 @@ function useCommerceState(
         billing_address: address,
       })
       rememberCart(updated)
-      const { shipping_options } = await sdk.store.fulfillment.listCartOptions({
-        cart_id: updated.id,
-      })
-      return shipping_options.map(({ id, name, amount }) => ({
-        id,
-        name,
-        amount,
-      }))
     })
   }
 
   async function chooseShipping(id: string) {
     return run(async () => {
-      if (isDemoCart) return [{ id: "demo", name: "پرداخت آزمایشی" }]
+      if (isDemoCart) return
       if (!liveCart) throw new Error("سبد خرید خالی است.")
       const { cart: updated } = await sdk.store.cart.addShippingMethod(
         liveCart.id,
-        { option_id: id }
+        { option_id: id },
+        { fields: "+shipping_methods.name" }
       )
       rememberCart(updated)
-      const { payment_providers } =
-        await sdk.store.payment.listPaymentProviders({
-          region_id: updated.region_id!,
+    })
+  }
+
+  async function applyGiftCard(code: string) {
+    await run(async () => {
+      if (!liveCart?.items?.length)
+        throw new Error("کارت هدیه در خرید آزمایشی قابل استفاده نیست.")
+      const { cart: updated } = await sdk.client
+        .fetch<HttpTypes.StoreCartResponse>(
+          `/store/carts/${liveCart.id}/gift-cards`,
+          {
+            method: "POST",
+            body: { code },
+            query: { fields: "+shipping_methods.name" },
+          }
+        )
+        .catch((error: unknown) => {
+          if ((error as { status?: number })?.status === 404)
+            throw new Error("کارت هدیه پیدا نشد یا این سرویس در دسترس نیست.")
+          throw error
         })
-      return paymentMethods(payment_providers.map(({ id }) => id))
+      rememberCart(updated)
+      setNotice("کارت هدیه اعمال شد.")
     })
   }
 
@@ -519,8 +542,7 @@ function useCommerceState(
 
   // A lost completion response can hide a placed order.
   const placedAfterFailure = async (cartId: string) => {
-    if (!(await sdk.store.cart.retrieve(cartId)).cart.completed_at)
-      return false
+    if (!(await sdk.store.cart.retrieve(cartId)).cart.completed_at) return false
     rememberCart(null)
     return true
   }
@@ -560,7 +582,7 @@ function useCommerceState(
     })
   }
 
-  async function completeCheckout(provider: string) {
+  async function completeCheckout(provider: string | null) {
     return run(async () => {
       if (!cart.length) throw new Error("سبد خرید خالی است.")
       if (isDemoCart) {
@@ -569,13 +591,19 @@ function useCommerceState(
         return `DEMO-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
       }
       if (!liveCart) throw new Error("سبد خرید خالی است.")
-      if (!paymentMethodName(provider))
-        throw new Error("روش پرداخت پشتیبانی نمی‌شود.")
       const current = (await sdk.store.cart.retrieve(liveCart.id)).cart
-      if (provider !== ZARINPAL)
+      if (provider === null) {
+        if (current.total !== 0)
+          throw new Error(
+            "مبلغ سفارش تغییر کرده است. روش پرداخت را دوباره انتخاب کنید."
+          )
+      } else if (!paymentMethodName(provider)) {
+        throw new Error("روش پرداخت پشتیبانی نمی‌شود.")
+      } else if (provider !== ZARINPAL) {
         await sdk.store.payment.initiatePaymentSession(current, {
           provider_id: provider,
         })
+      }
       try {
         const result = await sdk.store.cart.complete(current.id)
         if (result.type === "order") return finishOrder(result.order)
@@ -599,6 +627,7 @@ function useCommerceState(
     notice,
     catalog,
     cart,
+    checkoutCart: liveCart,
     wishlist,
     customer,
     isCartOpen,
@@ -615,6 +644,7 @@ function useCommerceState(
     updateQuantity,
     toggleWishlist,
     applyCoupon,
+    applyGiftCard,
     completeOtpLogin,
     logout,
     changeAddress,

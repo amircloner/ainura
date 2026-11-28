@@ -1,12 +1,47 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { formatPrice, reviewStats, toPersian } from "../format.ts"
+import { demoDeliveryDays, demoShippingOptions } from "../checkout.ts"
+import {
+  cartPriceBreakdown,
+  formatPrice,
+  reviewStats,
+  toPersian,
+} from "../format.ts"
 import type { CatalogReview } from "../seed-data.ts"
 
 test("formatPrice formats Toman and converts Rial values to Toman", () => {
   assert.equal(formatPrice(1_690_000), "۱٬۶۹۰٬۰۰۰ تومان")
   assert.equal(formatPrice(16_900_000, "irr"), "۱٬۶۹۰٬۰۰۰ تومان")
   assert.equal(toPersian("36 - 41"), "۳۶ - ۴۱")
+})
+
+test("cart summary combines sale and coupon savings without changing subtotal", () => {
+  const lines = [
+    { quantity: 2, variant: { originalPrice: 100, price: 80 } },
+    { quantity: 1, variant: { originalPrice: 20, price: 30 } },
+  ]
+  assert.deepEqual(cartPriceBreakdown(lines, 190, 15), {
+    beforeDiscount: 230,
+    savings: 55,
+  })
+})
+
+test("demo shipping quotes and dates distinguish standard from next-day express", () => {
+  assert.deepEqual(
+    demoShippingOptions(2_499_999).map(({ amount }) => amount),
+    [85_000, 145_000]
+  )
+  assert.deepEqual(
+    demoShippingOptions(2_500_000).map(({ amount }) => amount),
+    [0, 145_000]
+  )
+  const start = Date.UTC(2026, 10, 28, 21, 30)
+  const standard = demoDeliveryDays(start, false)
+  assert.equal(standard.length, 8)
+  assert.equal(standard[0].toISOString(), "2026-12-01T21:30:00.000Z")
+  assert.deepEqual(demoDeliveryDays(start, true), [
+    new Date("2026-11-29T21:30:00.000Z"),
+  ])
 })
 
 test("reviewStats computes rating distribution and recommendation rate", () => {

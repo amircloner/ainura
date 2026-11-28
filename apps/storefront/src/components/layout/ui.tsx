@@ -36,6 +36,11 @@ const paths = {
   clock: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2",
   return: "M9 8 4 12l5 4m-5-4h11a5 5 0 0 0 0-10",
   plus: "M12 5v14M5 12h14",
+  minus: "M5 12h14",
+  trash: "M4 7h16m-14 0 1 14h10l1-14M9 7V3h6v4M10 10v7m4-7v7",
+  dots: "M12 5h.01M12 12h.01M12 19h.01",
+  shop: "M4 11v9h16v-9M10 20v-5h4v5M3 11l2-7h14l2 7H3Z",
+  info: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v6m0 3h.01",
 } as const
 
 export function Icon({

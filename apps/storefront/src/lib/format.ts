@@ -13,6 +13,25 @@ export function formatPrice(amount: number, currency = "irt") {
   return `${format.format(amount)} ${code.toUpperCase()}`
 }
 
+export function cartPriceBreakdown(
+  lines: {
+    quantity: number
+    variant: { originalPrice: number; price: number }
+  }[],
+  subtotal: number,
+  discount: number
+) {
+  const saleSavings = lines.reduce(
+    (sum, { quantity, variant }) =>
+      sum + Math.max(0, variant.originalPrice - variant.price) * quantity,
+    0
+  )
+  return {
+    beforeDiscount: subtotal + saleSavings,
+    savings: discount + saleSavings,
+  }
+}
+
 export function reviewStats<
   T extends { rating: number; is_recommended?: boolean },
 >(product_id: string, reviews: T[]) {

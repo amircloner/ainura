@@ -1,12 +1,12 @@
-import { CartContents } from "@/components/commerce/cart"
+import { CartPageContents } from "@/components/commerce/cart"
+import "./cart.css"
 
 export const metadata = { title: "سبد خرید" }
 
 export default function CartPage() {
   return (
-    <main className="commerce-page">
-      <h1>سبد خرید</h1>
-      <CartContents />
+    <main className="ds-cart-page">
+      <CartPageContents />
     </main>
   )
 }

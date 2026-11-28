@@ -10,6 +10,8 @@ export function Footer() {
   const [expanded, setExpanded] = useState(false)
   const isHome = pathname === "/"
 
+  if (pathname === "/cart" || pathname === "/checkout/shipping" || pathname === "/checkout/payment") return null
+
   return (
     <footer className="ds-footer">
       <div className="ds-footer-top">

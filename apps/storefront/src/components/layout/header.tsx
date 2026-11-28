@@ -16,7 +16,7 @@ export function Header({
   products: CatalogProduct[]
   brands: CatalogBrand[]
 }) {
-  const { cart, customer, wishlist, openCart } = useCommerce()
+  const { cart, customer, wishlist, openCart, isDemoCart } = useCommerce()
   const [search, setSearch] = useState(false)
   const [query, setQuery] = useState("")
   const [activeMenuId, setActiveMenuId] = useState<number | null>(null)
@@ -25,6 +25,8 @@ export function Header({
   const router = useRouter()
   const pathname = usePathname()
   const isPdp = /^\/products?\/[^/]+\/?$/.test(pathname)
+  const isCart = pathname === "/cart"
+  const isTwoTier = isPdp || isCart
 
   const categories = categoriesFrom(products)
   const count = cart.reduce((sum, item) => sum + item.quantity, 0)
@@ -95,13 +97,23 @@ export function Header({
     </button>
   ))
 
+  if (pathname === "/checkout/shipping" || pathname === "/checkout/payment") return null
+
   return (
     <header
-      className={isPdp ? "ds-header ds-header-pdp" : "ds-header"}
+      className={`ds-header${isTwoTier ? " ds-header-pdp" : ""}${isCart ? " ds-header-cart" : ""}`}
       ref={headerRef}
       onMouseLeave={() => setActiveMenuId(null)}
     >
-      {isPdp && <div className="ds-pdp-masthead">فروشگاه دیجی‌استایل</div>}
+      {isTwoTier && (
+        <div className="ds-pdp-masthead">
+          {isCart &&
+          (isDemoCart ||
+            Number(process.env.NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD) > 0)
+            ? "همراه با ارسال رایگان"
+            : "فروشگاه دیجی‌استایل"}
+        </div>
+      )}
       <div className="ds-header-inner">
         <div className="ds-header-start">
           <button
@@ -128,7 +140,7 @@ export function Header({
             />
           </Link>
 
-          {isPdp ? (
+          {isTwoTier ? (
             <nav className="ds-nav-tabs" aria-label="استایل‌ها">
               <Link
                 href="/products"
@@ -195,7 +207,10 @@ export function Header({
               aria-label={customer ? "حساب کاربری" : "ورود یا ثبت نام"}
               onClick={closeAll}
             >
-              <Icon name={isPdp && !customer ? "login" : "user"} size={20} />
+              <Icon
+                name={isTwoTier && !customer ? "login" : "user"}
+                size={20}
+              />
               <span>{customer ? "حساب کاربری" : "ورود | ثبت نام"}</span>
             </Link>
 
@@ -220,7 +235,7 @@ export function Header({
                 openCart()
               }}
             >
-              <Icon name={isPdp ? "cart" : "bag"} size={22} />
+              <Icon name={isTwoTier ? "cart" : "bag"} size={22} />
               {count > 0 && (
                 <span className="ds-cart-badge">{number(count)}</span>
               )}
@@ -229,12 +244,21 @@ export function Header({
         </div>
       </div>
 
-      {isPdp && (
+      {isTwoTier && (
         <nav
           className="ds-nav-tabs ds-pdp-categories"
           aria-label="دسته‌بندی‌های دیجی‌استایل"
         >
           {categoryButtons}
+          {isCart && (
+            <Link
+              href="/products?q=دیجیتال"
+              className="ds-nav-tab"
+              onClick={closeAll}
+            >
+              دیجیتال
+            </Link>
+          )}
         </nav>
       )}
 
