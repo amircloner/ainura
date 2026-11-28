@@ -3,12 +3,14 @@
 import Link from "next/link"
 import { useState } from "react"
 import { AddressFields, readAddress } from "@/components/commerce/address"
+import { OrderConfirmation } from "@/components/commerce/checkout"
 import {
   commerceError,
   customerContactEmail,
   useCommerce,
 } from "@/lib/commerce"
 import { formatPrice, toPersian } from "@/lib/format"
+import { ZARINPAL } from "@/lib/payment"
 
 export default function CheckoutPage() {
   const {
@@ -22,6 +24,7 @@ export default function CheckoutPage() {
     prepareCheckout,
     chooseShipping,
     completeCheckout,
+    startZarinpalPayment,
   } = useCommerce()
   const [step, setStep] = useState(0)
   const [shipping, setShipping] = useState<
@@ -54,14 +57,10 @@ export default function CheckoutPage() {
 
   if (confirmation)
     return (
-      <main className="commerce-page">
-        <h1>{demoOrder ? "سفارش آزمایشی تکمیل شد" : "سفارش شما ثبت شد"}</h1>
-        <p>
-          کد پیگیری: <bdi>{toPersian(confirmation)}</bdi>
-        </p>
-        {demoOrder && <p>پرداختی انجام نشد و کالایی ارسال نخواهد شد.</p>}
-        <Link href="/products">بازگشت به فروشگاه</Link>
-      </main>
+      <OrderConfirmation
+        confirmation={confirmation}
+        demoOrder={demoOrder}
+      />
     )
   if (!ready || !cart.length)
     return (
@@ -203,7 +202,11 @@ export default function CheckoutPage() {
                 event.preventDefault()
                 void submit(async () => {
                   setDemoOrder(isDemoCart)
-                  setConfirmation(await completeCheckout(selection))
+                  setConfirmation(
+                    await (selection === ZARINPAL
+                      ? startZarinpalPayment()
+                      : completeCheckout(selection))
+                  )
                 })
               }}
             >
@@ -220,7 +223,11 @@ export default function CheckoutPage() {
                 </label>
               ))}
               <button className="commerce-primary" disabled={busy}>
-                {isDemoCart ? "تکمیل خرید آزمایشی" : "تأیید نهایی سفارش"}
+                {selection === ZARINPAL
+                  ? "ادامه به درگاه پرداخت"
+                  : isDemoCart
+                    ? "تکمیل خرید آزمایشی"
+                    : "تأیید نهایی سفارش"}
               </button>
               <button
                 type="button"

@@ -17,6 +17,14 @@ import {
   type CatalogProduct,
   type CatalogVariant,
 } from "./medusa"
+import {
+  ZARINPAL,
+  gatewayUrl,
+  paymentMethods,
+  paymentMethodName,
+  placedMessage,
+  unsettledZarinpalSession,
+} from "./payment"
 import { isValidEmail } from "./profile"
 
 type CartLine = {
@@ -67,6 +75,7 @@ function useCommerceState(
   const [customer, setCustomer] = useState<HttpTypes.StoreCustomer | null>(null)
   const [localCart, setLocalCart] = useState<CartLine[]>([])
   const [liveCart, setLiveCart] = useState<HttpTypes.StoreCart | null>(null)
+  const [cartReady, setCartReady] = useState(false)
   const [localWishlist, setLocalWishlist] = useState<string[]>([])
   const [remoteWishlist, setRemoteWishlist] = useState<RemoteWishlist>({})
   const [demoPromo, setDemoPromo] = useState(false)
@@ -92,6 +101,7 @@ function useCommerceState(
     setReady(true)
     if (!connected) {
       setAccountReady(true)
+      setCartReady(true)
       return
     }
     const saved = readLocal<string | null>(cartKey, null)
@@ -112,6 +122,11 @@ function useCommerceState(
           )
             localStorage.removeItem(cartKey)
         })
+        .finally(() => {
+          if (active) setCartReady(true)
+        })
+    } else {
+      setCartReady(true)
     }
     if (localStorage.getItem(tokenKey)) {
       sdk.store.customer
@@ -493,10 +508,55 @@ function useCommerceState(
         await sdk.store.payment.listPaymentProviders({
           region_id: updated.region_id!,
         })
-      // ponytail: native system payments only; add provider-specific UI before exposing an online gateway.
-      return payment_providers
-        .filter(({ id }) => id === "pp_system_default")
-        .map(({ id }) => ({ id, name: "پرداخت دستی / هنگام تحویل" }))
+      return paymentMethods(payment_providers.map(({ id }) => id))
+    })
+  }
+
+  const finishOrder = (order: HttpTypes.StoreOrder) => {
+    rememberCart(null)
+    return String(order.display_id ?? order.id)
+  }
+
+  // A lost completion response can hide a placed order.
+  const placedAfterFailure = async (cartId: string) => {
+    if (!(await sdk.store.cart.retrieve(cartId)).cart.completed_at)
+      return false
+    rememberCart(null)
+    return true
+  }
+
+  async function startZarinpalPayment() {
+    return run(async () => {
+      if (!liveCart) throw new Error("سبد خرید خالی است.")
+      const current = (await sdk.store.cart.retrieve(liveCart.id)).cart
+      if (unsettledZarinpalSession(current)) {
+        const result = await sdk.store.cart
+          .complete(current.id)
+          .catch(() => undefined)
+        if (result?.type === "order") return finishOrder(result.order)
+        if (!result && (await placedAfterFailure(current.id)))
+          throw new Error(placedMessage)
+      }
+      const { payment_collection } = await sdk.store.payment
+        .initiatePaymentSession(
+          current,
+          { provider_id: ZARINPAL },
+          {
+            fields:
+              "id,payment_sessions.id,payment_sessions.provider_id,payment_sessions.status,payment_sessions.data",
+          }
+        )
+        .catch((cause: unknown) => {
+          throw new Error(
+            "ارتباط با درگاه پرداخت برقرار نشد. دوباره تلاش کنید.",
+            { cause }
+          )
+        })
+      const url = gatewayUrl(payment_collection)
+      if (!url)
+        throw new Error("ارتباط با درگاه پرداخت برقرار نشد. دوباره تلاش کنید.")
+      window.location.assign(url)
+      return ""
     })
   }
 
@@ -509,16 +569,25 @@ function useCommerceState(
         return `DEMO-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
       }
       if (!liveCart) throw new Error("سبد خرید خالی است.")
-      if (provider !== "pp_system_default")
+      if (!paymentMethodName(provider))
         throw new Error("روش پرداخت پشتیبانی نمی‌شود.")
       const current = (await sdk.store.cart.retrieve(liveCart.id)).cart
-      await sdk.store.payment.initiatePaymentSession(current, {
-        provider_id: provider,
-      })
-      const result = await sdk.store.cart.complete(current.id)
-      if (result.type === "cart") throw new Error(result.error.message)
-      rememberCart(null)
-      return String(result.order.display_id ?? result.order.id)
+      if (provider !== ZARINPAL)
+        await sdk.store.payment.initiatePaymentSession(current, {
+          provider_id: provider,
+        })
+      try {
+        const result = await sdk.store.cart.complete(current.id)
+        if (result.type === "order") return finishOrder(result.order)
+        if (provider !== ZARINPAL) throw new Error(result.error.message)
+      } catch (cause) {
+        if (provider !== ZARINPAL) throw cause
+        if (await placedAfterFailure(current.id))
+          throw new Error(placedMessage, { cause })
+      }
+      throw new Error(
+        "پرداخت تأیید نشد. دوباره تلاش کنید یا روش دیگری انتخاب کنید."
+      )
     })
   }
 
@@ -526,6 +595,7 @@ function useCommerceState(
     busy,
     ready,
     accountReady,
+    cartReady,
     notice,
     catalog,
     cart,
@@ -554,6 +624,7 @@ function useCommerceState(
     prepareCheckout,
     chooseShipping,
     completeCheckout,
+    startZarinpalPayment,
   }
 }
 
