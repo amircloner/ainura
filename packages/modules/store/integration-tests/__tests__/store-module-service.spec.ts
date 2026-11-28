@@ -19,6 +19,10 @@ moduleIntegrationTestRunner<IStoreModuleService>({
           "store",
           "storeCurrency",
           "storeLocale",
+          "storefrontPage",
+          "storefrontPublication",
+          "storefrontSection",
+          "storefrontColor",
         ])
 
         Object.keys(linkable).forEach((key) => {
@@ -51,6 +55,42 @@ moduleIntegrationTestRunner<IStoreModuleService>({
               primaryKey: "id",
               serviceName: "store",
               field: "storeLocale",
+            },
+          },
+          storefrontPage: {
+            id: {
+              linkable: "storefront_page_id",
+              entity: "StorefrontPage",
+              primaryKey: "id",
+              serviceName: "store",
+              field: "storefrontPage",
+            },
+          },
+          storefrontPublication: {
+            id: {
+              linkable: "storefront_publication_id",
+              entity: "StorefrontPublication",
+              primaryKey: "id",
+              serviceName: "store",
+              field: "storefrontPublication",
+            },
+          },
+          storefrontSection: {
+            id: {
+              linkable: "storefront_section_id",
+              entity: "StorefrontSection",
+              primaryKey: "id",
+              serviceName: "store",
+              field: "storefrontSection",
+            },
+          },
+          storefrontColor: {
+            id: {
+              linkable: "storefront_color_id",
+              entity: "StorefrontColor",
+              primaryKey: "id",
+              serviceName: "store",
+              field: "storefrontColor",
             },
           },
         })

@@ -17,6 +17,8 @@ const StorefrontSection = model
       "two_banner",
       "four_banner",
       "trust_badges",
+      "rich_text",
+      "image",
     ]),
     title: model.text().searchable().translatable().nullable(),
     href: model.text().nullable(),

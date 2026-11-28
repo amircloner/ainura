@@ -1,6 +1,6 @@
 "use client"
 
-import type { HttpTypes } from "@medusajs/types"
+import type { HttpTypes, StoreTypes } from "@medusajs/types"
 import {
   createContext,
   useContext,
@@ -27,6 +27,7 @@ import {
 } from "./payment"
 import { isValidEmail } from "./profile"
 import { demoShippingOptions } from "./checkout"
+import { STOREFRONT_TEMPLATE_BOOTSTRAP } from "./storefront-bootstrap"
 
 type CartLine = {
   id: string
@@ -658,22 +659,30 @@ function useCommerceState(
   }
 }
 
-const CommerceContext = createContext<ReturnType<
-  typeof useCommerceState
-> | null>(null)
+const CommerceContext = createContext<
+  | (ReturnType<typeof useCommerceState> & {
+      storefrontContent: HttpTypes.StoreStorefrontContentResponse
+      contentTime: number
+    })
+  | null
+>(null)
 
 export function CommerceProvider({
   catalog,
   colorMap = {},
+  storefrontContent,
+  contentTime,
   children,
 }: {
   catalog: CatalogProduct[]
   colorMap?: Record<string, string>
+  storefrontContent: HttpTypes.StoreStorefrontContentResponse
+  contentTime: number
   children: ReactNode
 }) {
   const commerce = useCommerceState(catalog, colorMap)
   return (
-    <CommerceContext.Provider value={commerce}>
+    <CommerceContext.Provider value={{ ...commerce, storefrontContent, contentTime }}>
       {children}
     </CommerceContext.Provider>
   )
@@ -683,4 +692,9 @@ export function useCommerce() {
   const value = useContext(CommerceContext)
   if (!value) throw new Error("Missing CommerceProvider")
   return value
+}
+
+export function useStorefrontTemplate(key: StoreTypes.StorefrontTemplateKey) {
+  const { storefrontContent } = useCommerce()
+  return { ...STOREFRONT_TEMPLATE_BOOTSTRAP[key], ...storefrontContent.templates[key] }
 }

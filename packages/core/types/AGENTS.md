@@ -22,6 +22,7 @@ function toCard(product: HttpTypes.StoreProduct) {
 
 - Storefronts and admin extensions that only need HTTP shapes can import `HttpTypes` from `@medusajs/types` directly (no runtime cost).
 - Product brands and reviews use `ProductTypes`; wishlist records use `CustomerTypes`. `ProductFashionMetadata` documents optional structured fields in product metadata. Store review contracts omit private customer IDs and metadata.
+- `StoreTypes` defines typed editorial pages, global content, template slots, and publication snapshots. Store HTTP types omit draft state and private CMS metadata; Admin responses report saved and published revision numbers.
 - Namespaced bundles (`src/bundles.ts`): `HttpTypes`, `ProductTypes`, `OrderTypes`, `CartTypes`, `PricingTypes`, `ModulesSdkTypes`, `DAL`, `DmlTypes`, `SearchTypes`, `AuditTypes`, `WorkflowsSdkTypes`, ...
 - Provider contracts to implement for custom providers live here (e.g. `IPaymentProvider` in `payment/provider.ts`, `ITaxProvider` in `tax/provider.ts`, `ILockingProvider` in `locking/index.ts`, `ICachingProviderService` in `caching/index.ts`, `IAuditProvider` in `audit/provider.ts`, `AuthMfaProvider` in `auth/mfa-provider.ts`).
 - Typed module options in `defineConfig`: modules augment `ModuleOptions` keyed by their `resolve` string:

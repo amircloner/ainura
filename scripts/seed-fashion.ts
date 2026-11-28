@@ -26,9 +26,11 @@ import {
   createStorefrontPagesWorkflow,
   createStorefrontSectionsWorkflow,
   linkSalesChannelsToStockLocationWorkflow,
+  publishStorefrontPageWorkflow,
   updateProductsWorkflow,
   upsertStorefrontColorsWorkflow,
 } from "@medusajs/medusa/core-flows"
+import { bootstrapStorefrontContent } from "./bootstrap-storefront-content"
 import type {
   CatalogCategory,
   CatalogVariant,
@@ -657,7 +659,7 @@ export default async function seedFashion({ container }: ExecArgs) {
         })
       ).result[0]
 
-    if (!existingPage?.sections?.length && sections.length) {
+    if (!existingPage && sections.length) {
       await createStorefrontSectionsWorkflow(container).run({
         input: {
           sections: sections.map((s, rank) => ({
@@ -666,6 +668,12 @@ export default async function seedFashion({ container }: ExecArgs) {
             rank,
           })),
         },
+      })
+    }
+    if (!existingPage && pageInput.is_active !== false) {
+      const draft = await storeModule.retrieveStorefrontPage(page.id)
+      await publishStorefrontPageWorkflow(container).run({
+        input: { id: draft.id, draft_version: draft.draft_version },
       })
     }
   }
@@ -930,6 +938,7 @@ export default async function seedFashion({ container }: ExecArgs) {
     )
   }
 
+  await bootstrapStorefrontContent(container)
   logger.info(
     `Digistyle dynamic seed complete: ${brandIds.size} brands, ${categoryIds.size} categories, ${productIdByHandle.size} products, ${colorEntries.length} colors, ${EXTRA_LANDINGS.length + 2} storefront pages. Region: ${regionId}; sales channel: ${channelId}.`
   )

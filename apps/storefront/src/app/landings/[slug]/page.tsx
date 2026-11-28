@@ -11,10 +11,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const page = await getStorefrontPage(slug)
-  if (!page) return { title: "صفحه یافت نشد" }
+  if (page?.page_type !== "landing") notFound()
   return {
-    title: page.title,
-    description: page.subtitle ?? `${page.title} در فروشگاه اینترنتی دیجی‌استایل`,
+    title: page.config?.seo_title ?? page.title,
+    description:
+      page.config?.seo_description ??
+      page.subtitle ??
+      `${page.title} در فروشگاه اینترنتی دیجی‌استایل`,
   }
 }
 
@@ -25,13 +28,13 @@ export default async function LandingPage({
 }) {
   const { slug } = await params
   const page = await getStorefrontPage(slug)
-  if (!page) notFound()
+  if (page?.page_type !== "landing") notFound()
 
   const anchorSections = page.sections.filter(
     (s) =>
-      (s.type === "simple_carousel" ||
-        s.type === "tab_carousel" ||
-        s.type === "amazing_carousel") &&
+      ((s.type === "simple_carousel" || s.type === "amazing_carousel")
+        ? !!s.products?.length
+        : s.type === "tab_carousel" && s.tabs?.some((tab) => tab.products.length)) &&
       s.title
   )
 

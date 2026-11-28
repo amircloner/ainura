@@ -7,35 +7,14 @@ import {
   MedusaResponse,
 } from "@medusajs/framework/http"
 import { HttpTypes } from "@medusajs/framework/types"
-import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { AdminUpdateStorefrontPageType } from "../validators"
+import { readDraft } from "../draft"
 
 export const GET = async (
   req: AuthenticatedMedusaRequest<HttpTypes.AdminStorefrontPageParams>,
   res: MedusaResponse<HttpTypes.AdminStorefrontPageResponse>
 ) => {
-  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-
-  const { data: pages } = await query.graph({
-    entity: "storefront_page",
-    filters: { id: req.params.id },
-    fields: req.queryConfig.fields,
-  })
-
-  const page = pages[0] as HttpTypes.AdminStorefrontPage | undefined
-  if (!page) {
-    throw new MedusaError(
-      MedusaError.Types.NOT_FOUND,
-      `Storefront page with id: ${req.params.id} was not found`
-    )
-  }
-
-  res.json({
-    storefront_page: {
-      ...page,
-      sections: [...(page.sections ?? [])].sort((a, b) => a.rank - b.rank),
-    },
-  })
+  res.json(await readDraft(req, req.params.id))
 }
 
 export const POST = async (
@@ -45,34 +24,13 @@ export const POST = async (
   >,
   res: MedusaResponse<HttpTypes.AdminStorefrontPageResponse>
 ) => {
-  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-
   await updateStorefrontPagesWorkflow(req.scope).run({
     input: {
       pages: [{ id: req.params.id, ...req.validatedBody }],
     },
   })
 
-  const { data: pages } = await query.graph({
-    entity: "storefront_page",
-    filters: { id: req.params.id },
-    fields: req.queryConfig.fields,
-  })
-
-  const page = pages[0] as HttpTypes.AdminStorefrontPage | undefined
-  if (!page) {
-    throw new MedusaError(
-      MedusaError.Types.NOT_FOUND,
-      `Storefront page with id: ${req.params.id} was not found`
-    )
-  }
-
-  res.json({
-    storefront_page: {
-      ...page,
-      sections: [...(page.sections ?? [])].sort((a, b) => a.rank - b.rank),
-    },
-  })
+  res.json(await readDraft(req, req.params.id))
 }
 
 export const DELETE = async (

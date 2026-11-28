@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState, type ReactNode } from "react"
-import { Icon, Media, Modal } from "../layout/ui"
+import { EditorialLinks, Icon, Media, Modal } from "../layout/ui"
+import { Announcement } from "../layout/announcement"
 import { AddressFields, readAddress } from "./address"
 import { OrderConfirmation } from "./checkout"
 import {
@@ -12,6 +13,7 @@ import {
   commerceError,
   customerContactEmail,
   useCommerce,
+  useStorefrontTemplate,
 } from "@/lib/commerce"
 import {
   cartPriceBreakdown,
@@ -21,6 +23,7 @@ import {
 } from "@/lib/format"
 import { ZARINPAL } from "@/lib/payment"
 import { demoDeliveryDays, demoShippingOptions } from "@/lib/checkout"
+import { STOREFRONT_BRAND } from "@/lib/storefront-bootstrap"
 
 const shippingPath = "/checkout/shipping"
 const paymentPath = "/checkout/payment"
@@ -52,6 +55,7 @@ type Delivery = { id: string; day: Date; time: string; items: string }
 export function CheckoutFlow() {
   const router = useRouter()
   const paying = usePathname() === paymentPath
+  const copy = useStorefrontTemplate(paying ? "payment" : "shipping")
   const {
     cart,
     cartReady,
@@ -66,7 +70,9 @@ export function CheckoutFlow() {
     chooseShipping,
     startZarinpalPayment,
     completeCheckout,
+    storefrontContent: { global },
   } = useCommerce()
+  const brand = global?.brand_name ?? STOREFRONT_BRAND.brand_name
   const [demoAddress, setDemoAddress] = useState<SavedAddress>()
   const [demoShipping, setDemoShipping] = useState<Delivery>()
   const [demoEmail, setDemoEmail] = useState("")
@@ -132,7 +138,6 @@ export function CheckoutFlow() {
 
   const freeShipping =
     isDemoCart || Number(process.env.NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD) > 0
-  const title = paying ? "روش پرداخت" : "آدرس و زمان ارسال"
   const { beforeDiscount, savings } = cartPriceBreakdown(
     cart,
     subtotal,
@@ -157,21 +162,23 @@ export function CheckoutFlow() {
 
   return (
     <main className="ds-co">
-      <div className="ds-co-masthead">
-        {freeShipping ? "همراه با ارسال رایگان" : "فروشگاه دیجی‌استایل"}
-      </div>
+      <Announcement
+        placement="checkout"
+        className="ds-co-masthead"
+        fallback={freeShipping ? "همراه با ارسال رایگان" : `فروشگاه ${brand}`}
+      />
       <div className="ds-co-wrap">
         <header className="ds-co-header">
           <h1>
             <Link href={paying ? shippingPath : "/cart"}>
               <Icon name="arrow" size={20} />
-              {title}
+              {copy.heading}
             </Link>
           </h1>
           <Link href="/" className="ds-co-logo">
             <img
-              src="/digistyle/logo.svg"
-              alt="DIGISTYLE"
+              src={global?.logo ?? STOREFRONT_BRAND.logo}
+              alt={brand}
               width={136}
               height={28}
             />
@@ -203,12 +210,16 @@ export function CheckoutFlow() {
             })}
           </ol>
         </nav>
+        {copy.description && <p>{copy.description}</p>}
+        <EditorialLinks links={copy.help_links} />
 
         {!cartReady || needsShipping ? (
           <p role="status">در حال بارگذاری…</p>
         ) : !cart.length ? (
           <section className="ds-co-card ds-co-empty">
-            <h2>سبد خرید شما خالی است!</h2>
+            {copy.empty_image && <img src={copy.empty_image} alt="" width={120} height={120} />}
+            <h2>{copy.empty_title}</h2>
+            {copy.empty_description && <p>{copy.empty_description}</p>}
             <Link href="/products">
               شروع خرید <Icon name="left" size={16} />
             </Link>

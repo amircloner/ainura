@@ -9,6 +9,7 @@ import {
 import * as QueryConfig from "./query-config"
 import { createFindParams } from "../../utils/validators"
 import {
+  StoreGetStorefrontContentParams,
   StoreGetStorefrontPageParams,
   StoreGetStorefrontPagesParams,
 } from "./validators"
@@ -19,6 +20,16 @@ const StoreGetStorefrontColorsParams = createFindParams({
 })
 
 export const storeStorefrontRoutesMiddlewares: MiddlewareRoute[] = [
+  {
+    method: ["GET"],
+    matcher: "/store/storefront-content",
+    middlewares: [
+      validateAndTransformQuery(
+        StoreGetStorefrontContentParams,
+        QueryConfig.retrieveStorefrontContentQueryConfig
+      ),
+    ],
+  },
   {
     method: ["GET"],
     matcher: "/store/storefront-pages",

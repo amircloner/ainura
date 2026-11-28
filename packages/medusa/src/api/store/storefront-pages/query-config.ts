@@ -6,7 +6,7 @@ export const defaultStoreStorefrontPageFields = [
   "title",
   "subtitle",
   "page_type",
-  "metadata",
+  "config",
 ]
 
 export const defaultStoreStorefrontPageDetailFields = [
@@ -17,9 +17,7 @@ export const defaultStoreStorefrontPageDetailFields = [
   "sections.title",
   "sections.href",
   "sections.rank",
-  "sections.is_active",
   "sections.config",
-  "sections.metadata",
 ]
 
 export const listStorefrontPagesQueryConfig = {
@@ -32,6 +30,12 @@ export const listStorefrontPagesQueryConfig = {
 export const retrieveStorefrontPageQueryConfig = {
   defaults: defaultStoreStorefrontPageDetailFields,
   allowed: buildAllowedFields(defaultStoreStorefrontPageDetailFields),
+  isList: false,
+}
+
+export const retrieveStorefrontContentQueryConfig = {
+  defaults: ["global", "templates"],
+  allowed: buildAllowedFields(["global", "templates"]),
   isList: false,
 }
 

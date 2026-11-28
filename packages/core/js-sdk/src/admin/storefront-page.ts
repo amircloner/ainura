@@ -31,11 +31,7 @@ export class StorefrontPage {
    * @example
    * sdk.admin.storefrontPage.retrieve("sfpage_123")
    */
-  async retrieve(
-    id: string,
-    query?: SelectParams,
-    headers?: ClientHeaders
-  ) {
+  async retrieve(id: string, query?: SelectParams, headers?: ClientHeaders) {
     return this.client.fetch<HttpTypes.AdminStorefrontPageResponse>(
       `/admin/storefront-pages/${id}`,
       { headers, query }
@@ -74,6 +70,43 @@ export class StorefrontPage {
     return this.client.fetch<HttpTypes.AdminStorefrontPageResponse>(
       `/admin/storefront-pages/${id}`,
       { method: "POST", body, query, headers }
+    )
+  }
+
+  /** Get the saved draft for a private preview.
+   * @example
+   * sdk.admin.storefrontPage.preview("sfpage_123")
+   */
+  async preview(id: string, headers?: ClientHeaders) {
+    return this.client.fetch<HttpTypes.AdminStorefrontPageResponse>(
+      `/admin/storefront-pages/${id}/preview`,
+      { headers, cache: "no-store" }
+    )
+  }
+
+  /** Publish the specified saved draft revision.
+   * @example
+   * sdk.admin.storefrontPage.publish("sfpage_123", { draft_version: 2 })
+   */
+  async publish(
+    id: string,
+    body: HttpTypes.AdminPublishStorefrontPage,
+    headers?: ClientHeaders
+  ) {
+    return this.client.fetch<HttpTypes.AdminStorefrontPageResponse>(
+      `/admin/storefront-pages/${id}/publish`,
+      { method: "POST", body, headers }
+    )
+  }
+
+  /** Remove a storefront page from public view without deleting its draft.
+   * @example
+   * sdk.admin.storefrontPage.unpublish("sfpage_123")
+   */
+  async unpublish(id: string, headers?: ClientHeaders) {
+    return this.client.fetch<HttpTypes.AdminStorefrontPageResponse>(
+      `/admin/storefront-pages/${id}/unpublish`,
+      { method: "POST", headers }
     )
   }
 

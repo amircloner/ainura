@@ -86,6 +86,7 @@ export const PERMISSION_GROUPS: { id: string; resources: string[] }[] = [
       "store",
       "store_locale",
       "storefront_page",
+      "storefront_publication",
       "region",
       "sales_channel",
       "currency",

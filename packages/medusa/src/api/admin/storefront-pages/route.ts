@@ -6,6 +6,7 @@ import {
 import { HttpTypes } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { AdminCreateStorefrontPageType } from "./validators"
+import { readDraft, withPublication } from "./draft"
 
 export const GET = async (
   req: AuthenticatedMedusaRequest<HttpTypes.AdminStorefrontPageListParams>,
@@ -17,16 +18,14 @@ export const GET = async (
     entity: "storefront_page",
     filters: req.filterableFields,
     pagination: req.queryConfig.pagination,
-    fields: req.queryConfig.fields,
+    fields: [...new Set([...req.queryConfig.fields, "id", "draft_version"])],
   })
 
-  const sorted = (pages as HttpTypes.AdminStorefrontPage[]).map((page) => ({
-    ...page,
-    sections: [...(page.sections ?? [])].sort((a, b) => a.rank - b.rank),
-  }))
-
   res.json({
-    storefront_pages: sorted,
+    storefront_pages: await withPublication(
+      req,
+      pages as HttpTypes.AdminStorefrontPage[]
+    ),
     count: metadata!.count,
     offset: metadata!.skip,
     limit: metadata!.take,
@@ -40,17 +39,9 @@ export const POST = async (
   >,
   res: MedusaResponse<HttpTypes.AdminStorefrontPageResponse>
 ) => {
-  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)
-
   const { result } = await createStorefrontPagesWorkflow(req.scope).run({
     input: { pages: [req.validatedBody] },
   })
 
-  const { data: pages } = await query.graph({
-    entity: "storefront_page",
-    filters: { id: result[0].id },
-    fields: req.queryConfig.fields,
-  })
-
-  res.status(200).json({ storefront_page: pages[0] })
+  res.status(200).json(await readDraft(req, result[0].id))
 }

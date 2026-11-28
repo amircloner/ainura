@@ -5,11 +5,13 @@ import { Context } from "../shared-context"
 import {
   FilterableStorefrontColorProps,
   FilterableStorefrontPageProps,
+  FilterableStorefrontPublicationProps,
   FilterableStorefrontSectionProps,
   FilterableStoreProps,
   StoreDTO,
   StorefrontColorDTO,
   StorefrontPageDTO,
+  StorefrontPublicationDTO,
   StorefrontSectionDTO,
 } from "./common"
 import {
@@ -309,6 +311,37 @@ export interface IStoreModuleService extends IModuleService {
   ): Promise<Record<string, string[]> | void>
 
   // Storefront Pages
+
+  /** Copy the requested draft revision to the public storefront. */
+  publishStorefrontPage(
+    id: string,
+    draftVersion: number,
+    sharedContext?: Context
+  ): Promise<StorefrontPublicationDTO>
+
+  /** Retain the revision record but stop serving it publicly. */
+  unpublishStorefrontPage(
+    id: string,
+    sharedContext?: Context
+  ): Promise<StorefrontPublicationDTO | undefined>
+
+  listStorefrontPublications(
+    filters?: FilterableStorefrontPublicationProps,
+    config?: FindConfig<StorefrontPublicationDTO>,
+    sharedContext?: Context
+  ): Promise<StorefrontPublicationDTO[]>
+
+  listAndCountStorefrontPublications(
+    filters?: FilterableStorefrontPublicationProps,
+    config?: FindConfig<StorefrontPublicationDTO>,
+    sharedContext?: Context
+  ): Promise<[StorefrontPublicationDTO[], number]>
+
+  reorderStorefrontSections(
+    pageId: string,
+    sectionIds: string[],
+    sharedContext?: Context
+  ): Promise<StorefrontSectionDTO[]>
   createStorefrontPages(
     data: CreateStorefrontPageDTO[],
     sharedContext?: Context
@@ -378,7 +411,8 @@ export interface IStoreModuleService extends IModuleService {
   softDeleteStorefrontSections<TReturnableLinkableKeys extends string = string>(
     ids: string[],
     config?: SoftDeleteReturn<TReturnableLinkableKeys>,
-    sharedContext?: Context
+    sharedContext?: Context,
+    pageId?: string
   ): Promise<Record<string, string[]> | void>
   restoreStorefrontSections<TReturnableLinkableKeys extends string = string>(
     ids: string[],

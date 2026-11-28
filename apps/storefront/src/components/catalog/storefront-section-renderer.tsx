@@ -1,3 +1,4 @@
+import Link from "next/link"
 import type { DynamicStorefrontSection } from "@/lib/medusa"
 import {
   AmazingSpecialCarousel,
@@ -55,6 +56,7 @@ export function StorefrontSectionRenderer({
             const items = (cfg.brand_items ?? []).map((b) => ({
               image: b.image,
               href: b.href || "/products",
+              alt: b.alt || section.title || "مشاهده برند",
             }))
             if (!items.length) return null
             return (
@@ -77,13 +79,14 @@ export function StorefrontSectionRenderer({
                   title={section.title || "پیشنهادهای ویژه"}
                   href={section.href || "/products?sale=1&sort=discount"}
                   products={products}
+                  endsAt={cfg.end_date_time}
                 />
               </div>
             )
           }
 
           case "tab_carousel": {
-            const tabs = (section.tabs ?? []).map((t) => ({
+            const tabs = (section.tabs ?? []).filter((tab) => tab.products.length).map((t) => ({
               title: t.title,
               href: t.href || section.href || "/products",
               products: t.products,
@@ -147,12 +150,41 @@ export function StorefrontSectionRenderer({
             const items = (cfg.items ?? []).map((im) => ({
               title: im.title,
               image: im.image,
+              href: im.href,
             }))
             if (!items.length) return null
             return (
               <div key={section.id} id={`section-${section.id}`}>
                 <TrustBadgesRow items={items} />
               </div>
+            )
+          }
+
+          case "rich_text":
+            if (!cfg.text?.trim()) return null
+            return (
+              <section key={section.id} id={`section-${section.id}`} className="ds-section ds-pad-x ds-editorial-section">
+                {section.title && <h2>{section.title}</h2>}
+                <p>{cfg.text}</p>
+              </section>
+            )
+
+          case "image": {
+            const banners = cfg.banners?.filter((banner) => banner.desktop_image)
+            if (!banners?.length) return null
+            return (
+              <section key={section.id} id={`section-${section.id}`} className="ds-section ds-pad-x ds-editorial-section">
+                {section.title && <h2>{section.title}</h2>}
+                {banners.map((banner, index) => {
+                  const image = (
+                    <picture>
+                      {banner.mobile_image && <source media="(max-width: 600px)" srcSet={banner.mobile_image} />}
+                      <img src={banner.desktop_image} alt={banner.alt || section.title || "تصویر"} loading="lazy" />
+                    </picture>
+                  )
+                  return banner.href ? <Link key={index} href={banner.href}>{image}</Link> : <div key={index}>{image}</div>
+                })}
+              </section>
             )
           }
 

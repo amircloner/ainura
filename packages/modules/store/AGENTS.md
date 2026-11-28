@@ -24,10 +24,14 @@ const [store] = await storeModuleService.listStores(
 - `Store` (`store_`): `name` (default `"Medusa Store"`), `default_sales_channel_id`, `default_region_id`, `default_location_id`, `metadata`, `supported_currencies`, `supported_locales`. Deleting a store cascades to both child models.
 - `StoreCurrency` (`stocur_`): `currency_code`, `is_default`.
 - `StoreLocale` (`stloc_`): `locale_code` (BCP 47, e.g. `en-US`). Since 2.12.3.
+- `StorefrontPage` (`sfpage_`) and `StorefrontSection` (`sfsec_`): editable storefront drafts. Config is separate from metadata. Draft revisions start at `1` and increment on page edits and section writes.
+- `StorefrontPublication` (`sfpub_`): one snapshot per page. Only active publications claim their public slug. Unpublishing leaves an inactive record.
 
 ### Service methods (`src/services/store-module-service.ts`)
 
 Generated CRUD for the three models, with `createStores`, `updateStores` (by id or selector), and `upsertStores` overridden to validate and replace nested currencies and locales.
+
+Use `publishStorefrontPage(id, draftVersion)` and `unpublishStorefrontPage(id)` through the matching core flows. Public reads must filter `listStorefrontPublications` by `is_active: true`, not read drafts. Section reordering requires all of a page's current section IDs, once each. The page and its sections share a write lock, so stale revisions cannot be published.
 
 ### Events and links
 

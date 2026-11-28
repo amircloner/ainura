@@ -2,9 +2,10 @@
 
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
-import { commerceError, useCommerce } from "@/lib/commerce"
+import { commerceError, useCommerce, useStorefrontTemplate } from "@/lib/commerce"
 import { toPersian } from "@/lib/format"
 import { placedMessage, ZARINPAL } from "@/lib/payment"
+import { EditorialLinks } from "../layout/ui"
 
 export function OrderConfirmation({
   confirmation,
@@ -13,13 +14,16 @@ export function OrderConfirmation({
   confirmation: string
   demoOrder?: boolean
 }) {
+  const copy = useStorefrontTemplate("confirmation")
   return (
     <main className="commerce-page">
-      <h1>{demoOrder ? "سفارش آزمایشی تکمیل شد" : "سفارش شما ثبت شد"}</h1>
+      <h1>{demoOrder ? "سفارش آزمایشی تکمیل شد" : copy.heading}</h1>
       <p>
         کد پیگیری: <bdi>{toPersian(confirmation)}</bdi>
       </p>
       {demoOrder && <p>پرداختی انجام نشد و کالایی ارسال نخواهد شد.</p>}
+      {copy.description && <p>{copy.description}</p>}
+      <EditorialLinks links={copy.help_links} />
       <Link href="/products">بازگشت به فروشگاه</Link>
     </main>
   )

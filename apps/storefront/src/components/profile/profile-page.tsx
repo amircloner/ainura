@@ -4,8 +4,8 @@ import type { HttpTypes } from "@medusajs/types"
 import Link from "next/link"
 import { OtpLogin } from "@/app/account/otp-login"
 import { WishlistLine } from "@/components/commerce/wishlist-line"
-import { Breadcrumbs, Icon } from "@/components/layout/ui"
-import { useCommerce } from "@/lib/commerce"
+import { Breadcrumbs, EditorialLinks, Icon } from "@/components/layout/ui"
+import { useCommerce, useStorefrontTemplate } from "@/lib/commerce"
 import { toPersian } from "@/lib/format"
 import {
   customerDisplayName,
@@ -67,6 +67,7 @@ function ProfileDashboard({
   customer: HttpTypes.StoreCustomer
 }) {
   const { busy, logout } = useCommerce()
+  const copy = useStorefrontTemplate("profile")
   const item = NAV_ITEMS.find(({ id }) => id === section)!
   const overview = section === "overview"
   const displayName = customerDisplayName(customer)
@@ -123,11 +124,13 @@ function ProfileDashboard({
 
         <div className={styles.content}>
           <header className={styles.pageHeading}>
-            <h1>{overview ? "حساب کاربری من" : item.label}</h1>
+            <h1>{overview ? copy.heading : item.label}</h1>
             {overview && customer.first_name?.trim() && (
               <p>{customer.first_name.trim()}، خوش آمدید.</p>
             )}
+            {overview && copy.description && <p>{copy.description}</p>}
           </header>
+          {overview && <EditorialLinks links={copy.help_links} />}
           {overview && (
             <>
               <ProfileOrders overview />
@@ -182,6 +185,7 @@ function AccountShortcuts({ addressCount }: { addressCount: number }) {
 
 function ProfileFavorites() {
   const { wishlist } = useCommerce()
+  const copy = useStorefrontTemplate("profile")
 
   return (
     <ProfilePanel title="محصولات ذخیره‌شده">
@@ -194,8 +198,11 @@ function ProfileFavorites() {
       ) : (
         <ProfileEmpty
           icon="heart"
-          title="هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید."
+          title={copy.empty_title ?? ""}
         >
+          {copy.empty_image && <img src={copy.empty_image} alt="" width={120} height={120} />}
+          {copy.empty_description && <p>{copy.empty_description}</p>}
+          <EditorialLinks links={copy.help_links} />
           <ProfileLink href="/products">مرور محصولات</ProfileLink>
         </ProfileEmpty>
       )}

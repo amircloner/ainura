@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { connection } from "next/server"
 import type { ReactNode } from "react"
 import { Footer } from "@/components/layout/footer"
 import { Header } from "@/components/layout/header"
@@ -8,13 +9,12 @@ import {
   getBrands,
   getCatalog,
   getStorefrontColors,
+  getStorefrontContent,
 } from "@/lib/medusa"
 import "./globals.css"
 import "./commerce.css"
 import "./digistyle.css"
 import "./pdp-header.css"
-
-export const revalidate = 60
 
 export const metadata: Metadata = {
   title: {
@@ -30,10 +30,12 @@ export default async function RootLayout({
 }: {
   children: ReactNode
 }) {
-  const [products, brands, colorMap] = await Promise.all([
+  await connection()
+  const [products, brands, colorMap, storefrontContent] = await Promise.all([
     getCatalog(),
     getBrands(),
     getStorefrontColors(),
+    getStorefrontContent(),
   ])
   return (
     <html
@@ -44,7 +46,12 @@ export default async function RootLayout({
       data-dds-mode="light"
     >
       <body>
-        <CommerceProvider catalog={products} colorMap={colorMap}>
+        <CommerceProvider
+          catalog={products}
+          colorMap={colorMap}
+          storefrontContent={storefrontContent}
+          contentTime={Date.now()}
+        >
           <Header products={products} brands={brands} />
           {children}
           <Footer />

@@ -2128,6 +2128,14 @@ export class Store {
    * @tags store
    */
   public storefrontPage = {
+    /** Get published global storefront content and template slots.
+     * @example
+     * sdk.store.storefrontPage.content()
+     */
+    content: async (headers?: ClientHeaders) =>
+      this.client.fetch<HttpTypes.StoreStorefrontContentResponse>(
+        "/store/storefront-content", { headers, cache: "no-store" }
+      ),
     /**
      * List active storefront pages.
      *

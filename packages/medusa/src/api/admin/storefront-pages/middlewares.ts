@@ -12,6 +12,7 @@ import {
   AdminGetStorefrontColorsParams,
   AdminGetStorefrontPageParams,
   AdminGetStorefrontPagesParams,
+  AdminPublishStorefrontPage,
   AdminReorderStorefrontSections,
   AdminUpdateStorefrontPage,
   AdminUpdateStorefrontSection,
@@ -19,6 +20,34 @@ import {
 } from "./validators"
 
 export const adminStorefrontRoutesMiddlewares: MiddlewareRoute[] = [
+  {
+    method: ["GET"],
+    matcher: "/admin/storefront-pages/:id/preview",
+    middlewares: [
+      authorize([
+        { resource: Entities.storefront_page, operation: PolicyOperation.read },
+      ]),
+    ],
+  },
+  ...["publish", "unpublish"].map((action): MiddlewareRoute => ({
+    method: ["POST"],
+    matcher: `/admin/storefront-pages/:id/${action}`,
+    middlewares: [
+      authorize([
+        {
+          resource: Entities.storefront_page,
+          operation: [PolicyOperation.read, PolicyOperation.update],
+        },
+        {
+          resource: "storefront_publication",
+          operation: PolicyOperation.update,
+        },
+      ]),
+      ...(action === "publish"
+        ? [validateAndTransformBody(AdminPublishStorefrontPage)]
+        : []),
+    ],
+  })),
   {
     method: ["GET"],
     matcher: "/admin/storefront-pages",

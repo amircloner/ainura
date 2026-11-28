@@ -255,6 +255,7 @@ export const CORE_POLICY_RESOURCES = [
   "store",
   "store_locale",
   "storefront_page",
+  "storefront_publication",
   "search_index",
   "search_index_sync",
   "index_engine",

@@ -1,7 +1,11 @@
 import type {
+  StorefrontEditorialConfig,
+  StorefrontGlobalConfig,
   StorefrontPageType,
   StorefrontSectionConfig,
   StorefrontSectionType,
+  StorefrontTemplateConfig,
+  StorefrontTemplateKey,
 } from "../../../store/common/store"
 import type { FindParams, PaginatedResponse, SelectParams } from "../../common"
 import type { StoreProduct } from "../../product/store/entitites"
@@ -32,7 +36,13 @@ export interface StoreStorefrontPage {
   subtitle?: string | null
   page_type: StorefrontPageType
   sections?: StoreStorefrontSection[]
+  config?: StorefrontEditorialConfig
   metadata?: Record<string, unknown> | null
+}
+
+export interface StoreStorefrontContentResponse {
+  global: StorefrontGlobalConfig | null
+  templates: Partial<Record<StorefrontTemplateKey, StorefrontTemplateConfig>>
 }
 
 export interface StoreStorefrontColor {
@@ -56,10 +66,9 @@ export interface StoreStorefrontPageResponse {
   storefront_page: StoreStorefrontPage
 }
 
-export interface StoreStorefrontPageListResponse
-  extends PaginatedResponse<{
-    storefront_pages: StoreStorefrontPage[]
-  }> {}
+export interface StoreStorefrontPageListResponse extends PaginatedResponse<{
+  storefront_pages: StoreStorefrontPage[]
+}> {}
 
 export interface StoreStorefrontColorListResponse {
   storefront_colors: StoreStorefrontColor[]

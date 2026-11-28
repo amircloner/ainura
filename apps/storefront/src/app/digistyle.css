@@ -1,6 +1,58 @@
 /* Digistyle Sharp Fashion Design System (data-dds-style="sharp" data-dds-theme="fashion") */
 
 /* ===== HEADER ===== */
+.ds-editorial-announcement,
+.ds-editorial-announcement a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 8px;
+}
+.ds-editorial-announcement picture img {
+  display: block;
+  max-width: 100%;
+  max-height: 100px;
+  object-fit: contain;
+}
+.ds-mega-images,
+.ds-footer-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block: 16px;
+}
+.ds-mega-images img {
+  width: 120px;
+  max-height: 100px;
+  object-fit: contain;
+}
+.ds-footer-groups section {
+  display: grid;
+  gap: 8px;
+  min-width: 140px;
+}
+.ds-footer-groups a:hover {
+  text-decoration: underline;
+}
+.ds-editorial-section {
+  padding-block: 20px;
+}
+.ds-editorial-section p {
+  white-space: pre-line;
+}
+.ds-editorial-section img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.ds-editorial-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-block: 12px;
+  text-decoration: underline;
+}
 .ds-header {
   position: sticky;
   top: 0;
@@ -1544,16 +1596,50 @@
     border-top: 1px solid var(--ds-neutral-100);
     background: #fff;
     padding: 12px 16px 20px;
+    max-height: 60dvh;
+    overflow: auto;
   }
   .ds-mobile-drawer-links {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
-  .ds-mobile-drawer-links a {
+  .ds-mobile-drawer-links a,
+  .ds-mobile-nav-item summary {
     padding: 8px 14px;
     border: 1px solid var(--ds-neutral-150);
     font-size: 13px;
+  }
+  .ds-mobile-nav-item {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .ds-mobile-nav-item:has(details[open]) {
+    width: 100%;
+  }
+  .ds-mobile-nav-item summary {
+    display: inline-flex;
+    cursor: pointer;
+  }
+  .ds-mobile-nav-item details[open] {
+    flex: 1;
+  }
+  .ds-mobile-submenu {
+    display: grid;
+    gap: 8px;
+    padding: 8px;
+  }
+  .ds-mobile-submenu section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .ds-mobile-submenu h3 {
+    width: 100%;
+    margin: 4px 0;
+  }
+  .ds-mobile-submenu h3 a {
+    border: 0;
   }
   .ds-pad-x,
   .ds-brand-heading,
@@ -1678,5 +1764,15 @@
     max-width: 180px;
     height: 38px;
     font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-hero-slide {
+    transition: none;
+  }
+  .ds-cat-track,
+  .ds-rail {
+    scroll-behavior: auto;
   }
 }

@@ -52,6 +52,7 @@
 - **Default modules**: re-exports every official module and provider (Cart, Product, Order, Payment, Auth, File, Event Bus, Workflow Engine, and more) at `@medusajs/medusa/<name>`, so they need no separate install.
 - **Workflows**: re-exports `@medusajs/core-flows` at `@medusajs/medusa/core-flows`.
 - **Fashion commerce**: Store APIs expose brands, approved product reviews with rating summaries, and account wishlists. Customers can view their own reviews with moderation status at `GET /store/customers/me/reviews`. Review submissions require a customer account and are pending until approved in the Admin API. Expanded catalog data is scoped to published products in the publishable key's sales channels.
+- **Storefront CMS**: Manage draft pages, sections, announcements, navigation, footer and template slots under `/admin/storefront-pages`. Explicit publication controls `/store/storefront-pages` and `/store/storefront-content`; private preview stays in Admin.
 
 ## Installation
 

@@ -1,7 +1,9 @@
 import { z } from "@medusajs/framework/zod"
 import { createFindParams, createSelectParams } from "../../utils/validators"
 
-const StorefrontPageTypeEnum = z.enum(["home", "landing"])
+const StorefrontPageTypeEnum = z.enum(["home", "landing", "content"])
+
+export const StoreGetStorefrontContentParams = createSelectParams()
 
 export const StoreGetStorefrontPagesParams = createFindParams({
   limit: 50,

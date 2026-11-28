@@ -1,10 +1,22 @@
 "use client"
 
 import Link from "next/link"
+import type { StoreTypes } from "@medusajs/types"
 import { useEffect, useRef, type ReactNode } from "react"
 
 export const number = (value: number) => value.toLocaleString("fa-IR")
 export const price = (value: number) => `${number(value)} تومان`
+
+export function EditorialLinks({ links }: { links?: StoreTypes.StorefrontLink[] }) {
+  if (!links?.length) return null
+  return (
+    <nav className="ds-editorial-links" aria-label="پیوندهای راهنما">
+      {links.map(({ href, title }, index) => (
+        <Link key={index} href={href} prefetch={false}>{title}</Link>
+      ))}
+    </nav>
+  )
+}
 
 const paths = {
   search: "M21 21l-4-4m2-6a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",

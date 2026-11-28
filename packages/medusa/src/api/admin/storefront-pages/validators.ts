@@ -2,7 +2,13 @@ import { z } from "@medusajs/framework/zod"
 import { createFindParams, createSelectParams } from "../../utils/validators"
 import { booleanString } from "../../utils/common-validators"
 
-const StorefrontPageTypeEnum = z.enum(["home", "landing"])
+const StorefrontPageTypeEnum = z.enum([
+  "home",
+  "landing",
+  "content",
+  "global",
+  "template",
+])
 
 export const StorefrontSectionTypeEnum = z.enum([
   "hero_banner",
@@ -14,6 +20,8 @@ export const StorefrontSectionTypeEnum = z.enum([
   "two_banner",
   "four_banner",
   "trust_badges",
+  "rich_text",
+  "image",
 ])
 
 const ProductSourceSchema = z.object({
@@ -62,6 +70,7 @@ const SectionConfigSchema = z
     end_date_time: z.string().nullish(),
     source: ProductSourceSchema.optional(),
     tabs: z.array(TabConfigSchema).optional(),
+    text: z.string().max(10_000).optional(),
   })
   .passthrough()
 
@@ -83,20 +92,27 @@ export const AdminGetStorefrontPagesParams = createFindParams({
 )
 
 export const AdminCreateStorefrontPage = z.object({
-  slug: z.string().min(1),
-  title: z.string().min(1),
-  subtitle: z.string().nullish(),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(120)
+    .regex(/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u),
+  title: z.string().trim().min(1).max(200),
+  subtitle: z.string().max(500).nullish(),
   page_type: StorefrontPageTypeEnum.optional().default("landing"),
   is_active: z.boolean().optional().default(true),
+  config: z.record(z.string(), z.unknown()).optional(),
   metadata: z.record(z.string(), z.unknown()).nullish(),
 })
 
 export const AdminUpdateStorefrontPage = z.object({
-  slug: z.string().min(1).optional(),
-  title: z.string().min(1).optional(),
-  subtitle: z.string().nullish(),
+  slug: AdminCreateStorefrontPage.shape.slug.optional(),
+  title: AdminCreateStorefrontPage.shape.title.optional(),
+  subtitle: AdminCreateStorefrontPage.shape.subtitle,
   page_type: StorefrontPageTypeEnum.optional(),
   is_active: z.boolean().optional(),
+  config: AdminCreateStorefrontPage.shape.config,
   metadata: z.record(z.string(), z.unknown()).nullish(),
 })
 
@@ -121,7 +137,11 @@ export const AdminUpdateStorefrontSection = z.object({
 })
 
 export const AdminReorderStorefrontSections = z.object({
-  section_ids: z.array(z.string().min(1)).min(1),
+  section_ids: z.array(z.string().min(1)).min(1).max(100),
+})
+
+export const AdminPublishStorefrontPage = z.object({
+  draft_version: z.number().int().positive(),
 })
 
 export const AdminGetStorefrontColorsParams = createFindParams({

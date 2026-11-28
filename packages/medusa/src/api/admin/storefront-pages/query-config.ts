@@ -11,6 +11,8 @@ export const defaultAdminStorefrontPageFields = [
   "subtitle",
   "page_type",
   "is_active",
+  "config",
+  "draft_version",
   "metadata",
   "created_at",
   "updated_at",

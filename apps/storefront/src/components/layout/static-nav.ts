@@ -1,5 +1,6 @@
-// Static Header navigation structure (Header & Footer remain static)
-export const STATIC_MEGA_MENU = [
+import type { StoreTypes } from "@medusajs/types"
+
+const legacyMenu = [
   {
     "id": 3,
     "title": "زنانه",
@@ -522,4 +523,20 @@ export const STATIC_MEGA_MENU = [
       }
     ]
   }
+]
+
+export const STOREFRONT_BOOTSTRAP_NAV: StoreTypes.StorefrontNavItem[] = [
+  ...legacyMenu.map(({ title, href, children }) => ({
+    slug: href.slice(href.lastIndexOf("/") + 1),
+    title,
+    href,
+    groups: children.map((group) => ({
+      heading: group.title,
+      href: group.href,
+      links: group.items.map(({ title, href }) => ({ title, href })),
+    })),
+  })),
+  { slug: "jackets", title: "کاپشن و پالتو", href: "/landings/jackets" },
+  { slug: "sale", title: "حراج استایل", href: "/products?sale=1&sort=discount" },
+  { slug: "digital", title: "دیجیتال", href: "/products?q=دیجیتال" },
 ]

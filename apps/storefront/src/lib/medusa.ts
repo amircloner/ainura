@@ -296,32 +296,53 @@ export const getTags = cache(async (): Promise<CatalogTag[]> => {
 
 export const getStorefrontPage = cache(
   async (slug: string): Promise<DynamicStorefrontPage | null> => {
-    if (!connected) return null
+    if (!connected) throw new Error("Storefront content is unavailable")
+    const region = await getRegion().catch(() => undefined)
     try {
-      const region = await getRegion()
-      const { storefront_page } = await sdk.store.storefrontPage.retrieve(
-        slug,
-        { region_id: region.id }
+      const { storefront_page } = await sdk.client.fetch<HttpTypes.StoreStorefrontPageResponse>(
+        `/store/storefront-pages/${encodeURIComponent(slug)}`,
+        {
+          cache: "no-store",
+          query: region && { region_id: region.id },
+          signal: AbortSignal.timeout(4000),
+        }
       )
       return {
         ...storefront_page,
         sections: (storefront_page.sections ?? []).map((section) => ({
           ...section,
           products: section.products?.map((p) =>
-            toCatalogProduct(p, region.currency_code)
+            toCatalogProduct(p, region?.currency_code)
           ),
           tabs: section.tabs?.map((tab) => ({
             title: tab.title,
             href: tab.href,
             products: tab.products.map((p) =>
-              toCatalogProduct(p, region.currency_code)
+              toCatalogProduct(p, region?.currency_code)
             ),
           })),
         })),
       }
-    } catch {
-      return null
+    } catch (error) {
+      if ((error as { status?: number } | null)?.status === 404) return null
+      throw new Error("Storefront content is unavailable", { cause: error })
     }
+  }
+)
+
+export const getStorefrontContent = cache(
+  async (): Promise<HttpTypes.StoreStorefrontContentResponse> => {
+    if (connected) {
+      try {
+        return await sdk.client.fetch<HttpTypes.StoreStorefrontContentResponse>(
+          "/store/storefront-content",
+          { cache: "no-store", signal: AbortSignal.timeout(4000) }
+        )
+      } catch {
+        // Optional content must not block checkout or account access.
+      }
+    }
+    return { global: null, templates: {} }
   }
 )
 

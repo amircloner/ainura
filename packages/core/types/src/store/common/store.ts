@@ -136,7 +136,76 @@ export interface FilterableStoreProps extends BaseFilterable<FilterableStoreProp
   default_sales_channel_id?: string | string[] | OperatorMap<string | string[]>
 }
 
-export type StorefrontPageType = "home" | "landing"
+export type StorefrontPageType =
+  "home" | "landing" | "content" | "global" | "template"
+
+export type StorefrontTemplateKey =
+  | "catalog"
+  | "product"
+  | "wishlist"
+  | "cart"
+  | "shipping"
+  | "payment"
+  | "confirmation"
+  | "account"
+  | "profile"
+
+export interface StorefrontLink {
+  title: string
+  href: string
+}
+
+export interface StorefrontNavItem extends StorefrontLink {
+  slug: string
+  groups?: { heading: string; href?: string; links: StorefrontLink[] }[]
+  images?: StorefrontTileItem[]
+}
+
+/** Published presentation shared across storefront routes. */
+export interface StorefrontGlobalConfig {
+  brand_name?: string
+  logo?: string
+  announcement?: {
+    enabled: boolean
+    text?: string
+    desktop_image?: string
+    mobile_image?: string
+    href?: string
+    alt?: string
+    placements?: ("storefront" | "product" | "cart" | "checkout")[]
+    starts_at?: string
+    ends_at?: string
+  }
+  navigation?: StorefrontNavItem[]
+  popular_searches?: StorefrontLink[]
+  footer?: {
+    about?: string
+    support?: string
+    phone?: StorefrontLink
+    copyright?: string
+    groups?: { title: string; links: StorefrontLink[] }[]
+    socials?: StorefrontLink[]
+    badges?: StorefrontTileItem[]
+  }
+}
+
+/** Optional content slots; none of these fields configure commerce behaviors. */
+export interface StorefrontTemplateConfig {
+  heading?: string
+  description?: string
+  empty_title?: string
+  empty_description?: string
+  empty_image?: string
+  help_links?: StorefrontLink[]
+}
+
+export interface StorefrontEditorialConfig {
+  seo_title?: string
+  seo_description?: string
+}
+
+export type StorefrontPageConfig =
+  StorefrontGlobalConfig | StorefrontTemplateConfig | StorefrontEditorialConfig
 
 export type StorefrontSectionType =
   | "hero_banner"
@@ -148,6 +217,8 @@ export type StorefrontSectionType =
   | "two_banner"
   | "four_banner"
   | "trust_badges"
+  | "rich_text"
+  | "image"
 
 export interface StorefrontProductSource {
   mode: "manual" | "filter" | "hybrid"
@@ -194,6 +265,7 @@ export interface StorefrontSectionConfig {
   end_date_time?: string | null
   source?: StorefrontProductSource
   tabs?: StorefrontTabConfig[]
+  text?: string
 }
 
 export interface StorefrontSectionDTO {
@@ -220,10 +292,44 @@ export interface StorefrontPageDTO {
   page_type: StorefrontPageType
   is_active: boolean
   sections?: StorefrontSectionDTO[]
+  /** Last saved revision of this document and its sections. */
+  draft_version: number
+  config?: StorefrontPageConfig
   metadata?: Record<string, unknown> | null
   created_at: string | Date
   updated_at: string | Date
   deleted_at?: string | Date | null
+}
+
+export interface StorefrontPublicationDTO {
+  id: string
+  page_id: string
+  slug: string
+  title: string
+  subtitle?: string | null
+  page_type: StorefrontPageType
+  /** Revision copied atomically from the draft at publication. */
+  draft_version: number
+  published_at: string | Date
+  is_active: boolean
+  snapshot: {
+    config: StorefrontPageConfig
+    sections: Pick<
+      StorefrontSectionDTO,
+      "id" | "type" | "rank" | "title" | "href" | "config"
+    >[]
+  }
+  created_at: string | Date
+  updated_at: string | Date
+  deleted_at?: string | Date | null
+}
+
+export interface FilterableStorefrontPublicationProps extends BaseFilterable<FilterableStorefrontPublicationProps> {
+  id?: string | string[]
+  page_id?: string | string[]
+  slug?: string | string[]
+  page_type?: StorefrontPageType | StorefrontPageType[]
+  is_active?: boolean
 }
 
 export interface StorefrontColorDTO {
@@ -236,8 +342,7 @@ export interface StorefrontColorDTO {
   deleted_at?: string | Date | null
 }
 
-export interface FilterableStorefrontPageProps
-  extends BaseFilterable<FilterableStorefrontPageProps> {
+export interface FilterableStorefrontPageProps extends BaseFilterable<FilterableStorefrontPageProps> {
   q?: string
   id?: string | string[] | OperatorMap<string | string[]>
   slug?: string | string[] | OperatorMap<string | string[]>
@@ -245,16 +350,14 @@ export interface FilterableStorefrontPageProps
   is_active?: boolean
 }
 
-export interface FilterableStorefrontSectionProps
-  extends BaseFilterable<FilterableStorefrontSectionProps> {
+export interface FilterableStorefrontSectionProps extends BaseFilterable<FilterableStorefrontSectionProps> {
   id?: string | string[] | OperatorMap<string | string[]>
   page_id?: string | string[] | OperatorMap<string | string[]>
   type?: StorefrontSectionType | StorefrontSectionType[]
   is_active?: boolean
 }
 
-export interface FilterableStorefrontColorProps
-  extends BaseFilterable<FilterableStorefrontColorProps> {
+export interface FilterableStorefrontColorProps extends BaseFilterable<FilterableStorefrontColorProps> {
   q?: string
   id?: string | string[] | OperatorMap<string | string[]>
   name?: string | string[] | OperatorMap<string | string[]>

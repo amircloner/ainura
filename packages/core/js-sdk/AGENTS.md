@@ -24,6 +24,7 @@ const { cart } = await sdk.store.cart.create({ region_id: "reg_123" })
 - `publishableKey` is sent as `x-publishable-api-key` on every request; store routes require it.
 - `apiKey` (admin secret API key) is sent as `Authorization: Basic base64(apiKey + ":")`. Server-side only; never ship it to a browser.
 - Store catalog extensions: `sdk.store.brand`, `sdk.store.review`, and `sdk.store.wishlist`. Review creation and wishlist operations require a customer session or token. Admin management uses `sdk.admin.brand` and `sdk.admin.review`.
+- Storefront CMS: `sdk.store.storefrontPage.list`, `.retrieve`, and `.content` return published content. `sdk.admin.storefrontPage` edits drafts; use `.preview`, `.publish(id, { draft_version })`, and `.unpublish` explicitly.
 
 ### Auth
 

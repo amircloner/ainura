@@ -11,6 +11,9 @@ import {
   deleteStorefrontColorsStep,
   deleteStorefrontPagesStep,
   deleteStorefrontSectionsStep,
+  publishStorefrontPageStep,
+  reorderStorefrontSectionsStep,
+  unpublishStorefrontPageStep,
   updateStorefrontPagesStep,
   updateStorefrontSectionsStep,
   upsertStorefrontColorsStep,
@@ -63,10 +66,17 @@ export const updateStorefrontSectionsWorkflow = createWorkflow(
   updateStorefrontSectionsWorkflowId,
   (
     input: WorkflowData<{
+      page_id?: string
       sections: ({ id: string } & StoreTypes.UpdateStorefrontSectionDTO)[]
     }>
   ) => {
-    const sections = updateStorefrontSectionsStep(input.sections)
+    const updates = transform(input, ({ sections, page_id }) =>
+      sections.map((section) => ({
+        ...section,
+        page_id: page_id ?? section.page_id,
+      }))
+    )
+    const sections = updateStorefrontSectionsStep(updates)
     return new WorkflowResponse(sections)
   }
 )
@@ -74,11 +84,8 @@ export const updateStorefrontSectionsWorkflow = createWorkflow(
 export const reorderStorefrontSectionsWorkflowId = "reorder-storefront-sections"
 export const reorderStorefrontSectionsWorkflow = createWorkflow(
   reorderStorefrontSectionsWorkflowId,
-  (input: WorkflowData<{ section_ids: string[] }>) => {
-    const updates = transform({ input }, ({ input }) =>
-      input.section_ids.map((id, rank) => ({ id, rank }))
-    )
-    const sections = updateStorefrontSectionsStep(updates)
+  (input: WorkflowData<{ page_id: string; section_ids: string[] }>) => {
+    const sections = reorderStorefrontSectionsStep(input)
     return new WorkflowResponse(sections)
   }
 )
@@ -86,9 +93,44 @@ export const reorderStorefrontSectionsWorkflow = createWorkflow(
 export const deleteStorefrontSectionsWorkflowId = "delete-storefront-sections"
 export const deleteStorefrontSectionsWorkflow = createWorkflow(
   deleteStorefrontSectionsWorkflowId,
-  (input: WorkflowData<{ ids: string[] }>) => {
-    deleteStorefrontSectionsStep(input.ids)
+  (input: WorkflowData<{ ids: string[]; page_id?: string }>) => {
+    deleteStorefrontSectionsStep(input)
     return new WorkflowResponse(void 0)
+  }
+)
+
+export const publishStorefrontPageWorkflowId = "publish-storefront-page"
+/**
+ * Copy a storefront draft and its active sections to the public storefront.
+ * Fails if the draft version changed or the slug is already published.
+ *
+ * @summary Publish a storefront page revision.
+ * @example
+ * const { result } = await publishStorefrontPageWorkflow(container).run({
+ *   input: { id: "sfpage_123", draft_version: 3 },
+ * })
+ */
+export const publishStorefrontPageWorkflow = createWorkflow(
+  publishStorefrontPageWorkflowId,
+  (input: WorkflowData<{ id: string; draft_version: number }>) => {
+    return new WorkflowResponse(publishStorefrontPageStep(input))
+  }
+)
+
+export const unpublishStorefrontPageWorkflowId = "unpublish-storefront-page"
+/**
+ * Remove public access to a storefront page without deleting its snapshot.
+ *
+ * @summary Unpublish a storefront page.
+ * @example
+ * const { result } = await unpublishStorefrontPageWorkflow(container).run({
+ *   input: { id: "sfpage_123" },
+ * })
+ */
+export const unpublishStorefrontPageWorkflow = createWorkflow(
+  unpublishStorefrontPageWorkflowId,
+  (input: WorkflowData<{ id: string }>) => {
+    return new WorkflowResponse(unpublishStorefrontPageStep(input))
   }
 )
 

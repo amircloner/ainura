@@ -107,6 +107,7 @@ export interface UpdateStoreDTO {
 }
 
 import type {
+  StorefrontPageConfig,
   StorefrontPageType,
   StorefrontSectionConfig,
   StorefrontSectionType,
@@ -118,6 +119,7 @@ export interface CreateStorefrontPageDTO {
   subtitle?: string | null
   page_type?: StorefrontPageType
   is_active?: boolean
+  config?: StorefrontPageConfig
   metadata?: Record<string, unknown> | null
 }
 
@@ -127,6 +129,7 @@ export interface UpdateStorefrontPageDTO {
   subtitle?: string | null
   page_type?: StorefrontPageType
   is_active?: boolean
+  config?: StorefrontPageConfig
   metadata?: Record<string, unknown> | null
 }
 

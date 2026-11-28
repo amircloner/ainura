@@ -63,6 +63,8 @@ For live commerce, apply the Medusa database migrations, configure a publishable
 
 From a Medusa application using the built packages in this repository, run `yarn medusa exec /absolute/path/to/ainura/scripts/seed-fashion.ts` to load the sample catalog into a development database. To add labeled fictional reviews, prefix the command with `NODE_ENV=development AINURA_SEED_DEMO_REVIEWS=1`. Configure shipping options and the system payment provider separately for live checkout.
 
+Manage announcements, navigation, footer, slides, editorial pages and template content under **Storefront Pages** at `http://localhost:9000/app/storefront-pages`. Save edits as drafts, preview them privately in Admin, then publish. Store routes return only published content; checkout behavior stays in Medusa. For an existing database, back it up first. Build the updated Medusa packages, run `medusa db:migrate`, then run `medusa exec /absolute/path/to/ainura/scripts/bootstrap-storefront-content.ts` from the Medusa app using its package manager. The bootstrap preserves existing drafts and publications; do not run the full catalog seed just to upgrade storefront content.
+
 ## Repository structure
 
 This is a Yarn workspaces monorepo. Every Medusa package published to npm lives under [`packages`](./packages).

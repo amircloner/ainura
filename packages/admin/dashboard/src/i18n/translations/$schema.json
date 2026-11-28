@@ -15776,6 +15776,9 @@
             "storefront_page": {
               "type": "string"
             },
+            "storefront_publication": {
+              "type": "string"
+            },
             "user": {
               "type": "string"
             },
@@ -15976,6 +15979,7 @@
             "region",
             "store",
             "storefront_page",
+            "storefront_publication",
             "user",
             "role",
             "permission",

@@ -2,10 +2,10 @@
 
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
-import { useCommerce } from "@/lib/commerce"
+import { useCommerce, useStorefrontTemplate } from "@/lib/commerce"
 import { cartPriceBreakdown, formatPrice, toPersian } from "@/lib/format"
 import { colorHex } from "../catalog/catalog"
-import { Icon, Media } from "../layout/ui"
+import { EditorialLinks, Icon, Media } from "../layout/ui"
 
 export function CommerceNotice() {
   const { notice } = useCommerce()
@@ -17,6 +17,7 @@ export function CommerceNotice() {
 }
 
 export function CartDrawer() {
+  const copy = useStorefrontTemplate("cart")
   const { isCartOpen, closeCart } = useCommerce()
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -35,7 +36,7 @@ export function CartDrawer() {
     >
       <div className="commerce-drawer-body">
         <div className="commerce-row">
-          <h2 id="cart-drawer-title">سبد خرید</h2>
+          <h2 id="cart-drawer-title">{copy.heading}</h2>
           <button onClick={closeCart}>بستن</button>
         </div>
         <CartContents />
@@ -45,6 +46,7 @@ export function CartDrawer() {
 }
 
 export function CartPageContents() {
+  const copy = useStorefrontTemplate("cart")
   const {
     cart,
     cartReady,
@@ -67,20 +69,17 @@ export function CartPageContents() {
   if (!cartReady || !cart.length) {
     return (
       <section className="ds-cart-panel ds-cart-empty" aria-busy={!cartReady}>
-        <h1>سبد خرید</h1>
+        <h1>{copy.heading}</h1>
         {cartReady ? (
           <div className="ds-cart-empty-content">
-            <img
-              src="/digistyle/cart-empty.webp"
-              width={140}
-              height={140}
-              alt=""
-            />
-            <h2>سبد خرید شما خالی است!</h2>
-            <p>نگاهی به محصولات بیندازید و استایل خودتان را بسازید</p>
+            {copy.empty_image && <img src={copy.empty_image} width={140} height={140} alt="" />}
+            <h2>{copy.empty_title}</h2>
+            {copy.description && <p>{copy.description}</p>}
+            {copy.empty_description && <p>{copy.empty_description}</p>}
             <Link href="/products" className="ds-cart-start">
               شروع خرید <Icon name="arrow" size={20} />
             </Link>
+            <EditorialLinks links={copy.help_links} />
           </div>
         ) : (
           <p className="ds-cart-empty-content" role="status">
@@ -127,7 +126,7 @@ export function CartPageContents() {
         aria-labelledby="cart-title"
       >
         <div className="ds-cart-heading">
-          <h1 id="cart-title">سبد خرید</h1>
+          <h1 id="cart-title">{copy.heading}</h1>
           <span className="ds-cart-count">{count} کالا</span>
           <details className="ds-cart-menu">
             <summary aria-label="گزینه‌های سبد خرید">
@@ -188,6 +187,8 @@ export function CartPageContents() {
           </details>
         </div>
 
+        {copy.description && <p>{copy.description}</p>}
+        <EditorialLinks links={copy.help_links} />
         {isDemoCart && (
           <p className="ds-cart-demo">سبد آزمایشی؛ خرید واقعی ثبت نمی‌شود.</p>
         )}

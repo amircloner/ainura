@@ -54,6 +54,34 @@ export const useStorefrontPage = (
   return { ...data, ...rest }
 }
 
+export const useStorefrontPagePreview = (id: string) => {
+  const { data, ...rest } = useQuery({
+    queryKey: [...storefrontPagesQueryKeys.detail(id), "preview"],
+    queryFn: () => sdk.admin.storefrontPage.preview(id),
+    gcTime: 0,
+    retry: false,
+  })
+
+  return { ...data, ...rest }
+}
+
+export const useStorefrontPublication = (id: string) =>
+  useMutation({
+    mutationFn: (payload: HttpTypes.AdminPublishStorefrontPage | null) =>
+      payload
+        ? sdk.admin.storefrontPage.publish(id, payload)
+        : sdk.admin.storefrontPage.unpublish(id),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: storefrontPagesQueryKeys.detail(id),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: storefrontPagesQueryKeys.lists(),
+        }),
+      ]),
+  })
+
 export const useCreateStorefrontPage = (
   options?: UseMutationOptions<
     HttpTypes.AdminStorefrontPageResponse,
@@ -198,6 +226,9 @@ export const useReorderStorefrontSections = (
     onSuccess: (data, variables, onMutateResult, context) => {
       queryClient.invalidateQueries({
         queryKey: storefrontPagesQueryKeys.detail(pageId),
+      })
+      queryClient.invalidateQueries({
+        queryKey: storefrontPagesQueryKeys.lists(),
       })
       options?.onSuccess?.(data, variables, onMutateResult, context)
     },

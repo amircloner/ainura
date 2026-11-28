@@ -3,91 +3,106 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
+import { useCommerce } from "@/lib/commerce"
+import { STOREFRONT_BRAND } from "@/lib/storefront-bootstrap"
 import { Icon } from "./ui"
 
 export function Footer() {
   const pathname = usePathname()
   const [expanded, setExpanded] = useState(false)
   const isHome = pathname === "/"
+  const { storefrontContent: { global } } = useCommerce()
+  const brand = global?.brand_name ?? STOREFRONT_BRAND.brand_name
+  const footer = global?.footer
 
   if (pathname === "/cart" || pathname === "/checkout/shipping" || pathname === "/checkout/payment") return null
 
   return (
     <footer className="ds-footer">
       <div className="ds-footer-top">
-        <Link href="/" aria-label="دیجی‌استایل">
+        <Link href="/" aria-label={brand}>
           <img
-            src="/digistyle/logo.svg"
-            alt="DIGISTYLE"
+            src={global?.logo ?? STOREFRONT_BRAND.logo}
+            alt={brand}
             width={195}
             height={24}
           />
         </Link>
 
-        <div className="ds-footer-support">
-          <p className="ds-footer-support-text">
-            ۷ روز هفته، ۲۴ ساعته پاسخگوی شما هستیم
-          </p>
-          <div className="ds-footer-vsep" />
-          <div className="ds-footer-phone-wrap">
-            <span>تلفن پشتیبانی:</span>
-            <a href="tel:02161930300" className="ds-footer-phone" dir="ltr">
-              ۰۲۱-۶۱۹۳۰۳۰۰
-            </a>
+        {(footer?.support || footer?.phone) && (
+          <div className="ds-footer-support">
+            {footer.support && <p className="ds-footer-support-text">{footer.support}</p>}
+            {footer.support && footer.phone && <div className="ds-footer-vsep" />}
+            {footer.phone && (
+              <div className="ds-footer-phone-wrap">
+                <span>{footer.phone.href.startsWith("tel:") ? "تلفن پشتیبانی:" : "تماس با پشتیبانی:"}</span>
+                <a href={footer.phone.href} className="ds-footer-phone" dir="ltr">
+                  {footer.phone.title}
+                </a>
+              </div>
+            )}
+            <span className="ds-footer-support-icon" aria-hidden="true">
+              <Icon name="shield" size={18} />
+            </span>
           </div>
-          <span className="ds-footer-support-icon" aria-hidden="true">
-            <Icon name="shield" size={18} />
-          </span>
-        </div>
+        )}
       </div>
 
-      {isHome && (
+      {isHome && (footer?.about || !!footer?.badges?.length) && (
         <div className="ds-footer-about">
-          <div className="ds-footer-about-copy">
-            <h2>فروشگاه اینترنتی مد و لباس دیجی‌استایل</h2>
-            <p data-clamped={expanded ? undefined : "true"}>
-              پس از تجربه‌ی موفق فروشگاه اینترنتی دیجی‌کالا به صورت تخصصی پا به
-              عرصه مد، پوشاک و سبک زندگی گذاشت تا همان تجربه‌ی شیرین، در قالبی
-              نو تکرار شود. در دیجی‌استایل، می‌توانید همه آنچه مرتبط با مد و
-              پوشاک است؛ از انواع لباس، کیف و کفش تا محصولات آرایشی و بهداشتی،
-              لوازم خانه و اکسسوری‌هایی مانند ساعت مچی و عینک آفتابی را با تخفیف
-              ویژه در حراج‌ها پیدا کنید و به سادگی یک ست کامل از جدیدترین برندهای
-              معتبر ایرانی و خارجی را بخرید.
-            </p>
-            <button
-              type="button"
-              className="ds-footer-more-btn"
-              onClick={() => setExpanded((v) => !v)}
-            >
-              {expanded ? "مشاهده کمتر" : "مشاهده بیشتر"}
-              <Icon name="left" size={14} />
-            </button>
-          </div>
+          {footer?.about && (
+            <div className="ds-footer-about-copy">
+              <h2>فروشگاه اینترنتی مد و لباس {brand}</h2>
+              <p data-clamped={expanded ? undefined : "true"}>{footer.about}</p>
+              <button type="button" className="ds-footer-more-btn" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+                {expanded ? "مشاهده کمتر" : "مشاهده بیشتر"}
+                <Icon name="left" size={14} />
+              </button>
+            </div>
+          )}
 
-          <div className="ds-footer-seals">
-            <div className="ds-footer-seal">
-              <img src="/digistyle/rezi.png" alt="نشان ملی ثبت" />
+          {!!footer?.badges?.length && (
+            <div className="ds-footer-seals">
+              {footer.badges.map(({ title, image, href }, index) => (
+                <div className="ds-footer-seal" key={index}>
+                  {href ? (
+                    <Link href={href}><img src={image} alt={title} loading="lazy" /></Link>
+                  ) : (
+                    <img src={image} alt={title} loading="lazy" />
+                  )}
+                </div>
+              ))}
             </div>
-            <div className="ds-footer-seal">
-              <img
-                src="/digistyle/kasbokar.png"
-                alt="نماد کسب و کارهای مجازی"
-              />
-            </div>
-            <div className="ds-footer-seal">
-              <img src="/digistyle/enamad.png" alt="نماد اعتماد الکترونیک" />
-            </div>
-          </div>
+          )}
         </div>
       )}
 
-      <div className="ds-footer-bottom">
-        <p>
-          کلیه حقوق این سایت متعلق به شرکت نوآوران فن آوازه (فروشگاه اینترنتی
-          دیجی‌استایل) می‌باشد.
-        </p>
-        <p dir="ltr">digistyle.com - 2026 © Copyright</p>
-      </div>
+      {!!(footer?.groups?.length || footer?.socials?.length) && (
+        <nav className="ds-footer-groups" aria-label="پیوندهای فروشگاه">
+          {footer.groups?.map((group, index) => (
+            <section key={index}>
+              <h2>{group.title}</h2>
+              {group.links.map(({ title, href }, linkIndex) => (
+                <Link key={linkIndex} href={href}>{title}</Link>
+              ))}
+            </section>
+          ))}
+          {!!footer.socials?.length && (
+            <section>
+              <h2>شبکه‌های اجتماعی</h2>
+              {footer.socials.map(({ title, href }, index) => (
+                <Link key={index} href={href}>{title}</Link>
+              ))}
+            </section>
+          )}
+        </nav>
+      )}
+      {footer?.copyright && (
+        <div className="ds-footer-bottom">
+          <p>{footer.copyright}</p>
+          <p dir="ltr">digistyle.com - 2026 © Copyright</p>
+        </div>
+      )}
     </footer>
   )
 }

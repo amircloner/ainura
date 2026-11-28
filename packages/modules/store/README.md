@@ -76,6 +76,10 @@ const createStoreStep = createStep(
 )
 ```
 
+## Storefront Content
+
+Page and section writes change drafts only. `publishStorefrontPageWorkflow` requires the current `draft_version` and atomically copies allowed fields and active sections to a publication snapshot. `unpublishStorefrontPageWorkflow` hides the snapshot without deleting its record. Public reads must use active publications, never draft pages or section metadata.
+
 ## Resources
 
 - [Store Module](https://docs.medusajs.com/resources/commerce-modules/store)

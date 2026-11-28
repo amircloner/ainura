@@ -139,7 +139,7 @@ export function ProductRail({
   const visible = href && products.length > 8 ? products.slice(0, 8) : products
   const seeAllImg = href ? products[8]?.images[0] ?? products[0]?.images[0] : undefined
   const scroll = (dir: number) =>
-    rail.current?.scrollBy({ left: dir * 680, behavior: "smooth" })
+    rail.current?.scrollBy({ left: dir * 680 })
 
   return (
     <section className="ds-carousel-section">

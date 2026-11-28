@@ -3,8 +3,11 @@
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import type { CatalogProduct } from "@/lib/medusa"
+import { storefrontTimestamp } from "@/lib/storefront-content"
 import { Icon } from "../layout/ui"
 import { ProductCard, SeeAllCard } from "./product-card"
+
+const reducedMotion = "(prefers-reduced-motion: reduce)"
 
 export function DigistyleHero({
   slides,
@@ -17,17 +20,27 @@ export function DigistyleHero({
     alt: string
   }[]
 }) {
-  const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
+  const [current, setActive] = useState(0)
+  const active = current % slides.length
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
 
   useEffect(() => {
-    if (paused || slides.length < 2) return
-    const timer = window.setInterval(
-      () => setActive((cur) => (cur + 1) % slides.length),
-      5500
-    )
-    return () => window.clearInterval(timer)
-  }, [paused, slides.length])
+    if (hovered || focused || slides.length < 2) return
+    const media = window.matchMedia(reducedMotion)
+    let timer: number | undefined
+    const sync = () => {
+      window.clearInterval(timer)
+      if (!media.matches)
+        timer = window.setInterval(() => setActive((cur) => (cur + 1) % slides.length), 5500)
+    }
+    sync()
+    media.addEventListener("change", sync)
+    return () => {
+      media.removeEventListener("change", sync)
+      window.clearInterval(timer)
+    }
+  }, [hovered, focused, slides.length])
 
   const move = (delta: number) =>
     setActive((cur) => (cur + delta + slides.length) % slides.length)
@@ -36,8 +49,12 @@ export function DigistyleHero({
     <section
       className="ds-hero"
       aria-label="بنرهای صفحه اصلی دیجی‌استایل"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+      }}
     >
       <div className="ds-hero-track">
         {slides.map((slide, index) => (
@@ -45,6 +62,7 @@ export function DigistyleHero({
             key={slide.id}
             href={slide.href}
             className="ds-hero-slide"
+            aria-label={slide.alt}
             data-active={active === index ? "true" : "false"}
             aria-hidden={active !== index}
             tabIndex={active === index ? 0 : -1}
@@ -108,7 +126,7 @@ export function CategoryImageRow({
 }) {
   const track = useRef<HTMLDivElement>(null)
   const scroll = (dir: number) =>
-    track.current?.scrollBy({ left: dir * 480, behavior: "smooth" })
+    track.current?.scrollBy({ left: dir * 480 })
 
   return (
     <section className="ds-section ds-pad-x ds-cat-row-wrap" aria-label="دسته‌بندی‌ها">
@@ -125,7 +143,7 @@ export function CategoryImageRow({
         {items.map((item) => (
           <Link key={item.title} href={item.href} className="ds-cat-item">
             <div className="ds-cat-thumb">
-              <img src={item.image} alt={item.title} loading="lazy" />
+              <img src={item.image} alt="" loading="lazy" />
             </div>
             <span className="ds-cat-title">{item.title}</span>
           </Link>
@@ -150,7 +168,7 @@ export function BrandMarqueeRow({
   reverse = false,
 }: {
   title?: string
-  items: { image: string; href: string }[]
+  items: { image: string; href: string; alt: string }[]
   reverse?: boolean
 }) {
   const scroller = useRef<HTMLDivElement>(null)
@@ -158,15 +176,15 @@ export function BrandMarqueeRow({
 
   useEffect(() => {
     const el = scroller.current
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return
+    if (!el) return
+    const media = window.matchMedia(reducedMotion)
     let raf = 0
     let last = 0
     const step = (ts: number) => {
       raf = requestAnimationFrame(step)
       const dt = last ? ts - last : 0
       last = ts
-      if (hovered.current) return
+      if (hovered.current || media.matches || el.contains(document.activeElement)) return
       const dir = reverse ? 1 : -1
       el.scrollLeft += 0.03 * dt * dir
       const half = el.scrollWidth / 2
@@ -194,8 +212,8 @@ export function BrandMarqueeRow({
         }}
       >
         {doubled.map((item, idx) => (
-          <Link key={`${item.image}-${idx}`} href={item.href} className="ds-brand-card">
-            <img src={item.image} alt="" loading="lazy" />
+          <Link key={`${item.image}-${idx}`} href={item.href} className="ds-brand-card" aria-hidden={idx >= items.length || undefined} tabIndex={idx >= items.length ? -1 : undefined}>
+            <img src={item.image} alt={item.alt} loading="lazy" />
           </Link>
         ))}
       </div>
@@ -207,26 +225,28 @@ export function AmazingSpecialCarousel({
   title,
   href,
   products,
+  endsAt,
 }: {
   title: string
   href: string
   products: CatalogProduct[]
+  endsAt?: string | null
 }) {
   const rail = useRef<HTMLDivElement>(null)
   const [remaining, setRemaining] = useState<number>()
 
   useEffect(() => {
-    const tick = () => {
-      const day = 86_400_000
-      const tehranOffset = 12_600_000
-      setRemaining(
-        Math.ceil((day - ((Date.now() + tehranOffset) % day)) / 1000)
-      )
-    }
+    const end = storefrontTimestamp(endsAt)
+    if (!Number.isFinite(end)) return
+    const tick = () => setRemaining(Math.max(0, Math.ceil((end - Date.now()) / 1000)))
     tick()
-    const timer = window.setInterval(tick, 1000)
+    if (end <= Date.now()) return
+    const timer = window.setInterval(() => {
+      tick()
+      if (end <= Date.now()) window.clearInterval(timer)
+    }, 1000)
     return () => window.clearInterval(timer)
-  }, [])
+  }, [endsAt])
 
   const clock =
     remaining === undefined
@@ -256,10 +276,12 @@ export function AmazingSpecialCarousel({
       <div className="ds-amazing-header">
         <div className="ds-amazing-title-wrap">
           <h2 className="ds-amazing-title">{title}</h2>
-          <div className="ds-amazing-timer">
-            <span>تا پایان پیشنهاد:</span>
-            <time dir="ltr">{clock}</time>
-          </div>
+          {endsAt && !!remaining && (
+            <div className="ds-amazing-timer">
+              <span>تا پایان پیشنهاد:</span>
+              <time dir="ltr" dateTime={endsAt}>{clock}</time>
+            </div>
+          )}
         </div>
 
         <Link href={href} className="ds-amazing-more">
@@ -302,7 +324,7 @@ export function TabCarousel({
   const seeAllImg =
     current.products[8]?.images[0] ?? current.products[0]?.images[0]
   const scroll = (dir: number) =>
-    rail.current?.scrollBy({ left: dir * 680, behavior: "smooth" })
+    rail.current?.scrollBy({ left: dir * 680 })
 
   return (
     <section className="ds-carousel-section">
@@ -420,16 +442,18 @@ export function FourDBanner({
 export function TrustBadgesRow({
   items,
 }: {
-  items: { title: string; image: string }[]
+  items: { title: string; image: string; href?: string }[]
 }) {
   return (
     <section className="ds-trust-row" aria-label="مزایای خرید از دیجی‌استایل">
-      {items.map((item) => (
-        <div key={item.title} className="ds-trust-item">
-          <img src={item.image} alt={item.title} loading="lazy" />
-          <span>{item.title}</span>
-        </div>
-      ))}
+      {items.map((item, index) => {
+        const content = <><img src={item.image} alt="" loading="lazy" /><span>{item.title}</span></>
+        return item.href ? (
+          <Link key={index} href={item.href} className="ds-trust-item">{content}</Link>
+        ) : (
+          <div key={index} className="ds-trust-item">{content}</div>
+        )
+      })}
     </section>
   )
 }

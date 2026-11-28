@@ -3,17 +3,20 @@ import { categoryTrail, productCategories } from "@/components/catalog/catalog"
 import { ProductRail } from "@/components/catalog/product-card"
 import { ProductDetail } from "@/components/catalog/product-detail"
 import { Reviews } from "@/components/catalog/reviews"
-import { Breadcrumbs } from "@/components/layout/ui"
-import { getCatalog, getProduct, getReviews } from "@/lib/medusa"
+import { Breadcrumbs, EditorialLinks } from "@/components/layout/ui"
+import { getCatalog, getProduct, getReviews, getStorefrontContent } from "@/lib/medusa"
+import { STOREFRONT_TEMPLATE_BOOTSTRAP } from "@/lib/storefront-bootstrap"
 
 export async function ProductPageView({ handle }: { handle: string }) {
   const product = await getProduct(handle)
   if (!product) notFound()
 
-  const [{ reviews, stats }, products] = await Promise.all([
+  const [{ reviews, stats }, products, { templates }] = await Promise.all([
     getReviews(product.id),
     getCatalog(),
+    getStorefrontContent(),
   ])
+  const copy = { ...STOREFRONT_TEMPLATE_BOOTSTRAP.product, ...templates.product }
 
   const byId = new Map(products.map((item) => [item.id, item]))
   const explicitRecs = (product.metadata.recommended_product_ids ?? [])
@@ -57,11 +60,20 @@ export async function ProductPageView({ handle }: { handle: string }) {
       <div className="ds-pdp-wrap">
         <Breadcrumbs items={crumbs} homeLabel="دیجی‌استایل" />
         <ProductDetail key={product.id} product={product} stats={stats} />
+        {copy.description && <p className="ds-editorial-section">{copy.description}</p>}
+        <EditorialLinks links={copy.help_links} />
       </div>
 
       {related.length > 0 && (
-        <section id="related" aria-label="کالاهای مشابه">
-          <ProductRail title="کالاهای مشابه" products={related} />
+        <section id="related" aria-label={copy.heading}>
+          <ProductRail title={copy.heading ?? ""} products={related} />
+        </section>
+      )}
+      {!related.length && (copy.empty_title || copy.empty_description || copy.empty_image) && (
+        <section className="ds-pdp-wrap ds-editorial-section">
+          {copy.empty_image && <img src={copy.empty_image} alt="" width={120} height={120} />}
+          {copy.empty_title && <h2>{copy.empty_title}</h2>}
+          {copy.empty_description && <p>{copy.empty_description}</p>}
         </section>
       )}
       <div className="ds-pdp-wrap">

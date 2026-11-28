@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation"
 import { useState } from "react"
-import { useCommerce } from "@/lib/commerce"
+import { useCommerce, useStorefrontTemplate } from "@/lib/commerce"
 import type { CatalogProduct } from "@/lib/medusa"
 import { Icon, Modal, number, price } from "../layout/ui"
 import {
@@ -90,6 +90,7 @@ function CategoryTree({
 }
 
 export function CatalogList({ products }: { products: CatalogProduct[] }) {
+  const copy = useStorefrontTemplate("catalog")
   const { colorMap } = useCommerce()
   const params = useSearchParams()
   const filters = catalogQuery(params)
@@ -469,9 +470,9 @@ export function CatalogList({ products }: { products: CatalogProduct[] }) {
           </div>
         ) : (
           <div className="store-empty">
-            <Icon name="search" size={32} />
-            <h2>محصولی پیدا نشد</h2>
-            <p>فیلترها یا عبارت جستجو را تغییر دهید.</p>
+            {copy.empty_image ? <img src={copy.empty_image} alt="" width={120} height={120} /> : <Icon name="search" size={32} />}
+            <h2>{copy.empty_title}</h2>
+            {copy.empty_description && <p>{copy.empty_description}</p>}
             {chips.length > 0 && (
               <button className="store-button" type="button" onClick={clear}>
                 پاک کردن فیلترها

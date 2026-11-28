@@ -2,12 +2,14 @@
 
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
-import { useCommerce } from "@/lib/commerce"
+import { useCommerce, useStorefrontTemplate } from "@/lib/commerce"
+import { EditorialLinks } from "@/components/layout/ui"
 import { normalizeDigits, normalizeIranMobile } from "@/lib/otp-input"
 import styles from "./otp-login.module.css"
 
 export function OtpLogin() {
   const { completeOtpLogin } = useCommerce()
+  const copy = useStorefrontTemplate("account")
   const router = useRouter()
   const [phone, setPhone] = useState("")
   const [sentTo, setSentTo] = useState("")
@@ -99,7 +101,7 @@ export function OtpLogin() {
     <main className={styles.page}>
       <section className={styles.card} aria-labelledby="login-title">
         <h1 id="login-title">
-          {sentTo ? "کد تأیید را وارد کنید" : "ورود یا ثبت‌نام"}
+          {sentTo ? "کد تأیید را وارد کنید" : copy.heading}
         </h1>
         <p className={styles.hint}>
           {sentTo ? (
@@ -108,7 +110,7 @@ export function OtpLogin() {
               تا ۳ دقیقه اعتبار دارد.
             </>
           ) : (
-            "برای ورود به حساب یا ساخت حساب جدید، شمارهٔ موبایل خود را وارد کنید."
+            copy.description
           )}
         </p>
         {sentTo && (
@@ -189,6 +191,7 @@ export function OtpLogin() {
           )}
         </form>
         <p className={styles.note}>کد ورود را در اختیار دیگران قرار ندهید.</p>
+        {!sentTo && <EditorialLinks links={copy.help_links} />}
       </section>
     </main>
   )

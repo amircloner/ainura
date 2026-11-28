@@ -13,7 +13,10 @@ import {
   prepareInventoryQuantityFields,
   wrapVariantsWithInventoryQuantityForSalesChannel,
 } from "../../utils/middlewares"
-import { RequestWithContext, wrapProductsWithTaxPrices } from "../products/helpers"
+import {
+  RequestWithContext,
+  wrapProductsWithTaxPrices,
+} from "../products/helpers"
 
 const SECTION_PRODUCT_FIELDS = [
   "id",
@@ -62,7 +65,7 @@ async function fetchVisibleProductsForRequest(
   take: number
 ): Promise<HttpTypes.StoreProduct[]> {
   const salesChannelIds = req.publishable_key_context?.sales_channel_ids
-  if (!salesChannelIds?.length) {
+  if (!salesChannelIds?.length || !req.pricingContext?.currency_code) {
     return []
   }
 
@@ -105,7 +108,11 @@ async function fetchVisibleProductsForRequest(
     await wrapProductsWithTaxPrices(req, products)
   }
 
-  return products as HttpTypes.StoreProduct[]
+  return (products as HttpTypes.StoreProduct[]).filter(({ variants }) =>
+    variants?.some(
+      ({ calculated_price }) => calculated_price?.calculated_amount != null
+    )
+  )
 }
 
 async function resolveProductSource(
@@ -151,16 +158,24 @@ async function resolveProductSource(
       filters.collection_id = source.collection_id
     }
 
-    const fetchTake = source.on_sale || source.sort ? Math.max(limit * 3, 48) : limit
-    let candidates = await fetchVisibleProductsForRequest(req, filters, fetchTake)
+    const fetchTake =
+      source.on_sale || source.sort ? Math.max(limit * 3, 48) : limit
+    let candidates = await fetchVisibleProductsForRequest(
+      req,
+      filters,
+      fetchTake
+    )
 
     if (source.on_sale) {
-      candidates = candidates.filter((p) => productPriceStats(p).maxDiscount > 0)
+      candidates = candidates.filter(
+        (p) => productPriceStats(p).maxDiscount > 0
+      )
     }
 
     if (source.sort === "discount") {
       candidates.sort(
-        (a, b) => productPriceStats(b).maxDiscount - productPriceStats(a).maxDiscount
+        (a, b) =>
+          productPriceStats(b).maxDiscount - productPriceStats(a).maxDiscount
       )
     } else if (source.sort === "price_asc") {
       candidates.sort(
@@ -192,23 +207,19 @@ async function resolveProductSource(
 
 export async function hydrateStorefrontSections(
   req: RequestWithContext<HttpTypes.StoreStorefrontPageParams>,
-  sections: StoreTypes.StorefrontSectionDTO[]
+  pageId: string,
+  sections: StoreTypes.StorefrontPublicationDTO["snapshot"]["sections"]
 ): Promise<HttpTypes.StoreStorefrontSection[]> {
-  const activeOrdered = sections
-    .filter((s) => s.is_active !== false)
-    .sort((a, b) => a.rank - b.rank)
-
   return Promise.all(
-    activeOrdered.map(async (section) => {
+    sections.map(async (section) => {
       const base: HttpTypes.StoreStorefrontSection = {
         id: section.id,
-        page_id: section.page_id,
+        page_id: pageId,
         type: section.type,
         title: section.title,
         href: section.href,
         rank: section.rank,
         config: section.config ?? {},
-        metadata: section.metadata,
       }
 
       if (
