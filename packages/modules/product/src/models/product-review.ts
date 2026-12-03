@@ -6,7 +6,7 @@ const ProductReview = model
     id: model.id({ prefix: "prev" }).primaryKey(),
     customer_id: model.text().nullable(),
     customer_name: model.text(),
-    rating: model.number(),
+    rating: model.number().nullable(),
     title: model.text().searchable().nullable(),
     content: model.text().searchable(),
     pros: model.json().nullable(),

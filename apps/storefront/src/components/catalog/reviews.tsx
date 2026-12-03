@@ -4,7 +4,6 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useCommerce } from "@/lib/commerce"
 import {
-  submitReview,
   getReviewFeedback,
   setReviewFeedback,
   type ReviewFeedback,
@@ -14,8 +13,9 @@ import {
 } from "@/lib/medusa"
 import { Icon, Modal, number } from "../layout/ui"
 import { orderReviews } from "./review-order"
+import { ANONYMOUS_REVIEW_NAME, REVIEW_RATINGS } from "./review-draft"
+import { ReviewComposer } from "./review-composer"
 
-const RATINGS = [5, 4, 3, 2, 1] as const
 const date = new Intl.DateTimeFormat("fa-IR", {
   dateStyle: "medium",
   timeZone: "Asia/Tehran",
@@ -28,7 +28,7 @@ function Stars({ rating }: { rating: number }) {
       role="img"
       aria-label={`${number(rating)} از ۵ ستاره`}
     >
-      {RATINGS.map((key, index) => (
+      {REVIEW_RATINGS.map((key, index) => (
         <span
           key={key}
           aria-hidden="true"
@@ -44,21 +44,23 @@ function Stars({ rating }: { rating: number }) {
 export function Reviews({
   productId,
   productHandle,
+  productTitle,
+  productImage,
   demo,
   reviews,
   stats,
 }: {
   productId: string
   productHandle: string
+  productTitle: string
+  productImage?: string
   demo?: boolean
   reviews: CatalogReview[]
   stats: ReviewStats
 }) {
   const { customer } = useCommerce()
   const [writing, setWriting] = useState(false)
-  const [pending, setPending] = useState(false)
   const [message, setMessage] = useState("")
-  const [error, setError] = useState("")
   const [limit, setLimit] = useState(4)
   const [sort, setSort] = useState<"helpful" | "buyers" | "newest">("helpful")
   const [feedback, setFeedback] = useState<Record<string, ReviewFeedback>>({})
@@ -83,6 +85,10 @@ export function Reviews({
     }
   }, [productId, customer?.id, demo, reviews.length, attempt])
   const visibleReviews = orderReviews(reviews, sort, feedback)
+  const ratedCount = Object.values(stats.distribution).reduce(
+    (sum, count) => sum + count,
+    0
+  )
   async function vote(id: string, direction: ReviewVote) {
     if (voting || !customer || !feedback[id]) return
     setVoting(id)
@@ -105,19 +111,19 @@ export function Reviews({
   return (
     <div className="store-review-layout">
       <aside className="store-review-summary">
-        {stats.total_count ? (
-          <div className="ds-review-score">
-            <strong>{number(stats.average_rating)}</strong> از ۵
-          </div>
+        {ratedCount ? (
+          <>
+            <div className="ds-review-score">
+              <strong>{number(stats.average_rating)}</strong> از ۵
+            </div>
+            <div className="ds-review-total">
+              <Stars rating={stats.average_rating} />
+              <small>از مجموع {number(ratedCount)} امتیاز</small>
+            </div>
+          </>
         ) : (
           <p>هنوز امتیازی ثبت نشده است</p>
         )}
-        <div className="ds-review-total">
-          <Stars rating={stats.average_rating} />
-          {stats.total_count > 0 && (
-            <small>از مجموع {number(stats.total_count)} امتیاز</small>
-          )}
-        </div>
         <p className="ds-review-invite">
           شما هم درباره این کالا دیدگاه ثبت کنید
         </p>
@@ -129,10 +135,7 @@ export function Reviews({
           <button
             className="store-button store-outline"
             type="button"
-            onClick={() => {
-              setError("")
-              setWriting(true)
-            }}
+            onClick={() => setWriting(true)}
           >
             ثبت دیدگاه
           </button>
@@ -220,7 +223,12 @@ export function Reviews({
         {visibleReviews.slice(0, limit).map((review) => (
           <article className="store-review" key={review.id}>
             <div className="store-review-meta">
-              <span>{review.customer_name || "کاربر دیجی‌استایل"}</span>
+              <span>
+                {!review.customer_name ||
+                review.customer_name === "کاربر دیجی‌استایل"
+                  ? ANONYMOUS_REVIEW_NAME
+                  : review.customer_name}
+              </span>
               {review.verified_purchase && (
                 <span className="store-verified">خریدار</span>
               )}
@@ -231,7 +239,7 @@ export function Reviews({
                   </time>
                 )}
             </div>
-            <Stars rating={review.rating} />
+            {review.rating != null && <Stars rating={review.rating} />}
             {review.title && <h3>{review.title}</h3>}
             <p>{review.content}</p>
             {review.is_recommended && (
@@ -326,112 +334,36 @@ export function Reviews({
           </button>
         )}
       </div>
-      {writing && (
-        <Modal
-          label="ثبت دیدگاه"
-          onClose={() => {
-            if (!pending) setWriting(false)
-          }}
-        >
-          {demo ? (
-            <p>ثبت دیدگاه برای محصول نمونه در دسترس نیست.</p>
-          ) : !customer ? (
-            <div className="store-review-form">
-              <p>برای ثبت دیدگاه وارد حساب کاربری خود شوید.</p>
-              <Link href={loginHref} className="store-button">
-                ورود به حساب کاربری
-              </Link>
-            </div>
-          ) : (
-            <form
-              className="store-review-form"
-              onSubmit={async (event) => {
-                event.preventDefault()
-                if (pending) return
-                const form = new FormData(event.currentTarget)
-                const text = (name: string) =>
-                  String(form.get(name) ?? "").trim()
-                const content = text("content")
-                const rating = Number(text("rating"))
-                if (!content || !RATINGS.some((value) => value === rating)) {
-                  setError("امتیاز و متن دیدگاه الزامی است.")
-                  return
-                }
-                const points = (name: string) =>
-                  text(name)
-                    .split(/[\n،,]/)
-                    .map((value) => value.trim())
-                    .filter(Boolean)
-                setPending(true)
-                setError("")
-                try {
-                  await submitReview(productId, {
-                    rating,
-                    content,
-                    customer_name: form.has("anonymous")
-                      ? "کاربر دیجی‌استایل"
-                      : undefined,
-                    title: text("title") || undefined,
-                    pros: points("pros"),
-                    cons: points("cons"),
-                    is_recommended: form.has("recommended"),
-                  })
-                  setMessage(
-                    "دیدگاه شما ثبت شد و پس از بررسی نمایش داده می‌شود."
-                  )
-                  setWriting(false)
-                } catch {
-                  setError("ثبت دیدگاه ممکن نبود. دوباره تلاش کنید.")
-                } finally {
-                  setPending(false)
-                }
-              }}
-            >
-              <label>
-                امتیاز
-                <select name="rating" required defaultValue="">
-                  <option value="" disabled>
-                    انتخاب امتیاز
-                  </option>
-                  {RATINGS.map((rating) => (
-                    <option key={rating} value={rating}>
-                      {number(rating)} ستاره
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                عنوان
-                <input name="title" maxLength={150} />
-              </label>
-              <label>
-                متن دیدگاه
-                <textarea name="content" required rows={4} maxLength={2000} />
-              </label>
-              <label>
-                نکات مثبت (با ویرگول جدا کنید)
-                <input name="pros" maxLength={300} />
-              </label>
-              <label>
-                نکات منفی (با ویرگول جدا کنید)
-                <input name="cons" maxLength={300} />
-              </label>
-              <label>
-                <input type="checkbox" name="anonymous" /> ثبت دیدگاه به صورت
-                ناشناس
-              </label>
-              <label>
-                <input type="checkbox" name="recommended" defaultChecked /> این
-                کالا را پیشنهاد می‌کنم.
-              </label>
-              {error && <p role="alert">{error}</p>}
-              <button className="store-button" type="submit" disabled={pending}>
-                {pending ? "در حال ارسال…" : "ارسال دیدگاه"}
-              </button>
-            </form>
-          )}
-        </Modal>
-      )}
+      {writing &&
+        (customer && !demo ? (
+          <ReviewComposer
+            productId={productId}
+            productTitle={productTitle}
+            productImage={productImage}
+            customerName={[customer.first_name, customer.last_name]
+              .map((name) => name?.trim())
+              .filter(Boolean)
+              .join(" ")}
+            onClose={() => setWriting(false)}
+            onSubmitted={() => {
+              setMessage("دیدگاه شما ثبت شد و پس از بررسی نمایش داده می‌شود.")
+              setWriting(false)
+            }}
+          />
+        ) : (
+          <Modal label="ثبت دیدگاه" onClose={() => setWriting(false)}>
+            {demo ? (
+              <p>ثبت دیدگاه برای محصول نمونه در دسترس نیست.</p>
+            ) : (
+              <div className="store-review-form">
+                <p>برای ثبت دیدگاه وارد حساب کاربری خود شوید.</p>
+                <Link href={loginHref} className="store-button">
+                  ورود به حساب کاربری
+                </Link>
+              </div>
+            )}
+          </Modal>
+        ))}
     </div>
   )
 }

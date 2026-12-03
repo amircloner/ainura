@@ -77,4 +77,9 @@ test("reviewStats computes rating distribution and recommendation rate", () => {
   assert.equal(stats.distribution[5], 1)
   assert.equal(stats.distribution[4], 1)
   assert.equal(stats.recommendation_percentage, 100)
+  const withTextOnly = reviewStats("prod_22797531", [
+    ...sampleReviews,
+    { ...sampleReviews[0], id: "rev_3", rating: null, is_recommended: false },
+  ])
+  assert.deepEqual(withTextOnly, { ...stats, total_count: 3 })
 })

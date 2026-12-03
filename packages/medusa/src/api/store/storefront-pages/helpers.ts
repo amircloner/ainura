@@ -13,6 +13,7 @@ import {
   prepareInventoryQuantityFields,
   wrapVariantsWithInventoryQuantityForSalesChannel,
 } from "../../utils/middlewares"
+import { storeProductBrandFields } from "../brands/query-config"
 import {
   RequestWithContext,
   wrapProductsWithTaxPrices,
@@ -29,7 +30,7 @@ const SECTION_PRODUCT_FIELDS = [
   "brand_id",
   "created_at",
   "metadata",
-  "*brand",
+  ...storeProductBrandFields,
   "*images",
   "*options",
   "*options.values",

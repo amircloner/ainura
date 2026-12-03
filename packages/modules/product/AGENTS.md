@@ -23,7 +23,7 @@ await productModuleService.createProducts({
 - Variants link to option values (many-to-many) and to images via `ProductVariantProductImage`.
 - `ProductCategory` (`pcat_`): tree with `parent_category`, `mpath`, sibling `rank`, `thumbnail`, `display_type` (`default` | `products` | `subcategories` | `both`), `is_active`, `is_internal`.
 - `ProductTag` (`ptag_`): `value`, unique `handle` (auto-slugged from `value` when omitted), `description`, many-to-many `products`.
-- `ProductBrand` (`pbrand_`): optional `Product.brand` relation; handles are unique among active brands. `ProductReview` (`prev_`): belongs to a product, rating 1–5, moderation status, and verified purchase flag. Deleting products cascades to reviews.
+- `ProductBrand` (`pbrand_`): optional `Product.brand` relation; handles are unique among active brands. `ProductReview` (`prev_`): belongs to a product, with text, an optional rating from 1 to 5, moderation status, and verified purchase flag. Deleting products cascades to reviews.
 
 **Custom service methods** (`src/services/product-module-service.ts`): `addProductOptionToProduct`, `removeProductOptionFromProduct`, `updateProductOptionValuesOnProduct`, `updateProductOptionValues`, `addImageToVariant`, `removeImageFromVariant`; `create/update/upsert` for products, variants, options, tags, types, collections, categories and `list/retrieve` for products and variants are overridden with extra validation and relation handling.
 

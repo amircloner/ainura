@@ -53,6 +53,7 @@ Product Module for Medusa: manages products, product variants, options and optio
 - Organize products with nested categories, collections, tags, and types.
 - Attach images to products and to specific variants.
 - Associate products with brands, store moderated customer reviews, and use `ProductFashionMetadata` for specifications, size guides, seller, and warranty details in `product.metadata`.
+- Store text-only reviews without assigning a star rating.
 
 ## Installation
 

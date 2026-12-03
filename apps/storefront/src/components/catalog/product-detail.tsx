@@ -286,7 +286,7 @@ export function ProductDetail({
         <h1 className="ds-pdp-title">{product.title}</h1>
 
         <div className="ds-pdp-rating">
-          {stats.total_count > 0 && (
+          {stats.average_rating > 0 && (
             <>
               <span className="store-stars">★</span>{" "}
               {number(stats.average_rating)}

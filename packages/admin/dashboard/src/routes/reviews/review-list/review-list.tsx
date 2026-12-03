@@ -71,9 +71,11 @@ const ReviewRow = ({ review }: { review: HttpTypes.AdminProductReview }) => {
           <Text size="small" weight="plus" className="break-words">
             {review.title || review.customer_name}
           </Text>
-          <Badge size="2xsmall" color="blue">
-            {t("reviews.rating", { rating: review.rating })}
-          </Badge>
+          {review.rating != null && (
+            <Badge size="2xsmall" color="blue">
+              {t("reviews.rating", { rating: review.rating })}
+            </Badge>
+          )}
           <Badge
             size="2xsmall"
             color={

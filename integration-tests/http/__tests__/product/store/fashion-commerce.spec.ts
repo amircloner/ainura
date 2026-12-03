@@ -237,6 +237,43 @@ medusaIntegrationTestRunner({
       expect((await api.get(url, storeHeaders)).data.count).toBe(0)
     })
 
+    it("moderates text-only reviews without changing rating statistics", async () => {
+      const url = `/store/products/${productId}/reviews`
+      const {
+        data: { review: textOnly },
+      } = await api.post(url, { content: "Fits well" }, customerHeaders)
+      expect(textOnly).toMatchObject({
+        rating: null,
+        status: "pending",
+        is_recommended: false,
+      })
+      const {
+        data: { review: rated },
+      } = await api.post(
+        url,
+        { content: "Good fit", rating: 4 },
+        otherCustomerHeaders
+      )
+      for (const { id } of [textOnly, rated]) {
+        await api.post(
+          `/admin/reviews/${id}`,
+          { status: "approved" },
+          adminHeaders
+        )
+      }
+      const { data } = await api.get(url, storeHeaders)
+      expect(data.count).toBe(2)
+      expect(data.stats).toMatchObject({
+        total_count: 2,
+        average_rating: 4,
+        recommendation_percentage: 100,
+        distribution: { 1: 0, 2: 0, 3: 0, 4: 1, 5: 0 },
+      })
+      expect((await api.get(`${url}?rating=4`, storeHeaders)).data.count).toBe(
+        1
+      )
+    })
+
     it.each(["draft", "other channel", "missing"])(
       "hides %s products from reviews and wishlist writes",
       async (kind) => {

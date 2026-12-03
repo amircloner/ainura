@@ -23,7 +23,8 @@ export interface CreateProductReviewDTO {
   product_id: string
   customer_id?: string | null
   customer_name: string
-  rating: number
+  /** Omit for a text-only review. */
+  rating?: number | null
   title?: string | null
   content: string
   pros?: string[] | null

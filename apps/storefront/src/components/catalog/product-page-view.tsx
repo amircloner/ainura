@@ -78,11 +78,13 @@ export async function ProductPageView({ handle }: { handle: string }) {
       )}
       <div className="ds-pdp-wrap">
         <section className="ds-pdp-section" id="reviews">
-          <h2>{stats.total_count ? "امتیاز و دیدگاه کاربران" : "دیدگاه‌ها"}</h2>
+          <h2>{stats.average_rating > 0 ? "امتیاز و دیدگاه کاربران" : "دیدگاه‌ها"}</h2>
           <Reviews
             key={product.id}
             productId={product.id}
             productHandle={product.handle}
+            productTitle={product.title}
+            productImage={product.images[0]}
             demo={product.demo}
             reviews={reviews}
             stats={stats}

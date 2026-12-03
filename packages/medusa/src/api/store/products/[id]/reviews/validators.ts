@@ -23,11 +23,11 @@ export type StoreCreateProductReviewType = z.infer<
   typeof StoreCreateProductReview
 >
 export const StoreCreateProductReview = z.object({
-  rating: z.number().int().min(1).max(5),
+  rating: z.number().int().min(1).max(5).optional(),
   title: z.string().nullish(),
   content: z.string().trim().min(1),
   customer_name: z.string().trim().min(1).optional(),
   pros: z.array(z.string()).nullish(),
   cons: z.array(z.string()).nullish(),
-  is_recommended: z.boolean().optional().default(true),
+  is_recommended: z.boolean().optional(),
 })

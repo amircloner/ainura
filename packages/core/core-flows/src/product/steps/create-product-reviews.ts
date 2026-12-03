@@ -70,7 +70,8 @@ export const createProductReviewsStep = createStep(
   }
 )
 
-export function validateProductReviewRating(rating: number) {
+export function validateProductReviewRating(rating: number | null | undefined) {
+  if (rating == null) return
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     throw new MedusaError(
       MedusaError.Types.INVALID_DATA,

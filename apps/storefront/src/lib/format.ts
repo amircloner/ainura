@@ -33,25 +33,26 @@ export function cartPriceBreakdown(
 }
 
 export function reviewStats<
-  T extends { rating: number; is_recommended?: boolean },
+  T extends { rating: number | null; is_recommended?: boolean },
 >(product_id: string, reviews: T[]) {
   const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
   let sum = 0
+  let rated = 0
   let recommended = 0
   for (const review of reviews) {
-    if (review.rating in distribution)
+    if (review.rating != null && review.rating in distribution) {
       distribution[review.rating as keyof typeof distribution]++
-    sum += review.rating
-    recommended += Number(review.is_recommended === true)
+      sum += review.rating
+      rated++
+      recommended += Number(review.is_recommended === true)
+    }
   }
   return {
     product_id,
-    average_rating: reviews.length
-      ? Math.round((sum * 10) / reviews.length) / 10
-      : 0,
+    average_rating: rated ? Math.round((sum * 10) / rated) / 10 : 0,
     total_count: reviews.length,
-    recommendation_percentage: reviews.length
-      ? Math.round((recommended * 100) / reviews.length)
+    recommendation_percentage: rated
+      ? Math.round((recommended * 100) / rated)
       : 0,
     distribution,
   }

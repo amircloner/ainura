@@ -73,7 +73,9 @@ export function ProductCard({
 
       <Link href={href} className="ds-card-body">
         <div className="ds-card-titles">
-          <p className="ds-card-brand">{product.brand?.name || "دیجی‌استایل"}</p>
+          {product.brand?.name && (
+            <p className="ds-card-brand">{product.brand.name}</p>
+          )}
           <p className="ds-card-name">{product.title}</p>
         </div>
 

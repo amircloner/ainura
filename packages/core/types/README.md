@@ -50,6 +50,7 @@
 - `HttpTypes` namespace with Store and Admin API request and response types, also used by `@medusajs/js-sdk`.
 - Namespaced groups such as `CartTypes`, `ProductTypes`, `OrderTypes`, `DAL`, and `WorkflowTypes`.
 - Shared contracts for product brands, review moderation and statistics, customer wishlist items, and optional fashion metadata (`ProductFashionMetadata`).
+- Product review ratings are optional on creation and null for text-only entries.
 - Storefront CMS contracts distinguish admin drafts (`draft_version`, `published_version`) from public page content, global chrome, and route template slots.
 - `MedusaContainer`, `ConfigModule`, and other framework-level types.
 

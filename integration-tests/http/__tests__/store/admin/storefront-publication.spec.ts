@@ -223,6 +223,13 @@ medusaIntegrationTestRunner({
       const profile = await container
         .resolve(Modules.FULFILLMENT)
         .createShippingProfiles({ name: "Test", type: "default" })
+      const {
+        data: { brand },
+      } = await api.post(
+        "/admin/brands",
+        { name: "Carousel brand", metadata: { internal: true } },
+        adminHeaders
+      )
       const postProduct = async (
         title: string,
         channel: string,
@@ -235,6 +242,7 @@ medusaIntegrationTestRunner({
             {
               title,
               status,
+              brand_id: brand.id,
               sales_channels: [{ id: channel }],
               shipping_profile_id: profile.id,
               options: [{ title: "Size", values: ["M"] }],
@@ -294,11 +302,13 @@ medusaIntegrationTestRunner({
       const priced = (
         await api.get(`${path}?region_id=${region.id}`, storeHeaders)
       ).data.storefront_page.sections
-      expect(
-        priced
-          .find(({ type }) => type === "simple_carousel")
-          .products.map(({ id }) => id)
-      ).toEqual([visible])
+      const { products } = priced.find(({ type }) => type === "simple_carousel")
+      expect(products.map(({ id }) => id)).toEqual([visible])
+      expect(products[0].brand).toMatchObject({
+        id: brand.id,
+        name: brand.name,
+      })
+      expect(products[0].brand).not.toHaveProperty("metadata")
     })
   },
 })

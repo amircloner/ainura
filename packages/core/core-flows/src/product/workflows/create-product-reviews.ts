@@ -14,7 +14,7 @@ export type CreateProductReviewsWorkflowInput = {
 export const createProductReviewsWorkflowId = "create-product-reviews"
 
 /**
- * Create product reviews with integer ratings from 1 to 5. Purchase verification
+ * Create text reviews with optional integer ratings from 1 to 5. Purchase verification
  * is derived from the customer's non-draft, non-canceled orders, not the input flag.
  *
  * @summary Create product reviews.

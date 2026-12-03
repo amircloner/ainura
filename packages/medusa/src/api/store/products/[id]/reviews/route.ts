@@ -41,7 +41,6 @@ export const GET = async (
     fields: ["id", "rating", "is_recommended"],
   })
 
-  const totalCount = allApproved.length
   const distribution: Record<1 | 2 | 3 | 4 | 5, number> = {
     1: 0,
     2: 0,
@@ -50,15 +49,15 @@ export const GET = async (
     5: 0,
   }
   let sum = 0
+  let ratedCount = 0
   let recommendedCount = 0
 
   for (const r of allApproved) {
-    const rating = Math.min(
-      5,
-      Math.max(1, Math.round(Number(r.rating) || 5))
-    ) as 1 | 2 | 3 | 4 | 5
+    if (r.rating == null) continue
+    const rating = r.rating as keyof typeof distribution
     distribution[rating] += 1
     sum += rating
+    ratedCount++
     if (r.is_recommended) {
       recommendedCount += 1
     }
@@ -69,10 +68,10 @@ export const GET = async (
     stats: {
       product_id: productId,
       average_rating:
-        totalCount > 0 ? Math.round((sum / totalCount) * 10) / 10 : 0,
-      total_count: totalCount,
+        ratedCount > 0 ? Math.round((sum / ratedCount) * 10) / 10 : 0,
+      total_count: allApproved.length,
       recommendation_percentage:
-        totalCount > 0 ? Math.round((recommendedCount / totalCount) * 100) : 0,
+        ratedCount > 0 ? Math.round((recommendedCount / ratedCount) * 100) : 0,
       distribution,
     },
     count: metadata!.count,
@@ -110,6 +109,9 @@ export const POST = async (
       reviews: [
         {
           ...reviewData,
+          is_recommended:
+            reviewData.rating !== undefined &&
+            (reviewData.is_recommended ?? true),
           product_id: productId,
           customer_id: customerId,
           customer_name: customer_name || fullName || "Customer",

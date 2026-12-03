@@ -11,11 +11,7 @@ export const updateProductReviewsStepId = "update-product-reviews"
 export const updateProductReviewsStep = createStep(
   updateProductReviewsStepId,
   async (data: ProductTypes.UpdateProductReviewDTO[], { container }) => {
-    for (const { rating } of data) {
-      if (rating !== undefined) {
-        validateProductReviewRating(rating)
-      }
-    }
+    data.forEach(({ rating }) => validateProductReviewRating(rating))
     const service = container.resolve<IProductModuleService>(Modules.PRODUCT)
     const ids = data.map((r) => r.id).filter(Boolean) as string[]
     const prev = ids.length

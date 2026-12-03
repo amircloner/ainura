@@ -9,9 +9,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const product = await getProduct(slug)
-  return product
-    ? { title: product.title, description: product.description }
-    : { title: "محصول" }
+  return {
+    title: { absolute: `${product?.title ?? "محصول"} | آینورا` },
+    description: product?.description,
+  }
 }
 
 export default async function DigistyleProductPage({

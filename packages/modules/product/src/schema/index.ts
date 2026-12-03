@@ -210,7 +210,7 @@ type ProductReview {
   product_id: String!
   customer_id: String
   customer_name: String!
-  rating: Int!
+    rating: Int
   title: String
   content: String!
   pros: JSON

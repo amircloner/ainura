@@ -79,7 +79,9 @@ export function ProfileReviews() {
                 </div>
                 <p>{review.content}</p>
                 <div className={styles.entryBottom}>
-                  <span>امتیاز {toPersian(review.rating)} از ۵</span>
+                  {review.rating != null && (
+                    <span>امتیاز {toPersian(review.rating)} از ۵</span>
+                  )}
                   <span className={styles.muted}>
                     {formatPersianDate(review.created_at)}
                   </span>

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import type { StoreTypes } from "@medusajs/types"
-import { useEffect, useRef, type ReactNode } from "react"
+import { useLayoutEffect, useRef, type ReactNode } from "react"
 
 export const number = (value: number) => value.toLocaleString("fa-IR")
 export const price = (value: number) => `${number(value)} تومان`
@@ -84,15 +84,17 @@ export function Modal({
   onClose,
   children,
   className = "",
+  closeIcon = "close",
 }: {
   label: string
   onClose: () => void
   children: ReactNode
   className?: string
+  closeIcon?: "close" | "arrow"
 }) {
   const ref = useRef<HTMLDialogElement>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current
     dialog?.showModal()
     return () => dialog?.close()
@@ -105,6 +107,7 @@ export function Modal({
       aria-label={label}
       onCancel={(event) => {
         event.preventDefault()
+        event.stopPropagation()
         onClose()
       }}
       onClick={(event) => {
@@ -120,7 +123,7 @@ export function Modal({
             aria-label="بستن"
             onClick={onClose}
           >
-            <Icon name="close" />
+            <Icon name={closeIcon} />
           </button>
         </div>
         {children}

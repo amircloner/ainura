@@ -112,7 +112,8 @@ export interface StoreProductReviewStats {
 }
 
 export interface StoreCreateProductReview {
-  rating: number
+  /** Omit for a text-only review. */
+  rating?: number
   title?: string
   content: string
   customer_name?: string

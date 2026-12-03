@@ -2103,7 +2103,8 @@ export interface ProductReviewDTO {
   product?: ProductDTO
   customer_id?: string | null
   customer_name: string
-  rating: number
+  /** Star rating from 1 to 5, or null for a text-only review. */
+  rating: number | null
   title?: string | null
   content: string
   pros?: string[] | null

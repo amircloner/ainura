@@ -9,9 +9,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { handle } = await params
   const product = await getProduct(handle)
-  return product
-    ? { title: product.title, description: product.description }
-    : { title: "محصول" }
+  return {
+    title: { absolute: `${product?.title ?? "محصول"} | آینورا` },
+    description: product?.description,
+  }
 }
 
 export default async function ProductPage({
