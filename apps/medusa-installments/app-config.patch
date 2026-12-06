@@ -1,0 +1,36 @@
+diff --git a/medusa-config.ts b/medusa-config.ts
+--- a/medusa-config.ts
++++ b/medusa-config.ts
+@@ -2,11 +2,12 @@
+ import { loadEnv, defineConfig } from '@medusajs/framework/utils'
+ import { otpAuthModule, otpHttp } from './src/phone-otp-config'
+ import { zarinpalPaymentModule } from './src/zarinpal-config'
++import { installmentModule, installmentLockingModule, withInstallmentProviders } from './src/installments-config'
+ 
+ loadEnv(process.env.NODE_ENV || 'development', process.cwd())
+ 
+ module.exports = defineConfig({
+-  modules: [otpAuthModule(), zarinpalPaymentModule()],
++  modules: [otpAuthModule(), installmentModule, installmentLockingModule, withInstallmentProviders(zarinpalPaymentModule())],
+   projectConfig: {
+     databaseUrl: process.env.DATABASE_URL,
+     redisUrl: process.env.REDIS_URL,
+diff --git a/src/api/middlewares.ts b/src/api/middlewares.ts
+--- a/src/api/middlewares.ts
++++ b/src/api/middlewares.ts
+@@ -3,6 +3,7 @@
+   type AuthContext, type MedusaNextFunction, type MedusaRequest, type MedusaResponse,
+ } from "@medusajs/framework/http"
+ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
++import { installmentMiddlewares } from "./installment-middlewares"
+ 
+ // The allowlist controls new logins, not previously issued JWTs or cookies.
+ // Reject legacy customer sessions on both store and session/refresh endpoints.
+@@ -17,6 +18,7 @@
+ }
+ 
+ export default defineMiddlewares({ routes: [
++  ...installmentMiddlewares,
+   { matcher: "/store", middlewares: [rejectLegacyCustomer] },
+   { matcher: "/auth", middlewares: [rejectLegacyCustomer] },
+   { matcher: "/auth/customer/phone-otp", middlewares: [

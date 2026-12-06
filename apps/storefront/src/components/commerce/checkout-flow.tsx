@@ -8,6 +8,7 @@ import { Announcement } from "../layout/announcement"
 import { AddressFields, readAddress } from "./address"
 import { OrderConfirmation } from "./checkout"
 import {
+  checkoutInstallmentOptions,
   checkoutPaymentOptions,
   checkoutShippingOptions,
   commerceError,
@@ -21,7 +22,7 @@ import {
   latinDigits,
   toPersian,
 } from "@/lib/format"
-import { ZARINPAL } from "@/lib/payment"
+import { isInstallmentProvider, ZARINPAL, type PaymentOption } from "@/lib/payment"
 import { demoDeliveryDays, demoShippingOptions } from "@/lib/checkout"
 import { STOREFRONT_BRAND } from "@/lib/storefront-bootstrap"
 
@@ -48,7 +49,6 @@ type SavedAddress = ReturnType<typeof readAddress>
 type ShippingOption = Awaited<
   ReturnType<typeof checkoutShippingOptions>
 >[number]
-type PaymentOption = Awaited<ReturnType<typeof checkoutPaymentOptions>>[number]
 type Money = (amount: number) => ReactNode
 type Delivery = { id: string; day: Date; time: string; items: string }
 
@@ -69,6 +69,7 @@ export function CheckoutFlow() {
     prepareCheckout,
     chooseShipping,
     startZarinpalPayment,
+    startInstallmentPayment,
     completeCheckout,
     storefrontContent: { global },
   } = useCommerce()
@@ -266,6 +267,10 @@ export function CheckoutFlow() {
                 failure={failure}
                 submit={submit}
                 complete={async (provider) => {
+                  if (provider && isInstallmentProvider(provider)) {
+                    await startInstallmentPayment(provider)
+                    return
+                  }
                   const code = await (provider === ZARINPAL
                     ? startZarinpalPayment()
                     : completeCheckout(provider))
@@ -787,6 +792,7 @@ function PaymentStage({
 }) {
   const {
     cart,
+    checkoutCart,
     busy,
     discount,
     subtotal,
@@ -800,7 +806,12 @@ function PaymentStage({
   const [selection, setSelection] = useState("")
   const [error, setError] = useState("")
   const [retry, setRetry] = useState(0)
+  const [installments, setInstallments] = useState<{
+    cart: NonNullable<typeof checkoutCart>
+    options: PaymentOption[]
+  }>()
   const fullyCovered = !isDemoCart && total === 0
+  const checksInstallments = !isDemoCart && !!regionId && total > 0
 
   useEffect(() => {
     if (isDemoCart || fullyCovered || !regionId) return
@@ -819,11 +830,33 @@ function PaymentStage({
     }
   }, [regionId, isDemoCart, fullyCovered, retry])
 
-  const options = isDemoCart
+  useEffect(() => {
+    if (!checksInstallments || !checkoutCart) return
+    let active = true
+    checkoutInstallmentOptions(checkoutCart.id).then(
+      (options) => {
+        if (active) setInstallments({ cart: checkoutCart, options })
+      },
+      () => {
+        if (active) setInstallments({ cart: checkoutCart, options: [] })
+      }
+    )
+    return () => {
+      active = false
+    }
+  }, [checksInstallments, checkoutCart])
+
+  // Hide old quotes immediately when the cart changes, before the next request.
+  const eligible =
+    checksInstallments && installments?.cart === checkoutCart
+      ? installments?.options
+      : undefined
+  const options: PaymentOption[] = isDemoCart
     ? [{ id: "demo", name: "پرداخت آزمایشی" }]
-    : methods
+    : [...(methods ?? []), ...(eligible ?? [])]
   const active =
-    options?.find(({ id }) => id === selection)?.id ?? options?.[0]?.id
+    options.find(({ id }) => id === selection)?.id ??
+    (isInstallmentProvider(selection) ? undefined : options[0]?.id)
   const saleDiscount = cartPriceBreakdown(cart, subtotal, 0).savings
 
   return (
@@ -847,8 +880,8 @@ function PaymentStage({
                 <p>اعتبار و تخفیف، کل مبلغ سفارش را پوشش داده‌اند.</p>
               ) : (
                 <>
-                  {options?.length ? (
-                    options.map(({ id, name }) => (
+                  {options.length ? (
+                    options.map(({ id, name, description }) => (
                       <label className="ds-co-pay-option" key={id}>
                         <input
                           type="radio"
@@ -861,16 +894,22 @@ function PaymentStage({
                           <strong>
                             {id === ZARINPAL ? "پرداخت اینترنتی" : name}
                           </strong>
-                          <small>
-                            {id === ZARINPAL
-                              ? "پرداخت آنلاین با تمامی کارت‌های بانکی"
-                              : id === "demo"
-                                ? "بدون دریافت وجه، برای آزمایش فرایند خرید"
-                                : "پرداخت مبلغ سفارش هنگام تحویل"}
-                          </small>
+                          {isInstallmentProvider(id) ? (
+                            description && <small>{description}</small>
+                          ) : (
+                            <small>
+                              {id === ZARINPAL
+                                ? "پرداخت آنلاین با تمامی کارت‌های بانکی"
+                                : id === "demo"
+                                  ? "بدون دریافت وجه، برای آزمایش فرایند خرید"
+                                  : "پرداخت مبلغ سفارش هنگام تحویل"}
+                            </small>
+                          )}
                         </span>
                       </label>
                     ))
+                  ) : checksInstallments && !eligible ? (
+                    <p role="status">در حال دریافت روش‌های پرداخت…</p>
                   ) : error ? (
                     <p className="ds-co-alert" role="alert">
                       {error}{" "}
@@ -878,7 +917,7 @@ function PaymentStage({
                         تلاش دوباره
                       </button>
                     </p>
-                  ) : options || !regionId ? (
+                  ) : methods || !regionId ? (
                     <p role="alert">
                       روش پرداخت سازگار برای این منطقه فعال نیست.
                     </p>

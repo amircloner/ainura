@@ -20,10 +20,16 @@ import {
 import {
   ZARINPAL,
   gatewayUrl,
+  installmentGatewayUrl,
+  installmentPaymentOptions,
+  installmentReceiptKey,
+  isInstallmentProvider,
   paymentMethods,
   paymentMethodName,
   placedMessage,
   unsettledZarinpalSession,
+  type InstallmentOption,
+  type InstallmentStatus,
 } from "./payment"
 import { isValidEmail } from "./profile"
 import { demoShippingOptions } from "./checkout"
@@ -81,6 +87,34 @@ export async function checkoutPaymentOptions(regionId: string) {
     region_id: regionId,
   })
   return paymentMethods(payment_providers.map(({ id }) => id))
+}
+
+export async function checkoutInstallmentOptions(cartId: string) {
+  const { options } = await sdk.client.fetch<{ options: InstallmentOption[] }>(
+    `/store/carts/${encodeURIComponent(cartId)}/installment-options`,
+    { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000) }
+  )
+  return installmentPaymentOptions(options)
+}
+
+export async function checkoutInstallmentStatus(
+  receiptId: string,
+  token: string
+) {
+  const result = await sdk.client.fetch<InstallmentStatus>(
+    "/store/installments/status",
+    {
+      method: "POST",
+      body: { receipt_id: receiptId, receipt_token: token },
+      headers: { authorization: null },
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
+    }
+  )
+  if (!["pending", "placed", "failed", "review"].includes(result?.status))
+    throw new Error("وضعیت پرداخت در دسترس نیست.")
+  return result
 }
 
 function useCommerceState(
@@ -195,6 +229,11 @@ function useCommerceState(
     setLiveCart(cart)
     if (cart) localStorage.setItem(cartKey, JSON.stringify(cart.id))
     else localStorage.removeItem(cartKey)
+  }
+
+  function clearInstallmentCart(cartId: string) {
+    if (readLocal(cartKey, null) === cartId) localStorage.removeItem(cartKey)
+    setLiveCart((current) => (current?.id === cartId ? null : current))
   }
 
   async function ensureCart() {
@@ -583,8 +622,61 @@ function useCommerceState(
     })
   }
 
+  async function startInstallmentPayment(provider: string) {
+    return run(async () => {
+      if (
+        !liveCart ||
+        isDemoCart ||
+        !(total > 0) ||
+        !isInstallmentProvider(provider)
+      )
+        throw new Error("پرداخت اقساطی برای این سبد در دسترس نیست.")
+
+      const { id, updated_at } = liveCart
+      const key = `ainura-installment-start:${id}:${provider}:${updated_at}:${total}`
+      try {
+        // Keep the key after a lost response so retry does not start a second payment.
+        const idempotencyKey = sessionStorage.getItem(key) ?? crypto.randomUUID()
+        sessionStorage.setItem(key, idempotencyKey)
+        const { payment_url, receipt_id, receipt_token } = await sdk.client.fetch<{
+          payment_url: string
+          receipt_id: string
+          receipt_token: string
+        }>(`/store/carts/${encodeURIComponent(id)}/installment-payment`, {
+          method: "POST",
+          body: { provider_id: provider, idempotency_key: idempotencyKey },
+          cache: "no-store",
+          redirect: "error",
+          signal: AbortSignal.timeout(60000),
+        })
+        const url = installmentGatewayUrl(payment_url)
+        if (
+          !url ||
+          typeof receipt_id !== "string" ||
+          !receipt_id ||
+          typeof receipt_token !== "string" ||
+          !receipt_token
+        ) throw new Error("Invalid installment payment response")
+
+        sessionStorage.setItem(
+          installmentReceiptKey(receipt_id),
+          JSON.stringify({ cartId: id, token: receipt_token })
+        )
+        window.location.assign(url)
+        sessionStorage.removeItem(key)
+      } catch (cause) {
+        if ((cause as { status?: number } | null)?.status === 410) sessionStorage.removeItem(key)
+        throw new Error("ارتباط با درگاه اقساطی برقرار نشد. دوباره تلاش کنید.", {
+          cause,
+        })
+      }
+    })
+  }
+
   async function completeCheckout(provider: string | null) {
     return run(async () => {
+      if (provider && isInstallmentProvider(provider))
+        throw new Error("پرداخت اقساطی باید از درگاه انجام شود.")
       if (!cart.length) throw new Error("سبد خرید خالی است.")
       if (isDemoCart) {
         setLocalCart([])
@@ -656,6 +748,8 @@ function useCommerceState(
     chooseShipping,
     completeCheckout,
     startZarinpalPayment,
+    startInstallmentPayment,
+    clearInstallmentCart,
   }
 }
 
