@@ -4,17 +4,38 @@ export const getDecimalDigits = (currency: string) => {
   return currencies[currency.toUpperCase()]?.decimal_digits ?? 0
 }
 
+const isPersianDocument = () =>
+  typeof document !== "undefined" &&
+  (document.documentElement.getAttribute("lang") || "")
+    .toLowerCase()
+    .startsWith("fa")
+
+const getPersianCurrencyLabel = (currencyCode: string) => {
+  const upper = currencyCode.toUpperCase()
+  if (upper === "IRT") {
+    return "تومان"
+  }
+  if (upper === "IRR") {
+    return "ریال"
+  }
+  return null
+}
+
 /**
- * Returns a formatted amount based on the currency code using the browser's locale
- * @param amount - The amount to format
- * @param currencyCode - The currency code to format the amount in
- * @returns - The formatted amount
- *
- * @example
- * getFormattedAmount(10, "usd") // '$10.00' if the browser's locale is en-US
- * getFormattedAmount(10, "usd") // '10,00 $' if the browser's locale is fr-FR
+ * Returns a formatted amount based on the currency code using the active locale
+ * (or Persian Toman/Rial formatting when the dashboard is rendered in Persian).
  */
 export const getLocaleAmount = (amount: number, currencyCode: string) => {
+  if (isPersianDocument()) {
+    const label = getPersianCurrencyLabel(currencyCode)
+    if (label) {
+      const formatted = new Intl.NumberFormat("fa-IR", {
+        maximumFractionDigits: 0,
+      }).format(amount)
+      return `${formatted} ${label}`
+    }
+  }
+
   const formatter = new Intl.NumberFormat([], {
     style: "currency",
     currencyDisplay: "narrowSymbol",
@@ -25,6 +46,11 @@ export const getLocaleAmount = (amount: number, currencyCode: string) => {
 }
 
 export const getNativeSymbol = (currencyCode: string) => {
+  const known = currencies[currencyCode.toUpperCase()]?.symbol_native
+  if (known) {
+    return known
+  }
+
   const formatted = new Intl.NumberFormat([], {
     style: "currency",
     currency: currencyCode,
@@ -36,11 +62,20 @@ export const getNativeSymbol = (currencyCode: string) => {
 
 /**
  * In some cases we want to display the amount with the currency code and symbol,
- * in the format of "symbol amount currencyCode". This breaks from the
- * user's locale and is only used in cases where we want to display the
- * currency code and symbol explicitly, e.g. for totals.
+ * in the format of "symbol amount currencyCode". In Persian mode, IRT/IRR render
+ * naturally as "<amount> تومان" / "<amount> ریال".
  */
 export const getStylizedAmount = (amount: number, currencyCode: string) => {
+  if (isPersianDocument()) {
+    const label = getPersianCurrencyLabel(currencyCode)
+    if (label) {
+      const formatted = new Intl.NumberFormat("fa-IR", {
+        maximumFractionDigits: 0,
+      }).format(amount)
+      return `${formatted} ${label}`
+    }
+  }
+
   const symbol = getNativeSymbol(currencyCode)
   const decimalDigits = getDecimalDigits(currencyCode)
 

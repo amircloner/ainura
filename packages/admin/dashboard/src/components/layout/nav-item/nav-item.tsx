@@ -25,6 +25,7 @@ import {
 } from "react"
 import { useTranslation } from "react-i18next"
 import { NavLink, To, useLocation } from "react-router-dom"
+import { useDocumentDirection } from "../../../hooks/use-document-direction"
 import { useLayoutEdit } from "../../../hooks/use-layout-edit"
 import { useGlobalShortcuts } from "../../../providers/keybind-provider/hooks"
 import { ConditionalTooltip } from "../../common/conditional-tooltip"
@@ -52,23 +53,31 @@ export type INavItem = {
   nested?: string
   translationNs?: string
   /**
+   * Optional WooCommerce-style numeric counter pill (e.g. pending orders/reviews).
+   */
+  badge?: number
+  /**
    * The permissions the user must all hold to see the item.
    */
   permissions?: Permission[]
 }
 
 const BASE_NAV_LINK_CLASSES =
-  "text-ui-fg-subtle transition-fg hover:bg-ui-bg-subtle-hover flex items-center gap-x-2 rounded-md py-0.5 pl-0.5 pr-2 outline-hidden [&>svg]:text-ui-fg-subtle focus-visible:shadow-borders-focus"
-const ACTIVE_NAV_LINK_CLASSES =
-  "bg-ui-bg-base shadow-elevation-card-rest text-ui-fg-base hover:bg-ui-bg-base"
-const NESTED_NAV_LINK_CLASSES = "pl-[34px] pr-2 py-1 w-full text-ui-fg-muted"
-const SETTING_NAV_LINK_CLASSES = "pl-2 py-1"
+  "wc-sidebar-link flex w-full items-center gap-x-2.5 py-2 ps-2.5 pe-3 text-[13px] outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--wc-adminbar-accent)]"
+const NESTED_NAV_LINK_CLASSES =
+  "wc-sidebar-sublink flex w-full items-center py-1.5 ps-9 pe-3 text-[12.5px] outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--wc-adminbar-accent)]"
+const SETTING_NAV_LINK_CLASSES = "ps-4 py-1.5 text-[12.5px]"
 
 // Prefix match that respects path-segment boundaries, so that a route like
 // "/inventory-sources" is not considered a match for "/inventory". This keeps
 // nested-route highlighting (e.g. "/inventory/123") while avoiding false
 // positives for sibling routes that merely share a string prefix.
+// Root "/" only matches strictly so Dashboard doesn't stay active everywhere.
 const isPathActive = (pathname: string, to: string) => {
+  if (to === "/") {
+    return pathname === "/"
+  }
+
   return pathname === to || pathname.startsWith(to + "/")
 }
 
@@ -87,6 +96,7 @@ const NavItemTooltip = ({
   children,
 }: PropsWithChildren<{ to: string }>) => {
   const { t } = useTranslation()
+  const direction = useDocumentDirection()
   const globalShortcuts = useGlobalShortcuts()
   const shortcut = globalShortcuts.find((s) => s.to === to)
 
@@ -111,7 +121,7 @@ const NavItemTooltip = ({
           </div>
         </div>
       }
-      side="right"
+      side={direction === "rtl" ? "left" : "right"}
       delayDuration={1500}
     >
       <div className="w-full">{children}</div>
@@ -122,19 +132,14 @@ const NavItemTooltip = ({
 type SubItemLinkProps = {
   item: NestedItemProps
   isSetting: boolean
-  navLinkClassNames: (props: {
-    to: string
-    isActive: boolean
-    isNested?: boolean
-    isSetting?: boolean
-  }) => string
+  isActive: boolean
   getLinkTarget: (target: string) => To
 }
 
 const SubItemLink = ({
   item,
   isSetting,
-  navLinkClassNames,
+  isActive,
   getLinkTarget,
 }: SubItemLinkProps) => {
   const { t } = useTranslation(item.translationNs as any)
@@ -145,18 +150,12 @@ const SubItemLink = ({
       <NavLink
         to={getLinkTarget(item.to)}
         end
-        className={({ isActive }) => {
-          return clx(
-            navLinkClassNames({
-              to: item.to,
-              isActive,
-              isSetting,
-              isNested: true,
-            })
-          )
-        }}
+        data-active={isActive ? "true" : "false"}
+        className={clx(NESTED_NAV_LINK_CLASSES, {
+          [SETTING_NAV_LINK_CLASSES]: isSetting,
+        })}
       >
-        <Text size="small" weight="plus" leading="compact">
+        <Text size="small" leading="compact" className="text-current">
           {itemLabel}
         </Text>
       </NavLink>
@@ -166,7 +165,7 @@ const SubItemLink = ({
 
 const NavItemSubItem = (props: SubItemLinkProps) => {
   return (
-    <li className="flex h-7 items-center">
+    <li className="flex min-h-8 items-center">
       <SubItemLink {...props} />
     </li>
   )
@@ -202,13 +201,13 @@ const SortableSubItem = ({
       ref={setNodeRef}
       style={style}
       className={clx(
-        "flex h-7 items-center gap-x-1",
+        "flex min-h-8 items-center gap-x-1 ps-1",
         isDragging && "opacity-50"
       )}
     >
       <button
         type="button"
-        className="cursor-grab touch-none rounded-sm p-0.5 text-ui-fg-muted focus:outline-hidden [&>svg]:h-3.5 [&>svg]:w-3.5"
+        className="cursor-grab touch-none rounded-sm p-0.5 text-[#a7aaad] focus:outline-hidden [&>svg]:h-3.5 [&>svg]:w-3.5"
         {...attributes}
         {...listeners}
         aria-label={t("layout.dragToReorder")}
@@ -220,7 +219,7 @@ const SortableSubItem = ({
         variant="transparent"
         onClick={onToggleHidden}
         aria-label={hidden ? t("actions.show") : t("actions.hide")}
-        className="h-3.5 w-3.5 p-0.5"
+        className="h-3.5 w-3.5 p-0.5 text-[#a7aaad]"
       >
         {hidden ? <EyeSlash /> : <Eye />}
       </IconButton>
@@ -241,13 +240,13 @@ const NavSubItems = ({
   parentTo,
   items,
   isSetting,
-  navLinkClassNames,
+  pathname,
   getLinkTarget,
 }: {
   parentTo: string
   items: NestedItemProps[]
   isSetting: boolean
-  navLinkClassNames: SubItemLinkProps["navLinkClassNames"]
+  pathname: string
   getLinkTarget: SubItemLinkProps["getLinkTarget"]
 }) => {
   const { editMode, orderChildren, setChildrenOrder, isHidden, toggleHidden } =
@@ -261,7 +260,6 @@ const NavSubItems = ({
   )
 
   const ordered = orderChildren(items, (it) => childId(it.to))
-  const shared = { isSetting, navLinkClassNames, getLinkTarget }
 
   if (!editMode) {
     return (
@@ -269,7 +267,13 @@ const NavSubItems = ({
         {ordered
           .filter((item) => !isHidden(childId(item.to)))
           .map((item) => (
-            <NavItemSubItem key={item.to} item={item} {...shared} />
+            <NavItemSubItem
+              key={item.to}
+              item={item}
+              isSetting={isSetting}
+              isActive={isPathActive(pathname, item.to)}
+              getLinkTarget={getLinkTarget}
+            />
           ))}
       </>
     )
@@ -302,9 +306,11 @@ const NavSubItems = ({
             key={item.to}
             id={childId(item.to)}
             item={item}
+            isSetting={isSetting}
+            isActive={isPathActive(pathname, item.to)}
             hidden={isHidden(childId(item.to))}
             onToggleHidden={() => toggleHidden(childId(item.to))}
-            {...shared}
+            getLinkTarget={getLinkTarget}
           />
         ))}
       </SortableContext>
@@ -320,6 +326,7 @@ export const NavItem = ({
   type = "core",
   from,
   translationNs,
+  badge,
 }: INavItem) => {
   const { t } = useTranslation(translationNs as any)
   const { pathname, search } = useLocation()
@@ -335,31 +342,6 @@ export const NavItem = ({
     setOpen(getIsOpen(to, items, pathname))
   }, [pathname, to, items])
 
-  const navLinkClassNames = useCallback(
-    ({
-      to,
-      isActive,
-      isNested = false,
-      isSetting = false,
-    }: {
-      to: string
-      isActive: boolean
-      isNested?: boolean
-      isSetting?: boolean
-    }) => {
-      if (["core", "setting"].includes(type)) {
-        isActive = isPathActive(pathname, to)
-      }
-
-      return clx(BASE_NAV_LINK_CLASSES, {
-        [NESTED_NAV_LINK_CLASSES]: isNested,
-        [ACTIVE_NAV_LINK_CLASSES]: isActive && !editMode,
-        [SETTING_NAV_LINK_CLASSES]: isSetting,
-      })
-    },
-    [type, pathname, editMode]
-  )
-
   const getLinkTarget = useCallback(
     (target: string) => {
       if (pathname === target && search) {
@@ -372,13 +354,17 @@ export const NavItem = ({
   )
 
   const isSetting = type === "setting"
+  const isChildActive = !!items?.some((item) => isPathActive(pathname, item.to))
+  const isSelfActive = isPathActive(pathname, to)
+  const isParentHighlighted = !editMode && (isSelfActive || isChildActive)
+  const hasChildren = !!items && items.length > 0
 
   return (
-    <div>
+    <div className="w-full">
       <NavItemTooltip to={to}>
         <NavLink
           to={getLinkTarget(to)}
-          end={items?.some((i) => i.to === pathname)}
+          end={to === "/" || items?.some((i) => i.to === pathname)}
           state={
             from
               ? {
@@ -386,57 +372,73 @@ export const NavItem = ({
                 }
               : undefined
           }
-          className={({ isActive }) => {
-            return clx(navLinkClassNames({ isActive, isSetting, to }), {
-              "max-lg:hidden": !!items?.length,
-            })
-          }}
+          data-active={isParentHighlighted ? "true" : "false"}
+          className={clx(BASE_NAV_LINK_CLASSES, {
+            [SETTING_NAV_LINK_CLASSES]: isSetting,
+            "max-lg:hidden": hasChildren,
+          })}
         >
           {type !== "setting" && (
-            <div className="flex size-6 items-center justify-center">
+            <div className="flex size-5 shrink-0 items-center justify-center">
               <Icon icon={icon} type={type} />
             </div>
           )}
-          <Text size="small" weight="plus" leading="compact">
+          <Text
+            size="small"
+            weight={isParentHighlighted ? "plus" : "regular"}
+            leading="compact"
+            className="flex-1 truncate text-current"
+          >
             {displayLabel}
           </Text>
+          {typeof badge === "number" && badge > 0 && (
+            <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#d63638] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white tabular-nums">
+              {badge}
+            </span>
+          )}
         </NavLink>
       </NavItemTooltip>
-      {items && items.length > 0 && (
+      {hasChildren && (
         <RadixCollapsible.Root open={editMode || open} onOpenChange={setOpen}>
           <RadixCollapsible.Trigger
+            data-active={isParentHighlighted ? "true" : "false"}
             className={clx(
-              "flex w-full items-center gap-x-2 rounded-md py-0.5 pl-0.5 pr-2 text-ui-fg-subtle outline-hidden transition-fg hover:bg-ui-bg-subtle-hover hover:text-ui-fg-base lg:hidden",
-              { "pl-2": isSetting }
+              BASE_NAV_LINK_CLASSES,
+              "lg:hidden",
+              { [SETTING_NAV_LINK_CLASSES]: isSetting }
             )}
           >
-            <div className="flex size-6 items-center justify-center">
+            <div className="flex size-5 shrink-0 items-center justify-center">
               <Icon icon={icon} type={type} />
             </div>
-            <Text size="small" weight="plus" leading="compact">
+            <Text
+              size="small"
+              weight={isParentHighlighted ? "plus" : "regular"}
+              leading="compact"
+              className="flex-1 truncate text-start text-current"
+            >
               {displayLabel}
             </Text>
+            {typeof badge === "number" && badge > 0 && (
+              <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-[#d63638] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white tabular-nums">
+                {badge}
+              </span>
+            )}
           </RadixCollapsible.Trigger>
           <RadixCollapsible.Content>
-            <div className="flex flex-col gap-y-0.5 pb-2 pt-0.5">
-              <ul className="flex flex-col gap-y-0.5">
-                <li className="flex w-full items-center gap-x-1 lg:hidden">
+            <div className="wc-sidebar-submenu py-1">
+              <ul className="flex flex-col">
+                <li className="flex min-h-8 w-full items-center lg:hidden">
                   <NavItemTooltip to={to}>
                     <NavLink
                       to={getLinkTarget(to)}
                       end
-                      className={({ isActive }) => {
-                        return clx(
-                          navLinkClassNames({
-                            to,
-                            isActive,
-                            isSetting,
-                            isNested: true,
-                          })
-                        )
-                      }}
+                      data-active={isSelfActive ? "true" : "false"}
+                      className={clx(NESTED_NAV_LINK_CLASSES, {
+                        [SETTING_NAV_LINK_CLASSES]: isSetting,
+                      })}
                     >
-                      <Text size="small" weight="plus" leading="compact">
+                      <Text size="small" leading="compact" className="text-current">
                         {displayLabel}
                       </Text>
                     </NavLink>
@@ -446,7 +448,7 @@ export const NavItem = ({
                   parentTo={to}
                   items={items}
                   isSetting={isSetting}
-                  navLinkClassNames={navLinkClassNames}
+                  pathname={pathname}
                   getLinkTarget={getLinkTarget}
                 />
               </ul>
@@ -464,8 +466,8 @@ const Icon = ({ icon, type }: { icon?: ReactNode; type: ItemType }) => {
   }
 
   return type === "extension" ? (
-    <div className="flex h-5 w-5 items-center justify-center rounded-[4px] bg-ui-bg-base shadow-borders-base">
-      <div className="h-[15px] w-[15px] overflow-hidden rounded-xs">{icon}</div>
+    <div className="flex h-4 w-4 items-center justify-center rounded-[3px] bg-white/10">
+      <div className="h-[14px] w-[14px] overflow-hidden rounded-xs">{icon}</div>
     </div>
   ) : (
     icon

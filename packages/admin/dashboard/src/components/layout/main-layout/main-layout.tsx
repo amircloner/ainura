@@ -1,35 +1,26 @@
 import {
-  Buildings,
+  ArchiveBox,
+  BadgeCheck,
   BuildingStorefront,
   ChatBubble,
   CogSixTooth,
   CurrencyDollar,
-  EllipsisHorizontal,
+  House,
   MagnifyingGlass,
   OpenRectArrowOut,
   ReceiptPercent,
+  ShoppingBag,
   ShoppingCart,
   SquaresPlus,
-  Tag,
   Users,
 } from "@medusajs/icons"
 import { CORE_LAYOUT_IDS } from "@medusajs/admin-shared"
-import { Avatar, clx, Divider, DropdownMenu, Text } from "@medusajs/ui"
+import { clx, DropdownMenu, Text } from "@medusajs/ui"
 import { useTranslation } from "react-i18next"
-
-import { useStore } from "../../../hooks/api/store"
-import { LayoutComposer } from "../../layout-composer"
-import { PermissionGuard } from "../../common/permission-guard"
-import { Skeleton } from "../../common/skeleton"
-import { INavItem, NavItem, usePermittedNavItems } from "../../layout/nav-item"
-import { Shell } from "../../layout/shell"
-
 import { Link, useLocation, useNavigate } from "react-router-dom"
+
 import { useLogout } from "../../../hooks/api"
-import { queryClient } from "../../../lib/query-client"
-import { useExtension } from "../../../providers/extension-provider"
-import { useSearch } from "../../../providers/search-provider"
-import { UserMenu } from "../user-menu"
+import { useStore } from "../../../hooks/api/store"
 import { useDocumentDirection } from "../../../hooks/use-document-direction"
 import {
   useCampaignPermissions,
@@ -45,7 +36,15 @@ import {
   useReservationItemPermissions,
   useResourcePermissions,
 } from "../../../hooks/use-resource-permissions"
+import { queryClient } from "../../../lib/query-client"
+import { useExtension } from "../../../providers/extension-provider"
+import { useSearch } from "../../../providers/search-provider"
+import { PermissionGuard } from "../../common/permission-guard"
+import { Skeleton } from "../../common/skeleton"
+import { LayoutComposer } from "../../layout-composer"
 import { CUSTOMIZE_IDS } from "../../layout-composer/constants"
+import { INavItem, NavItem, usePermittedNavItems } from "../../layout/nav-item"
+import { Shell } from "../../layout/shell"
 
 export const MainLayout = () => {
   return (
@@ -60,11 +59,8 @@ const MainSidebar = () => {
     <aside className="flex flex-1 flex-col justify-between overflow-y-auto">
       <div className="flex flex-1 flex-col">
         <PermissionGuard resource="store" operation="read">
-          <div className="sticky top-0 bg-ui-bg-subtle">
-            <Header />
-            <div className="px-3">
-              <Divider variant="dashed" />
-            </div>
+          <div className="wc-sidebar-header">
+            <SidebarStoreCard />
           </div>
         </PermissionGuard>
         <div className="flex flex-1 flex-col justify-between">
@@ -72,9 +68,6 @@ const MainSidebar = () => {
             <SidebarRoutes />
           </div>
           <UtilitySection />
-        </div>
-        <div className="sticky bottom-0 bg-ui-bg-subtle">
-          <UserSection />
         </div>
       </div>
     </aside>
@@ -109,7 +102,7 @@ const Logout = () => {
   )
 }
 
-const Header = () => {
+const SidebarStoreCard = () => {
   const { t } = useTranslation()
   const { store, isPending, isError, error } = useStore()
   const direction = useDocumentDirection()
@@ -123,61 +116,45 @@ const Header = () => {
   }
 
   return (
-    <div className="w-full p-3">
+    <div className="px-3 py-3">
       <DropdownMenu dir={direction}>
         <DropdownMenu.Trigger
           disabled={!isLoaded}
           className={clx(
-            "grid w-full grid-cols-[24px_1fr_15px] items-center gap-x-3 rounded-md bg-ui-bg-subtle p-0.5 pe-2 outline-hidden transition-fg",
-            "hover:bg-ui-bg-subtle-hover",
-            "data-[state=open]:bg-ui-bg-subtle-hover",
-            "focus-visible:shadow-borders-focus"
+            "flex w-full items-center gap-x-2.5 rounded-[4px] bg-[#2c3338] px-2.5 py-2 text-start text-white outline-hidden transition-colors",
+            "hover:bg-[#32373c]",
+            "focus-visible:ring-1 focus-visible:ring-[var(--wc-adminbar-accent)]"
           )}
         >
           {fallback ? (
-            <Avatar variant="squared" size="xsmall" fallback={fallback} />
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-[4px] bg-[var(--wc-brand)] text-[12px] font-bold text-white">
+              {fallback}
+            </span>
           ) : (
-            <Skeleton className="h-6 w-6 rounded-md" />
+            <Skeleton className="h-7 w-7 rounded-[4px] bg-white/10" />
           )}
-          <div className="block overflow-hidden text-start">
+          <div className="min-w-0 flex-1">
             {name ? (
-              <Text
-                size="small"
-                weight="plus"
-                leading="compact"
-                className="truncate"
-              >
-                {store.name}
-              </Text>
-            ) : (
-              <Skeleton className="h-[9px] w-[120px]" />
-            )}
-          </div>
-          <EllipsisHorizontal className="text-ui-fg-muted" />
-        </DropdownMenu.Trigger>
-        {isLoaded && (
-          <DropdownMenu.Content className="w-(--radix-dropdown-menu-trigger-width) min-w-0">
-            <div className="flex items-center gap-x-3 px-2 py-1">
-              <Avatar variant="squared" size="small" fallback={fallback} />
-              <div className="flex flex-col overflow-hidden">
+              <>
                 <Text
                   size="small"
                   weight="plus"
                   leading="compact"
-                  className="truncate"
+                  className="truncate text-white"
                 >
-                  {name}
+                  {store.name}
                 </Text>
-                <Text
-                  size="xsmall"
-                  leading="compact"
-                  className="text-ui-fg-subtle"
-                >
-                  {t("app.nav.main.store")}
-                </Text>
-              </div>
-            </div>
-            <DropdownMenu.Separator />
+                <span className="block truncate text-[11px] text-[#a7aaad]">
+                  {t("app.nav.main.storeAdmin")}
+                </span>
+              </>
+            ) : (
+              <Skeleton className="h-[10px] w-[110px] bg-white/10" />
+            )}
+          </div>
+        </DropdownMenu.Trigger>
+        {isLoaded && (
+          <DropdownMenu.Content className="w-(--radix-dropdown-menu-trigger-width) min-w-[180px]">
             <DropdownMenu.Item className="gap-x-2" asChild>
               <Link to="/settings/store">
                 <BuildingStorefront className="text-ui-fg-subtle" />
@@ -216,6 +193,11 @@ const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
     useResourcePermissions("storefront_page")
 
   return [
+    {
+      icon: <House />,
+      label: t("app.nav.main.dashboard"),
+      to: "/",
+    },
     ...(canReadOrders
       ? [
           {
@@ -228,7 +210,7 @@ const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
     ...(canReadProducts
       ? [
           {
-            icon: <Tag />,
+            icon: <ShoppingBag />,
             label: t("products.domain"),
             to: "/products",
             items: [
@@ -269,7 +251,7 @@ const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
         ]
       : []),
     ...(canReadBrands
-      ? [{ icon: <Tag />, label: t("brands.domain"), to: "/brands" }]
+      ? [{ icon: <BadgeCheck />, label: t("brands.domain"), to: "/brands" }]
       : []),
     ...(canReadReviews
       ? [{ icon: <ChatBubble />, label: t("reviews.domain"), to: "/reviews" }]
@@ -292,7 +274,7 @@ const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
     ...(canReadInventory
       ? [
           {
-            icon: <Buildings />,
+            icon: <ArchiveBox />,
             label: t("inventory.domain"),
             to: "/inventory",
             items: [
@@ -363,31 +345,28 @@ const Searchbar = () => {
   const { toggleSearch } = useSearch()
 
   return (
-    <div>
+    <div className="px-2.5 pb-2 pt-1">
       <button
+        type="button"
         onClick={toggleSearch}
         className={clx(
-          "flex w-full items-center gap-x-2.5 rounded-md bg-ui-bg-subtle px-2 py-1 text-ui-fg-subtle outline-hidden",
-          "hover:bg-ui-bg-subtle-hover",
-          "focus-visible:shadow-borders-focus"
+          "flex w-full items-center gap-x-2 rounded-[3px] border border-[#3c434a] bg-[#2c3338] px-2.5 py-1.5 text-[12px] text-[#c3c4c7] outline-hidden transition-colors",
+          "hover:border-[#50575e] hover:text-white",
+          "focus-visible:ring-1 focus-visible:ring-[var(--wc-adminbar-accent)]"
         )}
       >
-        <MagnifyingGlass />
-        <div className="flex-1 text-start">
-          <Text size="small" leading="compact" weight="plus">
-            {t("app.search.label")}
-          </Text>
-        </div>
-        <Text size="small" leading="compact" className="text-ui-fg-muted">
-          ⌘K
-        </Text>
+        <MagnifyingGlass className="size-3.5 shrink-0 text-[#a7aaad]" />
+        <span className="flex-1 truncate text-start">
+          {t("app.search.label")}
+        </span>
+        <span className="text-[10px] text-[#8c8f94]">⌘K</span>
       </button>
     </div>
   )
 }
 
 /**
- * The customizable nav. Every top-level route(core and extensions) is
+ * The customizable nav. Every top-level route (core and extensions) is
  * fed to the `LayoutComposer` as its own entry, so each can be reordered/hidden
  * (and its children reordered) independently in edit mode.
  */
@@ -410,47 +389,45 @@ const SidebarRoutes = () => {
   const extensionItems = menuItems.filter((item) => !item.nested)
 
   return (
-    <nav className="py-3">
-      <div className="px-3">
-        <LayoutComposer
-          widgetsZonePrefix="sidebar"
-          preferredLayoutId={CORE_LAYOUT_IDS.SINGLE_COLUMN}
-          hasOutlet={false}
-          disableWidgets
-          customizeId={CUSTOMIZE_IDS.MAIN_SIDEBAR}
-          controlSize="small"
-          layoutProps={{
-            className: "gap-y-1",
-          }}
-          sections={{
-            main: (
-              <>
-                <LayoutComposer.Entry id="Searchbar">
-                  <Searchbar />
+    <nav className="py-2">
+      <LayoutComposer
+        widgetsZonePrefix="sidebar"
+        preferredLayoutId={CORE_LAYOUT_IDS.SINGLE_COLUMN}
+        hasOutlet={false}
+        disableWidgets
+        customizeId={CUSTOMIZE_IDS.MAIN_SIDEBAR}
+        controlSize="small"
+        layoutProps={{
+          className: "gap-y-0.5",
+        }}
+        sections={{
+          main: (
+            <>
+              <LayoutComposer.Entry id="Searchbar">
+                <Searchbar />
+              </LayoutComposer.Entry>
+              {coreRoutes.map((route) => (
+                <LayoutComposer.Entry id={`nav:${route.to}`} key={route.to}>
+                  <NavItem key={route.to} {...route} />
                 </LayoutComposer.Entry>
-                {coreRoutes.map((route) => (
-                  <LayoutComposer.Entry id={`nav:${route.to}`} key={route.to}>
-                    <NavItem key={route.to} {...route} />
-                  </LayoutComposer.Entry>
-                ))}
-                {extensionItems.map((item) => (
-                  <LayoutComposer.Entry id={`nav:${item.to}`} key={item.to}>
-                    <NavItem
-                      key={item.to}
-                      to={item.to}
-                      label={item.label}
-                      icon={item.icon ? item.icon : <SquaresPlus />}
-                      items={item.items}
-                      translationNs={item.translationNs}
-                      type="extension"
-                    />
-                  </LayoutComposer.Entry>
-                ))}
-              </>
-            ),
-          }}
-        />
-      </div>
+              ))}
+              {extensionItems.map((item) => (
+                <LayoutComposer.Entry id={`nav:${item.to}`} key={item.to}>
+                  <NavItem
+                    key={item.to}
+                    to={item.to}
+                    label={item.label}
+                    icon={item.icon ? item.icon : <SquaresPlus />}
+                    items={item.items}
+                    translationNs={item.translationNs}
+                    type="extension"
+                  />
+                </LayoutComposer.Entry>
+              ))}
+            </>
+          ),
+        }}
+      />
     </nav>
   )
 }
@@ -461,7 +438,7 @@ const UtilitySection = () => {
   const { getWidgets } = useExtension()
 
   return (
-    <div className="flex flex-col gap-y-2 px-3 py-3">
+    <div className="wc-sidebar-footer flex flex-col gap-y-1 py-2">
       {getWidgets("sidebar.settings.before").map((Component, i) => {
         return <Component key={i} />
       })}
@@ -471,17 +448,6 @@ const UtilitySection = () => {
         from={location.pathname}
         icon={<CogSixTooth />}
       />
-    </div>
-  )
-}
-
-const UserSection = () => {
-  return (
-    <div>
-      <div className="px-3">
-        <Divider variant="dashed" />
-      </div>
-      <UserMenu />
     </div>
   )
 }

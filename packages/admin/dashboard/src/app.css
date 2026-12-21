@@ -64,13 +64,357 @@
   }
 
   :root {
-    background-color: var(--bg-subtle);
+    background-color: var(--wc-canvas-bg);
     color: var(--fg-base);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    font-feature-settings: "tnum" 1;
   }
+}
+
+/* WooCommerce / WordPress Persian admin palette tokens */
+:root,
+html.light {
+  --font-sans: "IRANYekan", "Vazirmatn", "Inter", ui-sans-serif, system-ui,
+    -apple-system, sans-serif;
+
+  --wc-adminbar-bg: #1d2327;
+  --wc-adminbar-border: #2c3338;
+  --wc-adminbar-fg: #f0f0f1;
+  --wc-adminbar-muted: #c3c4c7;
+  --wc-adminbar-hover: #2c3338;
+  --wc-adminbar-accent: #72aee6;
+
+  --wc-sidebar-bg: #1d2327;
+  --wc-sidebar-submenu-bg: #2c3338;
+  --wc-sidebar-fg: #f0f0f1;
+  --wc-sidebar-muted: #b5bbc0;
+  --wc-sidebar-hover-bg: #191e23;
+  --wc-sidebar-hover-fg: #72aee6;
+  --wc-sidebar-active-bg: #2271b1;
+  --wc-sidebar-active-fg: #ffffff;
+  --wc-sidebar-border: #32373c;
+
+  --wc-canvas-bg: #f0f0f1;
+  --wc-surface-bg: #ffffff;
+  --wc-surface-subtle: #f6f7f7;
+  --wc-surface-border: #dcdcde;
+  --wc-surface-border-strong: #c3c4c7;
+
+  --wc-primary: #2271b1;
+  --wc-primary-hover: #135e96;
+  --wc-primary-active: #0a4b78;
+  --wc-primary-soft: #f0f6fc;
+  --wc-primary-soft-fg: #135e96;
+
+  --wc-brand: #7f54b3;
+  --wc-brand-hover: #674399;
+  --wc-brand-soft: #f4eefb;
+  --wc-brand-fg: #5c368d;
+
+  /* WooCommerce semantic status badge tones */
+  --wc-status-processing-bg: #c6e1c6;
+  --wc-status-processing-fg: #2f5e16;
+  --wc-status-pending-bg: #f8dda7;
+  --wc-status-pending-fg: #734b00;
+  --wc-status-completed-bg: #c8d7e1;
+  --wc-status-completed-fg: #1f3b4d;
+  --wc-status-failed-bg: #f8d2d2;
+  --wc-status-failed-fg: #7a1c1c;
+  --wc-status-neutral-bg: #e5e5e5;
+  --wc-status-neutral-fg: #444444;
+
+  /* Harmonize Medusa UI base tokens to WooCommerce light admin */
+  --bg-subtle: #f0f0f1;
+  --bg-subtle-hover: #e7e8ea;
+  --bg-subtle-pressed: #dcdfe2;
+  --bg-base: #ffffff;
+  --bg-base-hover: #f6f7f7;
+  --bg-base-pressed: #eff0f1;
+  --border-base: #dcdcde;
+  --fg-interactive: #2271b1;
+  --fg-interactive-hover: #135e96;
+  --bg-interactive: #2271b1;
+  --border-interactive: #2271b1;
+  --button-inverted: #2271b1;
+  --button-inverted-hover: #135e96;
+  --button-inverted-pressed: #0a4b78;
+}
+
+html.dark {
+  --font-sans: "IRANYekan", "Vazirmatn", "Inter", ui-sans-serif, system-ui,
+    -apple-system, sans-serif;
+
+  --wc-adminbar-bg: #14171a;
+  --wc-adminbar-border: #2c3338;
+  --wc-adminbar-fg: #f0f0f1;
+  --wc-adminbar-muted: #b5bbc0;
+  --wc-adminbar-hover: #252b30;
+  --wc-adminbar-accent: #72aee6;
+
+  --wc-sidebar-bg: #14171a;
+  --wc-sidebar-submenu-bg: #1f2429;
+  --wc-sidebar-fg: #f0f0f1;
+  --wc-sidebar-muted: #a7aaad;
+  --wc-sidebar-hover-bg: #1d2327;
+  --wc-sidebar-hover-fg: #72aee6;
+  --wc-sidebar-active-bg: #2271b1;
+  --wc-sidebar-active-fg: #ffffff;
+  --wc-sidebar-border: #2c3338;
+
+  --wc-canvas-bg: #111315;
+  --wc-surface-bg: #1b1f23;
+  --wc-surface-subtle: #23282e;
+  --wc-surface-border: #32373c;
+  --wc-surface-border-strong: #464d54;
+
+  --wc-primary: #3b88c3;
+  --wc-primary-hover: #539fd9;
+  --wc-primary-active: #2271b1;
+  --wc-primary-soft: rgba(59, 136, 195, 0.16);
+  --wc-primary-soft-fg: #8ec5ee;
+
+  --wc-brand: #9c74cb;
+  --wc-brand-hover: #b292da;
+  --wc-brand-soft: rgba(127, 84, 179, 0.22);
+  --wc-brand-fg: #d9c4f2;
+
+  --wc-status-processing-bg: rgba(91, 132, 27, 0.28);
+  --wc-status-processing-fg: #c2e596;
+  --wc-status-pending-bg: rgba(183, 121, 31, 0.28);
+  --wc-status-pending-fg: #fbd38d;
+  --wc-status-completed-bg: rgba(59, 136, 195, 0.28);
+  --wc-status-completed-fg: #a9d5f4;
+  --wc-status-failed-bg: rgba(197, 48, 48, 0.28);
+  --wc-status-failed-fg: #feb2b2;
+  --wc-status-neutral-bg: rgba(160, 165, 170, 0.2);
+  --wc-status-neutral-fg: #d4d7da;
+
+  --fg-interactive: #72aee6;
+  --fg-interactive-hover: #9bc8f2;
+  --bg-interactive: #2271b1;
+  --border-interactive: #3b88c3;
+  --button-inverted: #2271b1;
+  --button-inverted-hover: #135e96;
+  --button-inverted-pressed: #0a4b78;
+}
+
+/* Enforce local Persian font cleanly across portals/dialogs */
+html,
+body,
+#medusa,
+[data-radix-popper-content-wrapper],
+[role="dialog"] {
+  font-family: "IRANYekan", "Vazirmatn", "Inter", ui-sans-serif, system-ui,
+    -apple-system, sans-serif;
+}
+
+/* WooCommerce Admin Bar */
+.wc-adminbar {
+  background-color: var(--wc-adminbar-bg);
+  border-bottom: 1px solid var(--wc-adminbar-border);
+  color: var(--wc-adminbar-fg);
+}
+
+.wc-adminbar button[data-variant="transparent"],
+.wc-adminbar a.wc-adminbar-item,
+.wc-adminbar button.wc-adminbar-item {
+  color: var(--wc-adminbar-muted);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.wc-adminbar button[data-variant="transparent"]:hover,
+.wc-adminbar a.wc-adminbar-item:hover,
+.wc-adminbar button.wc-adminbar-item:hover,
+.wc-adminbar button[data-state="open"] {
+  background-color: var(--wc-adminbar-hover);
+  color: var(--wc-adminbar-accent);
+}
+
+/* WooCommerce Dark Sidebar */
+.wc-sidebar {
+  background-color: var(--wc-sidebar-bg);
+  border-inline-end: 1px solid var(--wc-sidebar-border);
+  color: var(--wc-sidebar-fg);
+}
+
+.wc-sidebar-header {
+  background-color: var(--wc-sidebar-bg);
+  border-bottom: 1px solid var(--wc-sidebar-border);
+}
+
+.wc-sidebar-section-label {
+  color: #8c8f94;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.wc-sidebar-link {
+  color: var(--wc-sidebar-fg);
+  border-inline-start: 4px solid transparent;
+  transition: background-color 120ms ease, color 120ms ease,
+    border-color 120ms ease;
+}
+
+.wc-sidebar-link:hover {
+  background-color: var(--wc-sidebar-hover-bg);
+  color: var(--wc-sidebar-hover-fg);
+}
+
+.wc-sidebar-link:hover svg {
+  color: var(--wc-sidebar-hover-fg);
+}
+
+.wc-sidebar-link svg {
+  color: #a7aaad;
+  transition: color 120ms ease;
+}
+
+.wc-sidebar-link[data-active="true"] {
+  background-color: var(--wc-sidebar-active-bg);
+  color: var(--wc-sidebar-active-fg);
+  border-inline-start-color: #72aee6;
+}
+
+.wc-sidebar-link[data-active="true"] svg {
+  color: #ffffff;
+}
+
+.wc-sidebar-submenu {
+  background-color: var(--wc-sidebar-submenu-bg);
+  border-inline-start: 4px solid var(--wc-sidebar-active-bg);
+}
+
+.wc-sidebar-sublink {
+  color: var(--wc-sidebar-muted);
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.wc-sidebar-sublink:hover {
+  color: var(--wc-sidebar-hover-fg);
+}
+
+.wc-sidebar-sublink[data-active="true"] {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Override LayoutComposer section headings inside dark settings sidebar */
+.wc-sidebar h1,
+.wc-sidebar h2,
+.wc-sidebar h3,
+.wc-sidebar .txt-compact-xsmall-plus,
+.wc-sidebar [data-testid="section-heading"] {
+  color: #8c8f94;
+}
+
+.wc-sidebar .text-ui-fg-muted {
+  color: #a7aaad;
+}
+
+.wc-sidebar .text-ui-fg-subtle {
+  color: #c3c4c7;
+}
+
+.wc-sidebar-footer {
+  background-color: var(--wc-sidebar-bg);
+  border-top: 1px solid var(--wc-sidebar-border);
+}
+
+/* WooCommerce Metabox / Surface polish across all core pages */
+.wc-main-canvas {
+  background-color: var(--wc-canvas-bg);
+}
+
+.wc-main-canvas > div > div[class*="shadow-elevation-card-rest"],
+.wc-main-canvas table {
+  border-color: var(--wc-surface-border);
+}
+
+.wc-main-canvas thead th {
+  background-color: var(--wc-surface-subtle);
+  font-weight: 600;
+  color: var(--fg-base);
+}
+
+.wc-main-canvas tbody tr:hover td {
+  background-color: var(--wc-surface-subtle);
+}
+
+.wc-metabox {
+  background-color: var(--wc-surface-bg);
+  border: 1px solid var(--wc-surface-border);
+  border-radius: 4px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.wc-metabox-header {
+  border-bottom: 1px solid var(--wc-surface-border);
+  padding: 12px 16px;
+}
+
+.wc-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 3px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.wc-status-processing {
+  background-color: var(--wc-status-processing-bg);
+  color: var(--wc-status-processing-fg);
+}
+
+.wc-status-pending {
+  background-color: var(--wc-status-pending-bg);
+  color: var(--wc-status-pending-fg);
+}
+
+.wc-status-completed {
+  background-color: var(--wc-status-completed-bg);
+  color: var(--wc-status-completed-fg);
+}
+
+.wc-status-failed {
+  background-color: var(--wc-status-failed-bg);
+  color: var(--wc-status-failed-fg);
+}
+
+.wc-status-neutral {
+  background-color: var(--wc-status-neutral-bg);
+  color: var(--wc-status-neutral-fg);
+}
+
+.wc-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.wc-sidebar::-webkit-scrollbar-thumb {
+  background-color: #3c434a;
+  border-radius: 3px;
+}
+
+.wc-sidebar::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+.wc-login-canvas {
+  background-color: var(--wc-canvas-bg);
+}
+
+.wc-login-card {
+  background-color: var(--wc-surface-bg);
+  border: 1px solid var(--wc-surface-border-strong);
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 @layer components {

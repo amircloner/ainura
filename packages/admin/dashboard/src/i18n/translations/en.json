@@ -273,13 +273,19 @@
       },
       "main": {
         "store": "Store",
-        "storeSettings": "Store settings"
+        "storeSettings": "Store settings",
+        "dashboard": "Dashboard",
+        "storeAdmin": "Store Admin",
+        "visitStore": "Visit Store",
+        "newItem": "New",
+        "howdy": "Howdy, {{name}}"
       },
       "settings": {
         "header": "Settings",
         "general": "General",
         "developer": "Developer",
-        "myAccount": "My Account"
+        "myAccount": "My Account",
+        "backToDashboard": "Back to Dashboard"
       }
     }
   },
@@ -3603,7 +3609,8 @@
       "useRecoveryCode": "Use a recovery code",
       "useAuthenticatorPrompt": "Have access to your authenticator app?",
       "useAuthenticator": "Use an authenticator code"
-    }
+    },
+    "backToStore": "← Back to Store"
   },
   "invite": {
     "title": "Welcome to Medusa",
@@ -4161,6 +4168,61 @@
       "create": "Create",
       "update": "Edit",
       "delete": "Delete"
+    }
+  },
+  "dashboardHome": {
+    "title": "{{store}} Dashboard",
+    "subtitle": "Overview of your store performance — {{date}}",
+    "actions": {
+      "viewAll": "View all",
+      "retry": "Try again"
+    },
+    "kpis": {
+      "ariaLabel": "Store summary metrics",
+      "revenue": "Total sales",
+      "revenueSampledHint": "From the 50 most recent orders",
+      "ordersTotalHint": "From {{formattedCount}} orders",
+      "pendingOrders": "Pending orders",
+      "allOrdersCount": "{{formattedCount}} total orders",
+      "publishedProducts": "Published products",
+      "manageCatalogHint": "Manage catalog & inventory",
+      "customers": "Customers",
+      "pendingReviews": "Pending reviews",
+      "pendingReviewsHint": "{{formattedCount}} reviews awaiting approval",
+      "moderateReviewsHint": "Moderate customer reviews"
+    },
+    "salesChart": {
+      "title": "Sales — Last 7 days",
+      "subtitle": "{{formattedOrders}} orders · {{formattedSales}}",
+      "emptyTitle": "No orders in the last 7 days",
+      "emptyDescription": "New orders will appear here automatically."
+    },
+    "recentOrders": {
+      "title": "Recent orders",
+      "orderNumber": "Order",
+      "emptyTitle": "No orders yet",
+      "emptyDescription": "When customers place orders, they will show up here."
+    },
+    "recentReviews": {
+      "title": "Recent reviews"
+    },
+    "atAGlance": {
+      "title": "At a glance",
+      "pendingReviews": "Pending reviews",
+      "footer": "Live data connected directly to your store database."
+    },
+    "quickActions": {
+      "title": "Quick actions",
+      "addProduct": "Add product",
+      "manageOrders": "Manage orders",
+      "categories": "Categories",
+      "reviews": "Reviews",
+      "storefrontPages": "Storefront pages",
+      "storeSettings": "Store settings"
+    },
+    "errors": {
+      "ordersLoadFailed": "Failed to load orders.",
+      "reviewsLoadFailed": "Failed to load reviews."
     }
   }
 }

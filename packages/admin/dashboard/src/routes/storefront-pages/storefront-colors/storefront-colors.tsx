@@ -43,14 +43,13 @@ const StorefrontColorsSection = () => {
         <div>
           <Heading>{t("storefrontPages.colors")}</Heading>
           <Text size="small" className="text-ui-fg-subtle">
-            Manage color name to hex swatch mappings displayed on storefront
-            product cards and filters.
+            نگاشت نام رنگ‌ها به کد هگز برای نمایش در کارت محصولات و فیلترهای فروشگاه.
           </Text>
         </div>
         <Input
           type="search"
           size="small"
-          placeholder="Search colors..."
+          placeholder="جستجوی رنگ..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="w-48"
@@ -61,7 +60,7 @@ const StorefrontColorsSection = () => {
         <div className="flex flex-wrap items-center gap-2 px-6 py-3">
           <Input
             size="small"
-            placeholder="Color name (e.g. آجری)"
+            placeholder="نام رنگ (مثلاً آجری)"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="w-52"
@@ -74,6 +73,7 @@ const StorefrontColorsSection = () => {
           />
           <Input
             size="small"
+            dir="ltr"
             value={hex}
             onChange={(e) => setHex(e.target.value)}
             className="w-28"
@@ -83,14 +83,14 @@ const StorefrontColorsSection = () => {
             isLoading={upsertColor.isPending}
             onClick={handleSave}
           >
-            Add / Update
+            افزودن / به‌روزرسانی
           </Button>
         </div>
       </PermissionGuard>
 
       {isPending ? (
         <Text size="small" className="text-ui-fg-subtle px-6 py-6">
-          Loading colors...
+          در حال بارگذاری رنگ‌ها...
         </Text>
       ) : (
         <div className="grid grid-cols-1 divide-y sm:grid-cols-2 md:grid-cols-3">

@@ -8,6 +8,7 @@ import { languages } from "../i18n/languages"
 // We either need to also have an en-GB translation or we need to separate the date locale from the translation language.
 export const useDate = () => {
   const { i18n } = useTranslation()
+  const isPersian = i18n.language?.startsWith("fa")
 
   const locale =
     languages.find((l) => l.code === i18n.language)?.date_locale || enUS
@@ -23,6 +24,15 @@ export const useDate = () => {
 
     if (isNaN(ensuredDate.getTime())) {
       return ""
+    }
+
+    if (isPersian) {
+      return new Intl.DateTimeFormat("fa-IR", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        ...(includeTime ? { hour: "2-digit", minute: "2-digit" } : {}),
+      }).format(ensuredDate)
     }
 
     const timeFormat = includeTime ? "p" : ""

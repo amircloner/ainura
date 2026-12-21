@@ -134,7 +134,7 @@
     "close": "بستن",
     "showMore": "نمایش بیشتر",
     "continue": "ادامه",
-    "continueWithEmail": "ادامه با ایمیل",
+    "continueWithEmail": "ورود به پیشخوان",
     "idCopiedToClipboard": "شناسه در حافظه کپی شد",
     "editVariantImages": "ویرایش تصاویر متغیر",
     "editImages": "ویرایش تصاویر",
@@ -166,7 +166,7 @@
   },
   "app": {
     "search": {
-      "label": "جستجو",
+      "label": "جستجو...",
       "title": "جستجو",
       "description": "تمام فروشگاه خود را جستجو کنید، از جمله سفارش‌ها، محصولات، مشتریان و بیشتر.",
       "allAreas": "تمام بخش‌ها",
@@ -273,13 +273,19 @@
       },
       "main": {
         "store": "فروشگاه",
-        "storeSettings": "تنظیمات فروشگاه"
+        "storeSettings": "تنظیمات فروشگاه",
+        "dashboard": "پیشخوان",
+        "storeAdmin": "پنل مدیریت فروشگاه",
+        "visitStore": "مشاهده فروشگاه",
+        "newItem": "تازه",
+        "howdy": "سلام، {{name}}"
       },
       "settings": {
         "header": "تنظیمات",
         "general": "عمومی",
         "developer": "توسعه‌دهنده",
-        "myAccount": "حساب من"
+        "myAccount": "حساب من",
+        "backToDashboard": "بازگشت به پیشخوان"
       }
     }
   },
@@ -899,11 +905,36 @@
       },
       "new": {
         "label": "جدید"
+      },
+      "parent": {
+        "label": "دسته مادر",
+        "none": "بدون والد (سطح اول)"
+      },
+      "thumbnail": {
+        "label": "تصویر بندانگشتی",
+        "upload": "بارگذاری تصویر",
+        "remove": "حذف تصویر",
+        "urlPlaceholder": "نشانی تصویر یا بارگذاری فایل"
+      },
+      "displayType": {
+        "label": "نوع نمایش",
+        "default": "پیش‌فرض",
+        "products": "محصولات",
+        "subcategories": "زیردسته‌ها",
+        "both": "هر دو"
+      },
+      "productsCount": {
+        "label": "تعداد"
+      },
+      "quickCreate": {
+        "toggle": "+ افزودن دسته‌بندی جدید",
+        "namePlaceholder": "نام دسته‌بندی جدید",
+        "add": "افزودن دسته"
       }
     }
   },
   "productOptions": {
-    "domain": "گزینه‌ها",
+    "domain": "ویژگی‌ها و گزینه‌ها",
     "subtitle": "مدیریت گزینه‌های محصول و مقادیر مرتبط با آن‌ها.",
     "values": {
       "header": "مقادیر",
@@ -953,7 +984,7 @@
     }
   },
   "inventory": {
-    "domain": "موجودی",
+    "domain": "موجودی انبار",
     "subtitle": "اقلام موجودی خود را مدیریت کنید",
     "export": {
       "header": "خروجی گرفتن از لیست موجودی",
@@ -1149,7 +1180,7 @@
     }
   },
   "customerGroups": {
-    "domain": "گروه‌های مشتریان",
+    "domain": "گروه‌های مشتری",
     "subtitle": "مشتریان را به گروه‌ها تقسیم کنید. گروه‌ها می‌توانند تبلیغات و قیمت‌های متفاوتی داشته باشند.",
     "list": {
       "empty": {
@@ -1223,7 +1254,7 @@
         "creditLineGuestDescription": "فقط برای مشتریانی که حساب کاربری دارند در دسترس است. این سفارش توسط یک مهمان ثبت شده است."
       }
     },
-    "domain": "سفارشات",
+    "domain": "سفارش‌ها",
     "claim": "ادعا",
     "exchange": "تعویض",
     "return": "بازگشت",
@@ -1758,7 +1789,7 @@
     }
   },
   "stockLocations": {
-    "domain": "مکان‌ها و حمل‌ و نقل",
+    "domain": "انبارها و ارسال",
     "list": {
       "description": "مکان‌های موجودی و گزینه‌های حمل‌ و نقل فروشگاه خود را مدیریت کنید.",
       "noRecordsMessage": "هیچ رکوردی",
@@ -2229,7 +2260,7 @@
     }
   },
   "promotions": {
-    "domain": "تبلیغات",
+    "domain": "کدهای تخفیف",
     "list": {
       "empty": {
         "heading": "تبلیغاتی وجود ندارد",
@@ -2825,16 +2856,6 @@
       "tabs": {
         "details": "جزئیات",
         "permissions": "مجوزها"
-      },
-      "permissions": {
-        "empty": {
-          "heading": "هیچ مجوزی",
-          "description": "هیچ مجوزی برای انتخاب وجود ندارد."
-        },
-        "filtered": {
-          "heading": "نتیجه‌ای یافت نشد",
-          "description": "هیچ مجوزی با معیارهای فیلتر فعلی مطابقت ندارد."
-        }
       }
     },
     "edit": {
@@ -2847,9 +2868,6 @@
       "descriptionWithUsers_one": "شما در حال حذف نقش {{name}} هستید. {{count}} کاربر دارای این نقش است و دسترسی‌هایی که این نقش اعطا می‌کند را از دست خواهد داد. این عمل قابل بازگشت نیست.",
       "descriptionWithUsers_other": "شما در حال حذف نقش {{name}} هستید. {{count}} کاربر دارای این نقش هستند و دسترسی‌هایی که این نقش اعطا می‌کند را از دست خواهند داد. این عمل قابل بازگشت نیست.",
       "successToast": "نقش {{name}} حذف شد"
-    },
-    "fields": {
-      "permissions": "مجوزها"
     },
     "actions": {
       "managePermissions": "مدیریت مجوزها"
@@ -2876,14 +2894,6 @@
     "permissions": {
       "header": "مدیریت مجوزها",
       "hint": "مجوزهایی که این نقش باید شامل شود را انتخاب کنید.",
-      "empty": {
-        "heading": "هیچ مجوزی",
-        "description": "هیچ مجوزی برای انتخاب وجود ندارد."
-      },
-      "filtered": {
-        "heading": "نتیجه‌ای یافت نشد",
-        "description": "هیچ مجوزی با معیارهای فیلتر فعلی مطابقت ندارد."
-      },
       "manage": {
         "successToast": "مجوزها با موفقیت به‌روزرسانی شدند."
       },
@@ -3183,7 +3193,6 @@
     "removeLocaleWarning_one": "شما در حال حذف {{count}} زبان از فروشگاه خود هستید. هر ترجمه‌ای که از این زبان استفاده می‌کند حذف خواهد شد.",
     "removeLocaleWarning_other": "شما در حال حذف {{count}} زبان از فروشگاه خود هستید. هر ترجمه‌ای که از این زبان‌ها استفاده می‌کند حذف خواهد شد.",
     "currencyAlreadyAdded": "این ارز قبلاً به فروشگاه شما اضافه شده است.",
-    "localeAlreadyAdded": "این زبان قبلاً به فروشگاه شما اضافه شده است.",
     "edit": {
       "header": "ویرایش فروشگاه"
     },
@@ -3520,8 +3529,8 @@
   },
   "login": {
     "forgotPassword": "رمز عبور را فراموش کرده‌اید؟ - <0>بازنشانی</0>",
-    "title": "به مدوسا خوش آمدید",
-    "hint": "برای دسترسی به بخش حساب کاربری وارد شوید",
+    "title": "ورود به پیشخوان مدیریت",
+    "hint": "برای مدیریت سفارش‌ها، محصولات و ویترین فروشگاه وارد شوید",
     "mfa": {
       "title": "احراز هویت دو مرحله‌ای",
       "description": "کد ۶ رقمی را از اپلیکیشن احراز هویت خود وارد کنید.",
@@ -3535,7 +3544,8 @@
       "useRecoveryCode": "استفاده از کد بازیابی",
       "useAuthenticatorPrompt": "به اپلیکیشن احراز هویت خود دسترسی دارید؟",
       "useAuthenticator": "استفاده از کد احراز هویت"
-    }
+    },
+    "backToStore": "← بازگشت به فروشگاه"
   },
   "invite": {
     "title": "به مدوسا خوش آمدید",
@@ -3678,7 +3688,7 @@
     }
   },
   "productTypes": {
-    "domain": "انواع محصولات",
+    "domain": "انواع محصول",
     "subtitle": "محصولات خود را در انواع دسته‌بندی کنید.",
     "create": {
       "header": "ایجاد نوع محصول",
@@ -3698,7 +3708,7 @@
     }
   },
   "productTags": {
-    "domain": "برچسب‌های محصول",
+    "domain": "برچسب‌ها",
     "create": {
       "header": "ایجاد برچسب محصول",
       "subtitle": "یک برچسب محصول جدید ایجاد کنید تا محصولات خود را دسته‌بندی کنید.",
@@ -3714,7 +3724,9 @@
       "successToast": "برچسب محصول {{value}} با موفقیت حذف شد."
     },
     "fields": {
-      "value": "مقدار"
+      "value": "مقدار",
+      "handle": "نامک (Slug)",
+      "description": "توضیحات"
     }
   },
   "propertyLabels": {
@@ -4080,13 +4092,137 @@
       "invite": "دعوت‌ها",
       "rbac_role": "نقش‌ها",
       "rbac_policy": "مجوزها",
-      "rbac_role_assignment": "اختصاص نقش‌ها"
+      "rbac_role_assignment": "اختصاص نقش‌ها",
+      "product_brand": "برندهای محصول",
+      "product_review": "دیدگاه‌های محصول",
+      "storefront_page": "صفحات فروشگاه",
+      "storefront_publication": "انتشار ویترین فروشگاه"
     },
     "actions": {
       "read": "مشاهده",
       "create": "ایجاد",
       "update": "ویرایش",
       "delete": "حذف"
+    }
+  },
+  "dashboardHome": {
+    "title": "پیشخوان {{store}}",
+    "subtitle": "خلاصه وضعیت فروش و سفارش‌ها — {{date}}",
+    "actions": {
+      "viewAll": "مشاهده همه",
+      "retry": "تلاش مجدد"
+    },
+    "kpis": {
+      "ariaLabel": "شاخص‌های کلیدی فروشگاه",
+      "revenue": "فروش کل",
+      "revenueSampledHint": "بر اساس ۵۰ سفارش اخیر",
+      "ordersTotalHint": "از مجموع {{formattedCount}} سفارش",
+      "pendingOrders": "سفارش‌های در انتظار",
+      "allOrdersCount": "{{formattedCount}} سفارش ثبت‌شده",
+      "publishedProducts": "محصولات منتشرشده",
+      "manageCatalogHint": "مدیریت محصولات و موجودی",
+      "customers": "مشتریان",
+      "pendingReviews": "دیدگاه‌های در انتظار",
+      "pendingReviewsHint": "{{formattedCount}} دیدگاه در انتظار تأیید",
+      "moderateReviewsHint": "بررسی و تأیید دیدگاه‌ها"
+    },
+    "salesChart": {
+      "title": "روند فروش ۷ روز اخیر",
+      "subtitle": "{{formattedOrders}} سفارش · {{formattedSales}}",
+      "emptyTitle": "در ۷ روز گذشته سفارشی ثبت نشده است",
+      "emptyDescription": "به‌محض ثبت سفارش جدید، نمودار به‌صورت خودکار به‌روز می‌شود."
+    },
+    "recentOrders": {
+      "title": "آخرین سفارش‌ها",
+      "orderNumber": "سفارش",
+      "emptyTitle": "هنوز سفارشی ثبت نشده است",
+      "emptyDescription": "سفارش‌های جدید مشتریان در این بخش نمایش داده می‌شوند."
+    },
+    "recentReviews": {
+      "title": "آخرین دیدگاه‌ها"
+    },
+    "atAGlance": {
+      "title": "در یک نگاه",
+      "pendingReviews": "دیدگاه در انتظار تأیید",
+      "footer": "اطلاعات به‌صورت زنده از پایگاه داده فروشگاه خوانده می‌شوند."
+    },
+    "quickActions": {
+      "title": "دسترسی سریع",
+      "addProduct": "افزودن محصول",
+      "manageOrders": "مدیریت سفارش‌ها",
+      "categories": "دسته‌بندی‌ها",
+      "reviews": "دیدگاه‌ها",
+      "storefrontPages": "صفحات فروشگاه",
+      "storeSettings": "تنظیمات فروشگاه"
+    },
+    "errors": {
+      "ordersLoadFailed": "بارگذاری سفارش‌ها با خطا مواجه شد.",
+      "reviewsLoadFailed": "بارگذاری دیدگاه‌ها با خطا مواجه شد."
+    }
+  },
+  "storefrontPages": {
+    "domain": "صفحات فروشگاه",
+    "description": "مدیریت صفحه اصلی، صفحات فرود، بنرها، اسلایدرها و رنگ‌بندی ویترین فروشگاه.",
+    "search": "جستجوی صفحه",
+    "loading": "در حال بارگذاری صفحات...",
+    "empty": "صفحه‌ای یافت نشد.",
+    "createTitle": "ایجاد صفحه جدید",
+    "created": "صفحه فروشگاه ایجاد شد.",
+    "updated": "صفحه فروشگاه به‌روزرسانی شد.",
+    "deleted": "صفحه فروشگاه حذف شد.",
+    "sections": "بخش‌های صفحه",
+    "addSection": "افزودن بخش",
+    "editSection": "ویرایش بخش",
+    "sectionCreated": "بخش جدید اضافه شد.",
+    "sectionSaved": "بخش ذخیره شد.",
+    "sectionDeleted": "بخش حذف شد.",
+    "reordered": "ترتیب بخش‌ها ذخیره شد.",
+    "colors": "رنگ‌های فروشگاه",
+    "colorSaved": "رنگ ذخیره شد.",
+    "colorDeleted": "رنگ حذف شد.",
+    "fashionDetails": "جزئیات مد و فروشنده",
+    "fashionDetailsSaved": "جزئیات محصول ذخیره شد."
+  },
+  "brands": {
+    "domain": "برندها",
+    "singular": "برند",
+    "description": "مدیریت برندهای محصولات در کل فروشگاه.",
+    "search": "جستجوی برند",
+    "loading": "در حال بارگذاری برندها...",
+    "loadError": "بارگذاری برندها ناموفق بود.",
+    "empty": "برندی برای نمایش وجود ندارد.",
+    "select": "انتخاب برند",
+    "create": "افزودن برند",
+    "edit": "ویرایش برند",
+    "handleRequired": "نامک (handle) را وارد کنید.",
+    "featured": "ویژه",
+    "featuredHint": "نمایش این برند در بخش برندهای برگزیده ویترین فروشگاه.",
+    "logoUrl": "نشانی لوگو",
+    "bannerUrl": "نشانی بنر",
+    "deleteWarning": "آیا از حذف برند {{name}} مطمئن هستید؟ این عملیات قابل بازگشت نیست.",
+    "created": "برند ایجاد شد.",
+    "updated": "برند به‌روزرسانی شد.",
+    "deleted": "برند حذف شد."
+  },
+  "reviews": {
+    "domain": "دیدگاه‌های محصولات",
+    "description": "بررسی، تأیید یا رد امتیازها و دیدگاه‌های مشتریان.",
+    "loading": "در حال بارگذاری دیدگاه‌ها...",
+    "empty": "دیدگاهی برای نمایش وجود ندارد.",
+    "rating": "{{rating}} از ۵",
+    "verifiedBuyer": "خریدار تأییدشده",
+    "approve": "تأیید",
+    "reject": "رد",
+    "deleteWarning": "آیا از حذف این دیدگاه مطمئن هستید؟ این عملیات قابل بازگشت نیست.",
+    "status": {
+      "pending": "در انتظار بررسی",
+      "approved": "تأیید شده",
+      "rejected": "رد شده"
+    },
+    "toasts": {
+      "approved": "دیدگاه تأیید شد.",
+      "rejected": "دیدگاه رد شد.",
+      "deleted": "دیدگاه حذف شد."
     }
   }
 }

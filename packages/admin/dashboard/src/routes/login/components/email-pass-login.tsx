@@ -84,20 +84,22 @@ export const EmailPassLogin = ({ onMfaChallenge }: EmailPassLoginProps) => {
 
   return (
     <Form {...form}>
-      <form onSubmit={handleSubmit} className="flex w-full flex-col gap-y-6">
-        <div className="flex flex-col gap-y-1">
+      <form onSubmit={handleSubmit} className="flex w-full flex-col gap-y-4">
+        <div className="flex flex-col gap-y-3">
           <Form.Field
             control={form.control}
             name="email"
             render={({ field }) => {
               return (
                 <Form.Item>
+                  <Form.Label>{t("fields.email")}</Form.Label>
                   <Form.Control>
                     <Input
+                      dir="ltr"
                       autoComplete="email"
                       {...field}
-                      className="bg-ui-bg-field-component"
-                      placeholder={t("fields.email")}
+                      className="bg-ui-bg-field-component text-start"
+                      placeholder="admin@example.com"
                     />
                   </Form.Control>
                 </Form.Item>
@@ -110,14 +112,15 @@ export const EmailPassLogin = ({ onMfaChallenge }: EmailPassLoginProps) => {
             render={({ field }) => {
               return (
                 <Form.Item>
-                  <Form.Label>{}</Form.Label>
+                  <Form.Label>{t("fields.password")}</Form.Label>
                   <Form.Control>
                     <Input
+                      dir="ltr"
                       type="password"
                       autoComplete="current-password"
                       {...field}
-                      className="bg-ui-bg-field-component"
-                      placeholder={t("fields.password")}
+                      className="bg-ui-bg-field-component text-start"
+                      placeholder="••••••••"
                     />
                   </Form.Control>
                 </Form.Item>
@@ -141,7 +144,7 @@ export const EmailPassLogin = ({ onMfaChallenge }: EmailPassLoginProps) => {
             {serverError}
           </Alert>
         )}
-        <Button className="w-full" type="submit" isLoading={isPending}>
+        <Button className="mt-1 w-full" type="submit" isLoading={isPending}>
           {t("actions.continueWithEmail")}
         </Button>
       </form>

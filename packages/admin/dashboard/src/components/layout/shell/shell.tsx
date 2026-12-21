@@ -1,5 +1,13 @@
-import { SidebarLeft, TriangleRightMini, XMark } from "@medusajs/icons"
-import { IconButton, clx } from "@medusajs/ui"
+import {
+  BuildingStorefront,
+  MagnifyingGlass,
+  PlusMini,
+  SidebarLeft,
+  TriangleRightMini,
+  XMark,
+} from "@medusajs/icons"
+import { CORE_LAYOUT_IDS } from "@medusajs/admin-shared"
+import { DropdownMenu, IconButton, clx } from "@medusajs/ui"
 import { AnimatePresence } from "motion/react"
 import { Dialog as RadixDialog } from "radix-ui"
 import { PropsWithChildren, ReactNode, useEffect, useState } from "react"
@@ -8,58 +16,82 @@ import {
   Link,
   Outlet,
   UIMatch,
+  useLocation,
   useMatches,
   useNavigation,
 } from "react-router-dom"
 
+import { useStore } from "../../../hooks/api/store"
+import { useDocumentDirection } from "../../../hooks/use-document-direction"
 import { DocumentTitle } from "../../../hooks/use-document-title"
+import {
+  useOrderPermissions,
+  useProductCategoryPermissions,
+  useProductPermissions,
+  usePromotionPermissions,
+  useResourcePermissions,
+} from "../../../hooks/use-resource-permissions"
 import { KeybindProvider } from "../../../providers/keybind-provider"
 import { useGlobalShortcuts } from "../../../providers/keybind-provider/hooks"
-import { useSidebar } from "../../../providers/sidebar-provider"
-import { ProgressBar } from "../../common/progress-bar"
 import {
   LayoutCustomizerHostProvider,
   LayoutCustomizerSlot,
 } from "../../../providers/customizer-host-provider/customizer-host-provider"
-import { Notifications } from "../notifications"
+import { useSearch } from "../../../providers/search-provider"
+import { useSidebar } from "../../../providers/sidebar-provider"
+import { ProgressBar } from "../../common/progress-bar"
 import { CustomizerMenu, LayoutComposer } from "../../layout-composer"
 import {
   CUSTOMIZE_IDS,
   LAYOUT_CONTROLS_LOCATION,
 } from "../../layout-composer/constants"
-import { CORE_LAYOUT_IDS } from "@medusajs/admin-shared"
+import { Notifications } from "../notifications"
+import { UserMenu } from "../user-menu"
 import { useRememberedSearch } from "./use-remembered-search"
+
+const DEFAULT_STOREFRONT_URL = "http://localhost:8000"
+
+const resolveStorefrontUrl = () => {
+  if (typeof __STOREFRONT_URL__ === "string" && __STOREFRONT_URL__.trim()) {
+    return __STOREFRONT_URL__.trim()
+  }
+
+  return DEFAULT_STOREFRONT_URL
+}
 
 export const Shell = ({ children }: PropsWithChildren) => {
   const globalShortcuts = useGlobalShortcuts()
   const navigation = useNavigation()
+  const location = useLocation()
 
   const loading = navigation.state === "loading"
+  const isHomeRoute = location.pathname === "/"
 
   return (
     <KeybindProvider shortcuts={globalShortcuts}>
       <DocumentTitle />
       <LayoutCustomizerHostProvider>
-        <div className="relative flex h-screen flex-col items-start overflow-hidden lg:flex-row">
+        <div className="relative flex h-screen flex-col overflow-hidden">
           <NavigationBar loading={loading} />
-          <div>
+          <AdminTopBar />
+          <div className="flex min-h-0 flex-1 overflow-hidden">
             <MobileSidebarContainer>{children}</MobileSidebarContainer>
             <DesktopSidebarContainer>{children}</DesktopSidebarContainer>
-          </div>
-          <div className="flex h-screen w-full flex-col overflow-auto">
-            <Topbar />
-            <main
-              className={clx(
-                "flex h-full w-full flex-col items-center overflow-y-auto transition-opacity delay-200 duration-200",
-                {
-                  "opacity-25": loading,
-                }
-              )}
-            >
-              <Gutter>
-                <Outlet />
-              </Gutter>
-            </main>
+            <div className="wc-main-canvas flex min-w-0 flex-1 flex-col overflow-auto">
+              {!isHomeRoute && <BreadcrumbBar />}
+              <main
+                className={clx(
+                  "flex w-full flex-1 flex-col items-center transition-opacity delay-200 duration-200",
+                  {
+                    "opacity-25": loading,
+                  }
+                )}
+              >
+                <Gutter>
+                  <Outlet />
+                </Gutter>
+              </main>
+            </div>
           </div>
         </div>
       </LayoutCustomizerHostProvider>
@@ -91,7 +123,7 @@ const NavigationBar = ({ loading }: { loading: boolean }) => {
   }, [loading])
 
   return (
-    <div className="fixed inset-x-0 top-0 z-50 h-1">
+    <div className="fixed inset-x-0 top-0 z-50 h-0.5">
       <AnimatePresence>{showBar ? <ProgressBar /> : null}</AnimatePresence>
     </div>
   )
@@ -99,7 +131,7 @@ const NavigationBar = ({ loading }: { loading: boolean }) => {
 
 const Gutter = ({ children }: PropsWithChildren) => {
   return (
-    <div className="flex w-full max-w-[1600px] flex-col gap-y-2 p-3">
+    <div className="flex w-full max-w-[1480px] flex-col gap-y-3 px-4 py-4 sm:px-6 sm:py-5">
       {children}
     </div>
   )
@@ -152,7 +184,7 @@ export const Breadcrumbs = () => {
           <li key={index} className={clx("flex items-center")}>
             {!isLast ? (
               <Link
-                className="transition-fg hover:text-ui-fg-subtle"
+                className="transition-fg hover:text-ui-fg-interactive"
                 to={withRememberedSearch(crumb.path)}
               >
                 {crumb.label}
@@ -162,7 +194,7 @@ export const Breadcrumbs = () => {
                 {!isSingle && <span className="block lg:hidden">...</span>}
                 <span
                   key={index}
-                  className={clx({
+                  className={clx("text-ui-fg-base", {
                     "hidden lg:block": !isSingle,
                   })}
                 >
@@ -171,7 +203,7 @@ export const Breadcrumbs = () => {
               </div>
             )}
             {!isLast && (
-              <span className="mx-2">
+              <span className="mx-1.5 text-ui-fg-muted">
                 <TriangleRightMini className="rtl:rotate-180" />
               </span>
             )}
@@ -182,41 +214,157 @@ export const Breadcrumbs = () => {
   )
 }
 
+const BreadcrumbBar = () => {
+  return (
+    <div className="flex min-h-10 w-full items-center justify-between border-b border-ui-border-base bg-ui-bg-base px-4 py-2 sm:px-6">
+      <Breadcrumbs />
+    </div>
+  )
+}
+
 const ToggleSidebar = () => {
+  const { t } = useTranslation()
   const { toggle } = useSidebar()
 
   return (
-    <div>
+    <div className="flex items-center">
       <IconButton
-        className="hidden lg:flex"
+        className="wc-adminbar-item hidden lg:flex"
         variant="transparent"
         onClick={() => toggle("desktop")}
         size="small"
+        aria-label={t("app.nav.accessibility.title")}
       >
-        <SidebarLeft className="text-ui-fg-muted rtl:rotate-180" />
+        <SidebarLeft className="rtl:rotate-180" />
       </IconButton>
       <IconButton
-        className="hidden max-lg:flex"
+        className="wc-adminbar-item hidden max-lg:flex"
         variant="transparent"
         onClick={() => toggle("mobile")}
         size="small"
+        aria-label={t("app.nav.accessibility.title")}
       >
-        <SidebarLeft className="text-ui-fg-muted rtl:rotate-180" />
+        <SidebarLeft className="rtl:rotate-180" />
       </IconButton>
     </div>
   )
 }
 
-const Topbar = () => {
+const AdminBarStoreLink = () => {
+  const { t } = useTranslation()
+  const { store } = useStore()
+  const storefrontUrl = resolveStorefrontUrl()
+  const storeName = store?.name || t("app.nav.main.store")
+
   return (
-    <div className="grid w-full grid-cols-2 border-b p-3">
-      <div className="flex items-center gap-x-1.5">
+    <div className="flex min-w-0 items-center gap-x-1">
+      <Link
+        to="/"
+        className="wc-adminbar-item flex h-11 min-w-0 items-center gap-x-2 px-2.5 text-[13px] font-semibold"
+      >
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-[4px] bg-[var(--wc-brand)] text-white">
+          <BuildingStorefront className="size-3.5" />
+        </span>
+        <span className="truncate">{storeName}</span>
+      </Link>
+      <a
+        href={storefrontUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="wc-adminbar-item hidden h-11 items-center gap-x-1.5 px-2.5 text-[12px] font-medium sm:flex"
+      >
+        <span>{t("app.nav.main.visitStore")}</span>
+      </a>
+    </div>
+  )
+}
+
+const QuickCreateMenu = () => {
+  const { t } = useTranslation()
+  const direction = useDocumentDirection()
+  const { canCreate: canCreateProducts } = useProductPermissions()
+  const { canCreate: canCreateCategories } = useProductCategoryPermissions()
+  const { canCreate: canCreatePromotions } = usePromotionPermissions()
+  const { canCreate: canCreateBrands } = useResourcePermissions("product_brand")
+  const { canRead: canReadOrders } = useOrderPermissions()
+  const { canRead: canReadStorefrontPages } =
+    useResourcePermissions("storefront_page")
+
+  const items = [
+    ...(canCreateProducts
+      ? [{ label: t("products.domain"), to: "/products/create" }]
+      : []),
+    ...(canCreateCategories
+      ? [{ label: t("categories.domain"), to: "/categories/create" }]
+      : []),
+    ...(canCreateBrands
+      ? [{ label: t("brands.domain"), to: "/brands/create" }]
+      : []),
+    ...(canCreatePromotions
+      ? [{ label: t("promotions.domain"), to: "/promotions/create" }]
+      : []),
+    ...(canReadOrders ? [{ label: t("orders.domain"), to: "/orders" }] : []),
+    ...(canReadStorefrontPages
+      ? [{ label: t("storefrontPages.domain"), to: "/storefront-pages" }]
+      : []),
+  ]
+
+  if (items.length === 0) {
+    return null
+  }
+
+  return (
+    <DropdownMenu dir={direction}>
+      <DropdownMenu.Trigger asChild>
+        <button
+          type="button"
+          className="wc-adminbar-item flex h-11 items-center gap-x-1 px-2.5 text-[12px] font-medium outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--wc-adminbar-accent)]"
+        >
+          <PlusMini className="size-4" />
+          <span className="hidden sm:inline">{t("app.nav.main.newItem")}</span>
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content align="start" className="min-w-[180px]">
+        {items.map((item) => (
+          <DropdownMenu.Item key={item.to} asChild>
+            <Link to={item.to}>{item.label}</Link>
+          </DropdownMenu.Item>
+        ))}
+      </DropdownMenu.Content>
+    </DropdownMenu>
+  )
+}
+
+const TopBarSearchButton = () => {
+  const { t } = useTranslation()
+  const { toggleSearch } = useSearch()
+
+  return (
+    <button
+      type="button"
+      onClick={toggleSearch}
+      className="wc-adminbar-item flex h-8 items-center gap-x-1.5 rounded-[3px] px-2 text-[12px] outline-hidden focus-visible:ring-1 focus-visible:ring-[var(--wc-adminbar-accent)]"
+      aria-label={t("app.search.label")}
+    >
+      <MagnifyingGlass className="size-4" />
+      <span className="hidden md:inline">{t("app.search.label")}</span>
+      <kbd className="hidden rounded-[2px] border border-white/15 px-1 text-[10px] leading-4 text-[var(--wc-adminbar-muted)] md:inline">
+        ⌘K
+      </kbd>
+    </button>
+  )
+}
+
+const AdminTopBar = () => {
+  return (
+    <header className="wc-adminbar sticky top-0 z-30 flex h-11 w-full shrink-0 items-center justify-between gap-x-2 px-2 sm:px-3">
+      <div className="flex min-w-0 items-center gap-x-0.5 sm:gap-x-1">
         <ToggleSidebar />
-        <Breadcrumbs />
+        <AdminBarStoreLink />
+        <QuickCreateMenu />
       </div>
-      <div className="flex items-center justify-end gap-x-3">
-        {/* Single trigger for every host; while editing, the active composer's
-            controls portal into the adjacent slot in its place. */}
+      <div className="flex shrink-0 items-center gap-x-1 sm:gap-x-2">
+        <TopBarSearchButton />
         <CustomizerMenu />
         <LayoutCustomizerSlot location={LAYOUT_CONTROLS_LOCATION} />
         <LayoutComposer
@@ -233,8 +381,9 @@ const Topbar = () => {
           customizeId={CUSTOMIZE_IDS.TOPBAR}
           controlSize="xsmall"
         />
+        <UserMenu variant="topbar" />
       </div>
-    </div>
+    </header>
   )
 }
 
@@ -243,7 +392,7 @@ const DesktopSidebarContainer = ({ children }: PropsWithChildren) => {
 
   return (
     <div
-      className={clx("hidden h-screen w-[220px] border-e", {
+      className={clx("wc-sidebar hidden h-full w-[228px] shrink-0", {
         "lg:flex": desktop,
       })}
     >
@@ -261,22 +410,25 @@ const MobileSidebarContainer = ({ children }: PropsWithChildren) => {
       <RadixDialog.Portal>
         <RadixDialog.Overlay
           className={clx(
-            "fixed inset-0 bg-ui-bg-overlay",
+            "fixed inset-0 z-40 bg-black/50",
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
           )}
         />
         <RadixDialog.Content
           className={clx(
-            "fixed inset-y-2 inset-s-2 flex w-full max-w-[304px] flex-col overflow-hidden rounded-lg border-r bg-ui-bg-subtle shadow-elevation-modal",
+            "wc-sidebar fixed inset-y-0 inset-s-0 z-50 flex w-full max-w-[272px] flex-col overflow-hidden border-e shadow-elevation-modal",
             "data-[state=closed]:slide-out-to-start-1/2 data-[state=open]:slide-in-from-start-1/2 duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
           )}
         >
-          <div className="p-3">
+          <div className="wc-sidebar-header flex h-11 items-center justify-between px-3">
+            <span className="text-[13px] font-semibold text-white">
+              {t("app.nav.accessibility.title")}
+            </span>
             <RadixDialog.Close asChild>
               <IconButton
                 size="small"
                 variant="transparent"
-                className="text-ui-fg-subtle"
+                className="text-[var(--wc-adminbar-muted)] hover:bg-[var(--wc-adminbar-hover)] hover:text-white"
               >
                 <XMark />
               </IconButton>

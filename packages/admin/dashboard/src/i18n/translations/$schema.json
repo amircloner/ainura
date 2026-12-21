@@ -1118,9 +1118,32 @@
                 },
                 "storeSettings": {
                   "type": "string"
+                },
+                "dashboard": {
+                  "type": "string"
+                },
+                "storeAdmin": {
+                  "type": "string"
+                },
+                "visitStore": {
+                  "type": "string"
+                },
+                "newItem": {
+                  "type": "string"
+                },
+                "howdy": {
+                  "type": "string"
                 }
               },
-              "required": ["store", "storeSettings"],
+              "required": [
+                "store",
+                "storeSettings",
+                "dashboard",
+                "storeAdmin",
+                "visitStore",
+                "newItem",
+                "howdy"
+              ],
               "additionalProperties": false
             },
             "settings": {
@@ -1137,9 +1160,18 @@
                 },
                 "myAccount": {
                   "type": "string"
+                },
+                "backToDashboard": {
+                  "type": "string"
                 }
               },
-              "required": ["header", "general", "developer", "myAccount"],
+              "required": [
+                "header",
+                "general",
+                "developer",
+                "myAccount",
+                "backToDashboard"
+              ],
               "additionalProperties": false
             }
           },
@@ -13856,9 +13888,12 @@
             "useAuthenticator"
           ],
           "additionalProperties": false
+        },
+        "backToStore": {
+          "type": "string"
         }
       },
-      "required": ["forgotPassword", "title", "hint", "mfa"],
+      "required": ["forgotPassword", "title", "hint", "mfa", "backToStore"],
       "additionalProperties": false
     },
     "invite": {
@@ -16071,6 +16106,217 @@
         "actions"
       ],
       "additionalProperties": false
+    },
+    "dashboardHome": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "object",
+          "properties": {
+            "viewAll": {
+              "type": "string"
+            },
+            "retry": {
+              "type": "string"
+            }
+          },
+          "required": ["viewAll", "retry"],
+          "additionalProperties": false
+        },
+        "kpis": {
+          "type": "object",
+          "properties": {
+            "ariaLabel": {
+              "type": "string"
+            },
+            "revenue": {
+              "type": "string"
+            },
+            "revenueSampledHint": {
+              "type": "string"
+            },
+            "ordersTotalHint": {
+              "type": "string"
+            },
+            "pendingOrders": {
+              "type": "string"
+            },
+            "allOrdersCount": {
+              "type": "string"
+            },
+            "publishedProducts": {
+              "type": "string"
+            },
+            "manageCatalogHint": {
+              "type": "string"
+            },
+            "customers": {
+              "type": "string"
+            },
+            "pendingReviews": {
+              "type": "string"
+            },
+            "pendingReviewsHint": {
+              "type": "string"
+            },
+            "moderateReviewsHint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ariaLabel",
+            "revenue",
+            "revenueSampledHint",
+            "ordersTotalHint",
+            "pendingOrders",
+            "allOrdersCount",
+            "publishedProducts",
+            "manageCatalogHint",
+            "customers",
+            "pendingReviews",
+            "pendingReviewsHint",
+            "moderateReviewsHint"
+          ],
+          "additionalProperties": false
+        },
+        "salesChart": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "subtitle": {
+              "type": "string"
+            },
+            "emptyTitle": {
+              "type": "string"
+            },
+            "emptyDescription": {
+              "type": "string"
+            }
+          },
+          "required": ["title", "subtitle", "emptyTitle", "emptyDescription"],
+          "additionalProperties": false
+        },
+        "recentOrders": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "orderNumber": {
+              "type": "string"
+            },
+            "emptyTitle": {
+              "type": "string"
+            },
+            "emptyDescription": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "orderNumber",
+            "emptyTitle",
+            "emptyDescription"
+          ],
+          "additionalProperties": false
+        },
+        "recentReviews": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            }
+          },
+          "required": ["title"],
+          "additionalProperties": false
+        },
+        "atAGlance": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "pendingReviews": {
+              "type": "string"
+            },
+            "footer": {
+              "type": "string"
+            }
+          },
+          "required": ["title", "pendingReviews", "footer"],
+          "additionalProperties": false
+        },
+        "quickActions": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "addProduct": {
+              "type": "string"
+            },
+            "manageOrders": {
+              "type": "string"
+            },
+            "categories": {
+              "type": "string"
+            },
+            "reviews": {
+              "type": "string"
+            },
+            "storefrontPages": {
+              "type": "string"
+            },
+            "storeSettings": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "addProduct",
+            "manageOrders",
+            "categories",
+            "reviews",
+            "storefrontPages",
+            "storeSettings"
+          ],
+          "additionalProperties": false
+        },
+        "errors": {
+          "type": "object",
+          "properties": {
+            "ordersLoadFailed": {
+              "type": "string"
+            },
+            "reviewsLoadFailed": {
+              "type": "string"
+            }
+          },
+          "required": ["ordersLoadFailed", "reviewsLoadFailed"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "actions",
+        "kpis",
+        "salesChart",
+        "recentOrders",
+        "recentReviews",
+        "atAGlance",
+        "quickActions",
+        "errors"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -16141,7 +16387,8 @@
     "dateTime",
     "views",
     "auth",
-    "permissions"
+    "permissions",
+    "dashboardHome"
   ],
   "additionalProperties": false
 }

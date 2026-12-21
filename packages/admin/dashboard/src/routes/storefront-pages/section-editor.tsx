@@ -32,15 +32,15 @@ export const SECTION_TYPE_LABELS: Record<
   StoreTypes.StorefrontSectionType,
   string
 > = {
-  hero_banner: "Hero Slider Banner",
-  category_row: "Category Image Row",
-  brand_marquee: "Brand Marquee Row",
-  amazing_carousel: "Amazing Offer Carousel",
-  tab_carousel: "Tabbed Product Carousel",
-  simple_carousel: "Product Carousel",
-  two_banner: "Two-Column Banners",
-  four_banner: "Four-Column Banners",
-  trust_badges: "Trust Badges Row",
+  hero_banner: "اسلایدر اصلی بنرها",
+  category_row: "ردیف تصویری دسته‌بندی‌ها",
+  brand_marquee: "نوار برندها",
+  amazing_carousel: "کاروسل پیشنهادهای شگفت‌انگیز",
+  tab_carousel: "کاروسل محصولات تب‌دار",
+  simple_carousel: "کاروسل محصولات",
+  two_banner: "بنر دوتایی",
+  four_banner: "بنر چهارتایی",
+  trust_badges: "نشان‌های اعتماد",
   rich_text: "متن و لینک",
   image: "تصویر",
 }
@@ -177,7 +177,7 @@ function ProductSourceEditor({
               }
             >
               <Select.Trigger>
-                <Select.Value placeholder="All categories" />
+                <Select.Value placeholder="همه دسته‌بندی‌ها" />
               </Select.Trigger>
               <Select.Content>
                 <Select.Item value="__none__">All categories</Select.Item>
@@ -205,7 +205,7 @@ function ProductSourceEditor({
               }
             >
               <Select.Trigger>
-                <Select.Value placeholder="All brands" />
+                <Select.Value placeholder="همه برندها" />
               </Select.Trigger>
               <Select.Content>
                 <Select.Item value="__none__">All brands</Select.Item>
@@ -238,7 +238,7 @@ function ProductSourceEditor({
               }
             >
               <Select.Trigger>
-                <Select.Value placeholder="All collections" />
+                <Select.Value placeholder="همه مجموعه‌ها" />
               </Select.Trigger>
               <Select.Content>
                 <Select.Item value="__none__">All collections</Select.Item>
@@ -324,8 +324,8 @@ function ProductSourceEditor({
               <Input
                 type="search"
                 size="small"
-                placeholder="Search products to add..."
-                aria-label="Search products to add"
+                placeholder="جستجوی محصول برای افزودن..."
+                aria-label="جستجوی محصول برای افزودن"
                 disabled={productAccess.isLoading}
                 value={productSearch}
                 onChange={(e) => setProductSearch(e.target.value)}
@@ -501,7 +501,7 @@ export function SectionEditorDrawer({
                 <Input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="Section heading"
+                  placeholder="عنوان بخش"
                 />
               </div>
               <div className="flex flex-col gap-1">
@@ -605,7 +605,7 @@ export function SectionEditorDrawer({
                         aria-label={
                           type === "image"
                             ? "لینک اختیاری تصویر"
-                            : "Banner link"
+                            : "لینک بنر"
                         }
                         placeholder={
                           type === "image"
@@ -620,8 +620,8 @@ export function SectionEditorDrawer({
                         }}
                       />
                       <Input
-                        aria-label="Banner alt text"
-                        placeholder="Alt text"
+                        aria-label="متن جایگزین بنر"
+                        placeholder="متن جایگزین (Alt)"
                         value={item.alt ?? ""}
                         onChange={(e) => {
                           const next = [...bannerList]
@@ -765,7 +765,7 @@ export function SectionEditorDrawer({
                         }}
                       />
                       <Input
-                        aria-label="Brand link"
+                        aria-label="لینک برند"
                         placeholder="Link (/brands/...)"
                         value={item.href}
                         onChange={(e) => {
@@ -880,7 +880,7 @@ export function SectionEditorDrawer({
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <Input
-                        placeholder="Tab title"
+                        placeholder="عنوان تب"
                         value={tab.title}
                         onChange={(e) => {
                           const next = [...tabList]
@@ -889,7 +889,7 @@ export function SectionEditorDrawer({
                         }}
                       />
                       <Input
-                        placeholder="Tab see-all link"
+                        placeholder="لینک مشاهده همه تب"
                         value={tab.href ?? ""}
                         onChange={(e) => {
                           const next = [...tabList]

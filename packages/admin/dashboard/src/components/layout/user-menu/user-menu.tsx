@@ -19,19 +19,22 @@ import {
   clx,
 } from "@medusajs/ui"
 import { Dialog as RadixDialog } from "radix-ui"
-import { useTranslation } from "react-i18next"
-
-import { Skeleton } from "../../common/skeleton"
-
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Link, useLocation, useNavigate } from "react-router-dom"
+
 import { useLogout, useMe } from "../../../hooks/api"
+import { useDocumentDirection } from "../../../hooks/use-document-direction"
 import { queryClient } from "../../../lib/query-client"
 import { useGlobalShortcuts } from "../../../providers/keybind-provider/hooks"
 import { useTheme } from "../../../providers/theme-provider"
-import { useDocumentDirection } from "../../../hooks/use-document-direction"
+import { Skeleton } from "../../common/skeleton"
 
-export const UserMenu = () => {
+type UserMenuProps = {
+  variant?: "sidebar" | "topbar"
+}
+
+export const UserMenu = ({ variant = "sidebar" }: UserMenuProps) => {
   const { t } = useTranslation()
   const location = useLocation()
   const direction = useDocumentDirection()
@@ -47,8 +50,15 @@ export const UserMenu = () => {
   return (
     <div>
       <DropdownMenu dir={direction} open={openMenu} onOpenChange={setOpenMenu}>
-        <UserBadge />
-        <DropdownMenu.Content className="min-w-(--radix-dropdown-menu-trigger-width) max-w-(--radix-dropdown-menu-trigger-width)">
+        <UserBadge variant={variant} />
+        <DropdownMenu.Content
+          align={variant === "topbar" ? "end" : "center"}
+          className={clx(
+            variant === "topbar"
+              ? "min-w-[220px]"
+              : "min-w-(--radix-dropdown-menu-trigger-width) max-w-(--radix-dropdown-menu-trigger-width)"
+          )}
+        >
           <UserItem />
           <DropdownMenu.Separator />
           <DropdownMenu.Item asChild>
@@ -85,7 +95,8 @@ export const UserMenu = () => {
   )
 }
 
-const UserBadge = () => {
+const UserBadge = ({ variant = "sidebar" }: UserMenuProps) => {
+  const { t } = useTranslation()
   const { user, isPending, isError, error } = useMe()
 
   const name = [user?.first_name, user?.last_name].filter(Boolean).join(" ")
@@ -95,10 +106,12 @@ const UserBadge = () => {
 
   if (isPending) {
     return (
-      <button className="flex max-w-[192px] select-none items-center gap-x-2 overflow-hidden text-ellipsis whitespace-nowrap rounded-full py-1 pe-2.5 ps-1 shadow-borders-base">
-        <Skeleton className="h-5 w-5 rounded-full" />
-        <Skeleton className="h-[9px] w-[70px]" />
-      </button>
+      <div className={clx(variant === "topbar" ? "px-1" : "p-3")}>
+        <div className="flex items-center gap-x-2">
+          <Skeleton className="h-6 w-6 rounded-full" />
+          <Skeleton className="hidden h-[9px] w-[60px] sm:block" />
+        </div>
+      </div>
     )
   }
 
@@ -106,15 +119,41 @@ const UserBadge = () => {
     throw error
   }
 
-  return (
-    <div className="p-3">
+  if (variant === "topbar") {
+    return (
       <DropdownMenu.Trigger
         disabled={!user}
         className={clx(
-          "grid w-full cursor-pointer grid-cols-[24px_1fr_15px] items-center gap-2 rounded-md bg-ui-bg-subtle py-1 pe-2 ps-0.5 outline-hidden",
-          "hover:bg-ui-bg-subtle-hover",
-          "data-[state=open]:bg-ui-bg-subtle-hover",
-          "focus-visible:shadow-borders-focus"
+          "wc-adminbar-item flex h-11 cursor-pointer items-center gap-x-2 px-2.5 text-[12px] outline-hidden",
+          "focus-visible:ring-1 focus-visible:ring-[var(--wc-adminbar-accent)]"
+        )}
+      >
+        <span className="hidden max-w-[140px] truncate sm:inline">
+          {t("app.nav.main.howdy", { name: displayName })}
+        </span>
+        {fallback ? (
+          <Avatar
+            size="2xsmall"
+            variant="rounded"
+            src={user?.avatar_url || undefined}
+            fallback={fallback}
+          />
+        ) : (
+          <Skeleton className="h-5 w-5 rounded-full" />
+        )}
+      </DropdownMenu.Trigger>
+    )
+  }
+
+  return (
+    <div className="p-2.5">
+      <DropdownMenu.Trigger
+        disabled={!user}
+        className={clx(
+          "grid w-full cursor-pointer grid-cols-[24px_1fr_15px] items-center gap-2 rounded-[3px] px-2 py-1.5 text-[var(--wc-sidebar-fg)] outline-hidden transition-colors",
+          "hover:bg-[var(--wc-sidebar-hover-bg)] hover:text-[var(--wc-sidebar-hover-fg)]",
+          "data-[state=open]:bg-[var(--wc-sidebar-hover-bg)]",
+          "focus-visible:ring-1 focus-visible:ring-[var(--wc-adminbar-accent)]"
         )}
       >
         <div className="flex size-6 items-center justify-center">
@@ -130,7 +169,7 @@ const UserBadge = () => {
               size="xsmall"
               weight="plus"
               leading="compact"
-              className="truncate"
+              className="truncate text-current"
             >
               {displayName}
             </Text>
@@ -138,7 +177,7 @@ const UserBadge = () => {
             <Skeleton className="h-[9px] w-[70px]" />
           )}
         </div>
-        <EllipsisHorizontal className="text-ui-fg-muted" />
+        <EllipsisHorizontal className="text-[var(--wc-sidebar-muted)]" />
       </DropdownMenu.Trigger>
     </div>
   )
@@ -147,17 +186,13 @@ const UserBadge = () => {
 const ThemeToggle = () => {
   const { t } = useTranslation()
   const { theme, setTheme } = useTheme()
+  const direction = useDocumentDirection()
 
   return (
     <DropdownMenu.SubMenu>
-      <DropdownMenu.SubMenuTrigger
-        dir="ltr"
-        className="rounded-md rtl:rotate-180"
-      >
+      <DropdownMenu.SubMenuTrigger dir={direction} className="rounded-md">
         <CircleHalfSolid className="me-2 text-ui-fg-subtle" />
-        <span className="rtl:rotate-180">
-          {t("app.menus.user.theme.label")}
-        </span>
+        <span>{t("app.menus.user.theme.label")}</span>
       </DropdownMenu.SubMenuTrigger>
       <DropdownMenu.SubMenuContent>
         <DropdownMenu.RadioGroup value={theme}>
@@ -240,8 +275,8 @@ const GlobalKeybindsModal = (props: {
   return (
     <RadixDialog.Root {...props}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="fixed inset-0 bg-ui-bg-overlay" />
-        <RadixDialog.Content className="fixed left-[50%] top-[50%] flex h-full max-h-[612px] w-full max-w-[560px] translate-x-[-50%] translate-y-[-50%] flex-col divide-y overflow-hidden rounded-lg bg-ui-bg-subtle shadow-elevation-modal">
+        <RadixDialog.Overlay className="fixed inset-0 z-50 bg-ui-bg-overlay" />
+        <RadixDialog.Content className="fixed inset-s-[50%] top-[50%] z-50 flex h-full max-h-[612px] w-full max-w-[560px] -translate-y-[50%] translate-x-[50%] flex-col divide-y overflow-hidden rounded-lg bg-ui-bg-base shadow-elevation-modal ltr:-translate-x-[50%]">
           <div className="flex flex-col gap-y-3 px-6 py-4">
             <div className="flex items-center justify-between">
               <div>

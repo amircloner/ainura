@@ -1,6 +1,6 @@
 import { CORE_LAYOUT_IDS } from "@medusajs/admin-shared"
 import { ArrowUturnLeft } from "@medusajs/icons"
-import { clx, Divider, Text } from "@medusajs/ui"
+import { clx, Text } from "@medusajs/ui"
 import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useLocation } from "react-router-dom"
@@ -308,13 +308,10 @@ const SettingsSidebar = () => {
 
   return (
     <aside className="relative flex flex-1 flex-col justify-between overflow-y-auto">
-      <div className="sticky top-0 bg-ui-bg-subtle">
+      <div className="wc-sidebar-header sticky top-0 z-10">
         <Header />
-        <div className="flex items-center justify-center px-3">
-          <Divider variant="dashed" />
-        </div>
       </div>
-      <div className="flex flex-1 flex-col">
+      <div className="flex flex-1 flex-col py-2">
         <div className="flex flex-1 flex-col overflow-y-auto">
           <LayoutComposer
             widgetsZonePrefix="settings.sidebar"
@@ -331,7 +328,7 @@ const SettingsSidebar = () => {
             }}
           />
         </div>
-        <div className="sticky bottom-0 bg-ui-bg-subtle">
+        <div className="wc-sidebar-footer sticky bottom-0">
           <UserSection />
         </div>
       </div>
@@ -340,7 +337,7 @@ const SettingsSidebar = () => {
 }
 
 const Header = () => {
-  const [from, setFrom] = useState("/orders")
+  const [from, setFrom] = useState("/")
 
   const { t } = useTranslation()
   const location = useLocation()
@@ -352,22 +349,26 @@ const Header = () => {
   }, [location])
 
   return (
-    <div className="bg-ui-bg-subtle p-3">
+    <div className="p-2.5">
       <Link
         to={from}
         replace
         className={clx(
-          "flex items-center rounded-md bg-ui-bg-subtle outline-hidden transition-fg",
-          "hover:bg-ui-bg-subtle-hover",
-          "focus-visible:shadow-borders-focus"
+          "wc-sidebar-link flex items-center rounded-[3px] px-2.5 py-2 outline-hidden",
+          "focus-visible:ring-1 focus-visible:ring-[var(--wc-adminbar-accent)]"
         )}
       >
-        <div className="flex items-center gap-x-2.5 px-2 py-1">
+        <div className="flex items-center gap-x-2.5">
           <div className="flex items-center justify-center">
-            <ArrowUturnLeft className="text-ui-fg-subtle" />
+            <ArrowUturnLeft className="rtl:-scale-x-100" />
           </div>
-          <Text leading="compact" weight="plus" size="small">
-            {t("app.nav.settings.header")}
+          <Text
+            leading="compact"
+            weight="plus"
+            size="small"
+            className="text-current"
+          >
+            {t("app.nav.settings.backToDashboard")}
           </Text>
         </div>
       </Link>
@@ -378,10 +379,7 @@ const Header = () => {
 const UserSection = () => {
   return (
     <div>
-      <div className="px-3">
-        <Divider variant="dashed" />
-      </div>
-      <UserMenu />
+      <UserMenu variant="sidebar" />
     </div>
   )
 }
