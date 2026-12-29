@@ -1,10 +1,21 @@
-import { FocusModal, clx } from "@medusajs/ui"
-import { PropsWithChildren, useEffect, useState } from "react"
+import { clx } from "@medusajs/ui"
+import { PropsWithChildren, useCallback, useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { Path, useNavigate } from "react-router-dom"
 import { useStateAwareTo } from "../hooks/use-state-aware-to"
 import { RouteModalForm } from "../route-modal-form"
 import { useRouteModal } from "../route-modal-provider"
 import { RouteModalProvider } from "../route-modal-provider/route-provider"
+import {
+  RoutePageBody,
+  RoutePageClose,
+  RoutePageDescription,
+  RoutePageFooter,
+  RoutePageHeader,
+  RoutePageInstanceContext,
+  RoutePageTitle,
+  useRegisterRoutePage,
+} from "../route-page-provider"
 import { StackedModalProvider } from "../stacked-modal-provider"
 
 type RouteFocusModalProps = PropsWithChildren<{
@@ -13,97 +24,105 @@ type RouteFocusModalProps = PropsWithChildren<{
 
 const Root = ({ prev = "..", children }: RouteFocusModalProps) => {
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
+  const portalTarget = useRegisterRoutePage()
   const [stackedModalOpen, onStackedModalOpen] = useState(false)
 
   const to: string | Partial<Path> | number = useStateAwareTo(prev)
 
-  /**
-   * Open the modal when the component mounts. This
-   * ensures that the entry animation is played.
-   */
   useEffect(() => {
-    setOpen(true)
-
     return () => {
-      setOpen(false)
       onStackedModalOpen(false)
     }
   }, [])
 
-  const handleOpenChange = (open: boolean) => {
-    if (!open) {
-      document.body.style.pointerEvents = "auto"
-      if (typeof to === "number") {
-        navigate(to)
-      } else {
-        navigate(to, { replace: true })
-      }
-      return
+  const handleClose = useCallback(() => {
+    document.body.style.pointerEvents = "auto"
+    if (typeof to === "number") {
+      navigate(to)
+    } else {
+      navigate(to, { replace: true })
     }
+  }, [navigate, to])
 
-    setOpen(open)
+  const pageTree = (
+    <RouteModalProvider prev={to}>
+      <StackedModalProvider onOpenChange={onStackedModalOpen}>
+        <RoutePageInstanceContext.Provider
+          value={{ onClose: handleClose, variant: "focus" }}
+        >
+          <Content stackedModalOpen={stackedModalOpen} onClose={handleClose}>
+            {children}
+          </Content>
+        </RoutePageInstanceContext.Provider>
+      </StackedModalProvider>
+    </RouteModalProvider>
+  )
+
+  if (portalTarget) {
+    return createPortal(pageTree, portalTarget)
   }
 
-  return (
-    <FocusModal open={open} onOpenChange={handleOpenChange}>
-      <RouteModalProvider prev={to}>
-        <StackedModalProvider onOpenChange={onStackedModalOpen}>
-          <Content stackedModalOpen={stackedModalOpen}>{children}</Content>
-        </StackedModalProvider>
-      </RouteModalProvider>
-    </FocusModal>
-  )
+  return pageTree
 }
 
 type ContentProps = PropsWithChildren<{
   stackedModalOpen: boolean
+  onClose: () => void
 }>
 
-const Content = ({ stackedModalOpen, children }: ContentProps) => {
+const Content = ({ stackedModalOpen, onClose, children }: ContentProps) => {
   const { __internal } = useRouteModal()
+  const shouldCloseOnEscape = __internal.closeOnEscape && !stackedModalOpen
 
-  const shouldPreventClose = !__internal.closeOnEscape
+  useEffect(() => {
+    if (!shouldCloseOnEscape) {
+      return
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) {
+        return
+      }
+
+      onClose()
+    }
+
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [shouldCloseOnEscape, onClose])
 
   return (
-    <FocusModal.Content
-      onEscapeKeyDown={
-        shouldPreventClose
-          ? (e) => {
-              e.preventDefault()
-            }
-          : undefined
-      }
-      className={clx({
-        "inset-x-5! inset-y-3! bg-ui-bg-disabled!": stackedModalOpen,
-      })}
+    <section
+      className={clx(
+        "wc-route-page wc-route-page--focus flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-ui-bg-base",
+        stackedModalOpen && "pointer-events-none opacity-60"
+      )}
     >
       {children}
-    </FocusModal.Content>
+    </section>
   )
 }
 
-const Header = FocusModal.Header
-const Title = FocusModal.Title
-const Description = FocusModal.Description
-const Footer = FocusModal.Footer
-const Body = FocusModal.Body
-const Close = FocusModal.Close
+const Header = RoutePageHeader
+const Title = RoutePageTitle
+const Description = RoutePageDescription
+const Footer = RoutePageFooter
+const Body = RoutePageBody
+const Close = RoutePageClose
 const Form = RouteModalForm
 
 /**
- * FocusModal that is used to render a form on a separate route.
- *
- * Typically used for forms creating a resource or forms that require
- * a lot of space.
+ * WordPress-style full-page editor replacing Medusa's popup focus modal.
+ * Renders inside the Shell main canvas slot so the admin topbar and sidebar
+ * remain visible while the underlying list/detail view is hidden.
  */
 type RouteFocusModalComponent = typeof Root & {
-  Header: typeof FocusModal.Header
-  Title: typeof FocusModal.Title
-  Body: typeof FocusModal.Body
-  Description: typeof FocusModal.Description
-  Footer: typeof FocusModal.Footer
-  Close: typeof FocusModal.Close
+  Header: typeof RoutePageHeader
+  Title: typeof RoutePageTitle
+  Body: typeof RoutePageBody
+  Description: typeof RoutePageDescription
+  Footer: typeof RoutePageFooter
+  Close: typeof RoutePageClose
   Form: typeof RouteModalForm
 }
 

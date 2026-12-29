@@ -417,6 +417,32 @@ body,
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
+/* WordPress-style full-page create/edit views (no popup overlay) */
+.wc-route-page-slot > .wc-route-page:not(:last-child) {
+  display: none;
+}
+
+.wc-route-page--drawer .wc-route-page-card {
+  background-color: var(--wc-surface-bg);
+}
+
+.wc-route-page--drawer .wc-route-page-card > form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.wc-route-page--focus > form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.wc-route-page-footer {
+  box-shadow: 0 -1px 0 var(--wc-surface-border);
+}
+
 @layer components {
   .worfklow-grid {
     background-image: radial-gradient(black 1px, transparent 0);

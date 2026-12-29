@@ -78,4 +78,40 @@ describe("Breadcrumbs", () => {
       screen.getByRole("link", { name: "Orders" }).getAttribute("href")
     ).toBe("/orders")
   })
+
+  it("should append a fallback trailing label for create/edit child routes without breadcrumb handles", async () => {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/",
+          element: (
+            <>
+              <Breadcrumbs fallbackTrailingLabel="Create" />
+              <Outlet />
+            </>
+          ),
+          children: [
+            {
+              path: "orders",
+              handle: { breadcrumb: () => "Orders" },
+              children: [
+                {
+                  path: "create",
+                  element: <div>Create order page</div>,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      { initialEntries: ["/orders/create"] }
+    )
+
+    render(<RouterProvider router={router} />)
+
+    expect(
+      screen.getByRole("link", { name: "Orders" }).getAttribute("href")
+    ).toBe("/orders")
+    expect(screen.getByText("Create")).toBeTruthy()
+  })
 })

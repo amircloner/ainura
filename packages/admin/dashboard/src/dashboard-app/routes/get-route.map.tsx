@@ -943,6 +943,25 @@ export function getRouteMap({
               ],
             },
             {
+              path: "/marketing-reports",
+              errorElement: <ErrorBoundary />,
+              element: (
+                <PermissionsRequirementsProvider>
+                  <RoutePermissionGuard />
+                </PermissionsRequirementsProvider>
+              ),
+              handle: {
+                breadcrumb: () => t("marketingReports.domain"),
+                permissions: ["order:read", "promotion:read"],
+              },
+              children: [
+                {
+                  path: "",
+                  lazy: () => import("../../routes/marketing-reports"),
+                },
+              ],
+            },
+            {
               path: "/collections",
               errorElement: <ErrorBoundary />,
               element: (

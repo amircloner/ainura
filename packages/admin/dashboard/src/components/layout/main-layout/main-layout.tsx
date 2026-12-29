@@ -2,6 +2,7 @@ import {
   ArchiveBox,
   BadgeCheck,
   BuildingStorefront,
+  ChartBar,
   ChatBubble,
   CogSixTooth,
   CurrencyDollar,
@@ -306,6 +307,15 @@ const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
                   ]
                 : []),
             ],
+          },
+        ]
+      : []),
+    ...(canReadOrders && canReadPromotions
+      ? [
+          {
+            icon: <ChartBar />,
+            label: t("marketingReports.domain"),
+            to: "/marketing-reports",
           },
         ]
       : []),

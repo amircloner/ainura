@@ -4224,5 +4224,117 @@
       "ordersLoadFailed": "Failed to load orders.",
       "reviewsLoadFailed": "Failed to load reviews."
     }
+  },
+  "marketingReports": {
+    "domain": "Marketing reports",
+    "description": "Track sales performance, coupon usage, campaigns, top products, categories, and order attribution.",
+    "sampledWarning": "Results are computed from the most recent {{maxOrders}} orders in this window.",
+    "actions": {
+      "exportCsv": "Export CSV"
+    },
+    "common": {
+      "orders": "Orders"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "draft": "Draft"
+    },
+    "presets": {
+      "today": "Today",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "90d": "Last 90 days",
+      "ytd": "This year"
+    },
+    "intervals": {
+      "day": "Daily",
+      "week": "Weekly",
+      "month": "Monthly"
+    },
+    "filters": {
+      "ariaLabel": "Marketing report filters",
+      "from": "From",
+      "to": "To",
+      "interval": "Interval",
+      "includeCanceled": "Include canceled"
+    },
+    "tabs": {
+      "ariaLabel": "Marketing report sections",
+      "overview": "Overview",
+      "coupons": "Coupons",
+      "campaigns": "Campaigns",
+      "catalog": "Products & categories",
+      "attribution": "Attribution"
+    },
+    "kpis": {
+      "ariaLabel": "Marketing performance indicators",
+      "netRevenue": "Net sales",
+      "totalSales": "Total sales",
+      "ordersCount": "Orders",
+      "avgOrderValue": "Average order value",
+      "couponsDiscount": "Coupon discounts",
+      "discountRate": "Discount rate"
+    },
+    "chart": {
+      "title": "Sales & marketing trend",
+      "total": "Total: {{value}}",
+      "metricSelector": "Chart metric",
+      "emptyTitle": "No data in this range",
+      "emptyDescription": "Try widening the date range or including canceled orders.",
+      "metrics": {
+        "netRevenue": "Net sales",
+        "ordersCount": "Orders",
+        "couponsDiscount": "Discounts",
+        "itemsSold": "Items sold"
+      }
+    },
+    "coupons": {
+      "totalDiscount": "Total discounted amount",
+      "discountedOrders": "Discounted orders",
+      "uniqueUsed": "Unique coupons used",
+      "tableTitle": "Coupon performance",
+      "createCoupon": "Create coupon",
+      "emptyTitle": "No coupons found",
+      "emptyDescription": "Create a promotion code to start measuring coupon ROI.",
+      "code": "Code",
+      "campaign": "Campaign",
+      "discountAmount": "Discounted",
+      "attributedRevenue": "Attributed sales",
+      "usage": "Usage"
+    },
+    "campaigns": {
+      "title": "Campaign performance",
+      "createCampaign": "Create campaign",
+      "emptyTitle": "No campaigns yet",
+      "emptyDescription": "Group promotions under a campaign to track spend and revenue.",
+      "schedule": "Schedule",
+      "promotionsCount": "Coupons",
+      "budget": "Budget used"
+    },
+    "catalog": {
+      "topProducts": "Top products",
+      "topCategories": "Top categories",
+      "itemsSold": "Items sold",
+      "emptyProducts": "No product sales in this period.",
+      "emptyCategories": "No category sales in this period."
+    },
+    "segments": {
+      "title": "New vs returning customers",
+      "newCustomers": "New customers",
+      "returningCustomers": "Returning customers"
+    },
+    "attribution": {
+      "title": "Order attribution & channels",
+      "source": "Source",
+      "medium": "Medium",
+      "campaign": "UTM campaign",
+      "direct": "Direct / Unknown",
+      "empty": "No orders in this period.",
+      "trackingHint": "Orders currently do not carry UTM metadata. Pass metadata.utm_source, metadata.utm_medium, metadata.utm_campaign, or metadata.source_type during checkout to populate channel attribution automatically."
+    },
+    "errors": {
+      "loadFailed": "Could not load marketing reports."
+    }
   }
 }

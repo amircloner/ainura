@@ -1,9 +1,21 @@
-import { Drawer, clx } from "@medusajs/ui"
-import { PropsWithChildren, useEffect, useState } from "react"
+import { clx } from "@medusajs/ui"
+import { PropsWithChildren, useCallback, useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { Path, useNavigate } from "react-router-dom"
 import { useStateAwareTo } from "../hooks/use-state-aware-to"
 import { RouteModalForm } from "../route-modal-form"
+import { useRouteModal } from "../route-modal-provider"
 import { RouteModalProvider } from "../route-modal-provider/route-provider"
+import {
+  RoutePageBody,
+  RoutePageClose,
+  RoutePageDescription,
+  RoutePageFooter,
+  RoutePageHeader,
+  RoutePageInstanceContext,
+  RoutePageTitle,
+  useRegisterRoutePage,
+} from "../route-page-provider"
 import { StackedModalProvider } from "../stacked-modal-provider"
 
 type RouteDrawerProps = PropsWithChildren<{
@@ -12,76 +24,106 @@ type RouteDrawerProps = PropsWithChildren<{
 
 const Root = ({ prev = "..", children }: RouteDrawerProps) => {
   const navigate = useNavigate()
-  const [open, setOpen] = useState(false)
+  const portalTarget = useRegisterRoutePage()
   const [stackedModalOpen, onStackedModalOpen] = useState(false)
 
   const to = useStateAwareTo(prev)
 
-  /**
-   * Open the modal when the component mounts. This
-   * ensures that the entry animation is played.
-   */
   useEffect(() => {
-    setOpen(true)
-
     return () => {
-      setOpen(false)
       onStackedModalOpen(false)
     }
   }, [])
 
-  const handleOpenChange = (open: boolean) => {
-    if (!open) {
-      document.body.style.pointerEvents = "auto"
-      if (typeof to === "number") {
-        navigate(to)
-      } else {
-        navigate(to, { replace: true })
-      }
+  const handleClose = useCallback(() => {
+    document.body.style.pointerEvents = "auto"
+    if (typeof to === "number") {
+      navigate(to)
+    } else {
+      navigate(to, { replace: true })
+    }
+  }, [navigate, to])
+
+  const pageTree = (
+    <RouteModalProvider prev={to}>
+      <StackedModalProvider onOpenChange={onStackedModalOpen}>
+        <RoutePageInstanceContext.Provider
+          value={{ onClose: handleClose, variant: "drawer" }}
+        >
+          <Content stackedModalOpen={stackedModalOpen} onClose={handleClose}>
+            {children}
+          </Content>
+        </RoutePageInstanceContext.Provider>
+      </StackedModalProvider>
+    </RouteModalProvider>
+  )
+
+  if (portalTarget) {
+    return createPortal(pageTree, portalTarget)
+  }
+
+  return pageTree
+}
+
+type ContentProps = PropsWithChildren<{
+  stackedModalOpen: boolean
+  onClose: () => void
+}>
+
+const Content = ({ stackedModalOpen, onClose, children }: ContentProps) => {
+  const { __internal } = useRouteModal()
+  const shouldCloseOnEscape = __internal.closeOnEscape && !stackedModalOpen
+
+  useEffect(() => {
+    if (!shouldCloseOnEscape) {
       return
     }
 
-    setOpen(open)
-  }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) {
+        return
+      }
+
+      onClose()
+    }
+
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [shouldCloseOnEscape, onClose])
 
   return (
-    <Drawer open={open} onOpenChange={handleOpenChange}>
-      <RouteModalProvider prev={to}>
-        <StackedModalProvider onOpenChange={onStackedModalOpen}>
-          <Drawer.Content
-            aria-describedby={undefined}
-            className={clx({
-              "inset-y-5! right-5! bg-ui-bg-disabled!": stackedModalOpen,
-            })}
-          >
-            {children}
-          </Drawer.Content>
-        </StackedModalProvider>
-      </RouteModalProvider>
-    </Drawer>
+    <section
+      className={clx(
+        "wc-route-page wc-route-page--drawer flex w-full flex-1 flex-col items-center px-4 py-5 sm:px-6",
+        stackedModalOpen && "pointer-events-none opacity-60"
+      )}
+    >
+      <div className="wc-route-page-card wc-metabox flex w-full max-w-[920px] flex-col overflow-hidden">
+        {children}
+      </div>
+    </section>
   )
 }
 
-const Header = Drawer.Header
-const Title = Drawer.Title
-const Description = Drawer.Description
-const Body = Drawer.Body
-const Footer = Drawer.Footer
-const Close = Drawer.Close
+const Header = RoutePageHeader
+const Title = RoutePageTitle
+const Description = RoutePageDescription
+const Body = RoutePageBody
+const Footer = RoutePageFooter
+const Close = RoutePageClose
 const Form = RouteModalForm
 
 /**
- * Drawer that is used to render a form on a separate route.
- *
- * Typically used for forms editing a resource.
+ * WordPress-style full-page form replacing Medusa's slide-over edit drawer.
+ * Renders as a clean centered metabox page inside the Shell main canvas slot.
  */
 type RouteDrawerComponent = typeof Root & {
-  Header: typeof Drawer.Header
-  Title: typeof Drawer.Title
-  Body: typeof Drawer.Body
-  Description: typeof Drawer.Description
-  Footer: typeof Drawer.Footer
-  Close: typeof Drawer.Close
+  Header: typeof RoutePageHeader
+  Title: typeof RoutePageTitle
+  Body: typeof RoutePageBody
+  Description: typeof RoutePageDescription
+  Footer: typeof RoutePageFooter
+  Close: typeof RoutePageClose
   Form: typeof RouteModalForm
 }
 

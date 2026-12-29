@@ -4,7 +4,6 @@ import {
   Badge,
   Button,
   Container,
-  Drawer,
   Heading,
   Input,
   Label,
@@ -115,6 +114,106 @@ const StorefrontPageListSection = () => {
     )
   }
 
+  if (createOpen) {
+    return (
+      <div className="mx-auto flex w-full max-w-[920px] flex-col">
+        <div className="wc-metabox overflow-hidden">
+          <div className="wc-route-page-header flex flex-wrap items-center gap-3 border-b border-ui-border-base bg-ui-bg-base px-5 py-4 sm:px-6">
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={() => setCreateOpen(false)}
+            >
+              بازگشت
+            </Button>
+            <Heading level="h1" className="text-[18px] font-bold">
+              ایجاد پیش‌نویس جدید
+            </Heading>
+          </div>
+          <div className="flex flex-col gap-4 p-5 sm:p-6">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="new-storefront-slug" size="small">
+                شناسه
+              </Label>
+              <Input
+                id="new-storefront-slug"
+                dir="ltr"
+                value={slug}
+                disabled={fixedSlug}
+                onChange={(e) => setSlug(e.target.value)}
+                placeholder="jackets"
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="new-storefront-title" size="small">
+                عنوان
+              </Label>
+              <Input
+                id="new-storefront-title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="کاپشن و پالتو"
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="new-storefront-subtitle" size="small">
+                زیرعنوان
+              </Label>
+              <Input
+                id="new-storefront-subtitle"
+                value={subtitle}
+                onChange={(e) => setSubtitle(e.target.value)}
+              />
+            </div>
+            {group === "pages" && (
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="new-storefront-type" size="small">
+                  نوع صفحه
+                </Label>
+                <Select
+                  value={pageType}
+                  onValueChange={(v) => {
+                    setSlug(
+                      v === "home" ? "home" : pageType === "home" ? "" : slug
+                    )
+                    setPageType(v as StoreTypes.StorefrontPageType)
+                  }}
+                >
+                  <Select.Trigger id="new-storefront-type">
+                    <Select.Value />
+                  </Select.Trigger>
+                  <Select.Content>
+                    {PAGE_GROUP_TYPES.map((type) => (
+                      <Select.Item key={type} value={type}>
+                        {PAGE_TYPES[type]}
+                      </Select.Item>
+                    ))}
+                  </Select.Content>
+                </Select>
+              </div>
+            )}
+          </div>
+          <div className="wc-route-page-footer flex items-center justify-end gap-2 border-t border-ui-border-base bg-ui-bg-base px-5 py-3 sm:px-6">
+            <Button
+              variant="secondary"
+              size="small"
+              onClick={() => setCreateOpen(false)}
+            >
+              {t("actions.cancel")}
+            </Button>
+            <Button
+              size="small"
+              isLoading={createPage.isPending}
+              onClick={handleCreate}
+            >
+              {t("actions.create")}
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <Container className="divide-y p-0" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
@@ -210,93 +309,6 @@ const StorefrontPageListSection = () => {
           })}
         </ul>
       )}
-
-      <Drawer open={createOpen} onOpenChange={setCreateOpen}>
-        <Drawer.Content dir="rtl">
-          <Drawer.Header>
-            <Drawer.Title>ایجاد پیش‌نویس</Drawer.Title>
-          </Drawer.Header>
-          <Drawer.Body className="flex flex-col gap-4 p-6">
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="new-storefront-slug" size="small">
-                شناسه
-              </Label>
-              <Input
-                id="new-storefront-slug"
-                dir="ltr"
-                value={slug}
-                disabled={fixedSlug}
-                onChange={(e) => setSlug(e.target.value)}
-                placeholder="jackets"
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="new-storefront-title" size="small">
-                عنوان
-              </Label>
-              <Input
-                id="new-storefront-title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="کاپشن و پالتو"
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="new-storefront-subtitle" size="small">
-                زیرعنوان
-              </Label>
-              <Input
-                id="new-storefront-subtitle"
-                value={subtitle}
-                onChange={(e) => setSubtitle(e.target.value)}
-              />
-            </div>
-            {group === "pages" && (
-              <div className="flex flex-col gap-1">
-                <Label htmlFor="new-storefront-type" size="small">
-                  نوع صفحه
-                </Label>
-                <Select
-                  value={pageType}
-                  onValueChange={(v) => {
-                    setSlug(
-                      v === "home" ? "home" : pageType === "home" ? "" : slug
-                    )
-                    setPageType(v as StoreTypes.StorefrontPageType)
-                  }}
-                >
-                  <Select.Trigger id="new-storefront-type">
-                    <Select.Value />
-                  </Select.Trigger>
-                  <Select.Content>
-                    {PAGE_GROUP_TYPES.map((type) => (
-                      <Select.Item key={type} value={type}>
-                        {PAGE_TYPES[type]}
-                      </Select.Item>
-                    ))}
-                  </Select.Content>
-                </Select>
-              </div>
-            )}
-          </Drawer.Body>
-          <Drawer.Footer>
-            <Button
-              variant="secondary"
-              size="small"
-              onClick={() => setCreateOpen(false)}
-            >
-              {t("actions.cancel")}
-            </Button>
-            <Button
-              size="small"
-              isLoading={createPage.isPending}
-              onClick={handleCreate}
-            >
-              {t("actions.create")}
-            </Button>
-          </Drawer.Footer>
-        </Drawer.Content>
-      </Drawer>
     </Container>
   )
 }

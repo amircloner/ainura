@@ -82,6 +82,7 @@ import { adminTranslationsRoutesMiddlewares } from "./admin/translations/middlew
 import { adminBrandRoutesMiddlewares } from "./admin/brands/middlewares"
 import { adminReviewRoutesMiddlewares } from "./admin/reviews/middlewares"
 import { adminStorefrontRoutesMiddlewares } from "./admin/storefront-pages/middlewares"
+import { adminMarketingReportsRoutesMiddlewares } from "./admin/marketing-reports/middlewares"
 import { storeBrandRoutesMiddlewares } from "./store/brands/middlewares"
 import { storeStorefrontRoutesMiddlewares } from "./store/storefront-pages/middlewares"
 
@@ -174,4 +175,5 @@ export default defineMiddlewares([
   ...adminBrandRoutesMiddlewares,
   ...adminReviewRoutesMiddlewares,
   ...adminStorefrontRoutesMiddlewares,
+  ...adminMarketingReportsRoutesMiddlewares,
 ])

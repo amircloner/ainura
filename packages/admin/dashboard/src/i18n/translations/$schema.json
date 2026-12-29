@@ -16317,6 +16317,446 @@
         "errors"
       ],
       "additionalProperties": false
+    },
+    "marketingReports": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "sampledWarning": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "object",
+          "properties": {
+            "exportCsv": {
+              "type": "string"
+            }
+          },
+          "required": ["exportCsv"],
+          "additionalProperties": false
+        },
+        "common": {
+          "type": "object",
+          "properties": {
+            "orders": {
+              "type": "string"
+            }
+          },
+          "required": ["orders"],
+          "additionalProperties": false
+        },
+        "status": {
+          "type": "object",
+          "properties": {
+            "active": {
+              "type": "string"
+            },
+            "inactive": {
+              "type": "string"
+            },
+            "draft": {
+              "type": "string"
+            }
+          },
+          "required": ["active", "inactive", "draft"],
+          "additionalProperties": false
+        },
+        "presets": {
+          "type": "object",
+          "properties": {
+            "today": {
+              "type": "string"
+            },
+            "7d": {
+              "type": "string"
+            },
+            "30d": {
+              "type": "string"
+            },
+            "90d": {
+              "type": "string"
+            },
+            "ytd": {
+              "type": "string"
+            }
+          },
+          "required": ["today", "7d", "30d", "90d", "ytd"],
+          "additionalProperties": false
+        },
+        "intervals": {
+          "type": "object",
+          "properties": {
+            "day": {
+              "type": "string"
+            },
+            "week": {
+              "type": "string"
+            },
+            "month": {
+              "type": "string"
+            }
+          },
+          "required": ["day", "week", "month"],
+          "additionalProperties": false
+        },
+        "filters": {
+          "type": "object",
+          "properties": {
+            "ariaLabel": {
+              "type": "string"
+            },
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "interval": {
+              "type": "string"
+            },
+            "includeCanceled": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ariaLabel",
+            "from",
+            "to",
+            "interval",
+            "includeCanceled"
+          ],
+          "additionalProperties": false
+        },
+        "tabs": {
+          "type": "object",
+          "properties": {
+            "ariaLabel": {
+              "type": "string"
+            },
+            "overview": {
+              "type": "string"
+            },
+            "coupons": {
+              "type": "string"
+            },
+            "campaigns": {
+              "type": "string"
+            },
+            "catalog": {
+              "type": "string"
+            },
+            "attribution": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ariaLabel",
+            "overview",
+            "coupons",
+            "campaigns",
+            "catalog",
+            "attribution"
+          ],
+          "additionalProperties": false
+        },
+        "kpis": {
+          "type": "object",
+          "properties": {
+            "ariaLabel": {
+              "type": "string"
+            },
+            "netRevenue": {
+              "type": "string"
+            },
+            "totalSales": {
+              "type": "string"
+            },
+            "ordersCount": {
+              "type": "string"
+            },
+            "avgOrderValue": {
+              "type": "string"
+            },
+            "couponsDiscount": {
+              "type": "string"
+            },
+            "discountRate": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ariaLabel",
+            "netRevenue",
+            "totalSales",
+            "ordersCount",
+            "avgOrderValue",
+            "couponsDiscount",
+            "discountRate"
+          ],
+          "additionalProperties": false
+        },
+        "chart": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "total": {
+              "type": "string"
+            },
+            "metricSelector": {
+              "type": "string"
+            },
+            "emptyTitle": {
+              "type": "string"
+            },
+            "emptyDescription": {
+              "type": "string"
+            },
+            "metrics": {
+              "type": "object",
+              "properties": {
+                "netRevenue": {
+                  "type": "string"
+                },
+                "ordersCount": {
+                  "type": "string"
+                },
+                "couponsDiscount": {
+                  "type": "string"
+                },
+                "itemsSold": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "netRevenue",
+                "ordersCount",
+                "couponsDiscount",
+                "itemsSold"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "title",
+            "total",
+            "metricSelector",
+            "emptyTitle",
+            "emptyDescription",
+            "metrics"
+          ],
+          "additionalProperties": false
+        },
+        "coupons": {
+          "type": "object",
+          "properties": {
+            "totalDiscount": {
+              "type": "string"
+            },
+            "discountedOrders": {
+              "type": "string"
+            },
+            "uniqueUsed": {
+              "type": "string"
+            },
+            "tableTitle": {
+              "type": "string"
+            },
+            "createCoupon": {
+              "type": "string"
+            },
+            "emptyTitle": {
+              "type": "string"
+            },
+            "emptyDescription": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            },
+            "campaign": {
+              "type": "string"
+            },
+            "discountAmount": {
+              "type": "string"
+            },
+            "attributedRevenue": {
+              "type": "string"
+            },
+            "usage": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "totalDiscount",
+            "discountedOrders",
+            "uniqueUsed",
+            "tableTitle",
+            "createCoupon",
+            "emptyTitle",
+            "emptyDescription",
+            "code",
+            "campaign",
+            "discountAmount",
+            "attributedRevenue",
+            "usage"
+          ],
+          "additionalProperties": false
+        },
+        "campaigns": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "createCampaign": {
+              "type": "string"
+            },
+            "emptyTitle": {
+              "type": "string"
+            },
+            "emptyDescription": {
+              "type": "string"
+            },
+            "schedule": {
+              "type": "string"
+            },
+            "promotionsCount": {
+              "type": "string"
+            },
+            "budget": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "createCampaign",
+            "emptyTitle",
+            "emptyDescription",
+            "schedule",
+            "promotionsCount",
+            "budget"
+          ],
+          "additionalProperties": false
+        },
+        "catalog": {
+          "type": "object",
+          "properties": {
+            "topProducts": {
+              "type": "string"
+            },
+            "topCategories": {
+              "type": "string"
+            },
+            "itemsSold": {
+              "type": "string"
+            },
+            "emptyProducts": {
+              "type": "string"
+            },
+            "emptyCategories": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "topProducts",
+            "topCategories",
+            "itemsSold",
+            "emptyProducts",
+            "emptyCategories"
+          ],
+          "additionalProperties": false
+        },
+        "segments": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "newCustomers": {
+              "type": "string"
+            },
+            "returningCustomers": {
+              "type": "string"
+            }
+          },
+          "required": ["title", "newCustomers", "returningCustomers"],
+          "additionalProperties": false
+        },
+        "attribution": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "medium": {
+              "type": "string"
+            },
+            "campaign": {
+              "type": "string"
+            },
+            "direct": {
+              "type": "string"
+            },
+            "empty": {
+              "type": "string"
+            },
+            "trackingHint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "source",
+            "medium",
+            "campaign",
+            "direct",
+            "empty",
+            "trackingHint"
+          ],
+          "additionalProperties": false
+        },
+        "errors": {
+          "type": "object",
+          "properties": {
+            "loadFailed": {
+              "type": "string"
+            }
+          },
+          "required": ["loadFailed"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "domain",
+        "description",
+        "sampledWarning",
+        "actions",
+        "common",
+        "status",
+        "presets",
+        "intervals",
+        "filters",
+        "tabs",
+        "kpis",
+        "chart",
+        "coupons",
+        "campaigns",
+        "catalog",
+        "segments",
+        "attribution",
+        "errors"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -16388,7 +16828,8 @@
     "views",
     "auth",
     "permissions",
-    "dashboardHome"
+    "dashboardHome",
+    "marketingReports"
   ],
   "additionalProperties": false
 }

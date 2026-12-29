@@ -4224,5 +4224,117 @@
       "rejected": "دیدگاه رد شد.",
       "deleted": "دیدگاه حذف شد."
     }
+  },
+  "marketingReports": {
+    "domain": "گزارش‌های بازاریابی",
+    "description": "تحلیل فروش، عملکرد کدهای تخفیف، کمپین‌ها، پرفروش‌ترین محصولات، دسته‌بندی‌ها و منبع جذب سفارش‌ها (مشابه گزارش‌های ووکامرس).",
+    "sampledWarning": "محاسبه بر اساس {{maxOrders}} سفارش اخیر در این بازه انجام شده است.",
+    "actions": {
+      "exportCsv": "خروجی CSV"
+    },
+    "common": {
+      "orders": "سفارش‌ها"
+    },
+    "status": {
+      "active": "فعال",
+      "inactive": "غیرفعال",
+      "draft": "پیش‌نویس"
+    },
+    "presets": {
+      "today": "امروز",
+      "7d": "۷ روز اخیر",
+      "30d": "۳۰ روز اخیر",
+      "90d": "۹۰ روز اخیر",
+      "ytd": "امسال"
+    },
+    "intervals": {
+      "day": "روزانه",
+      "week": "هفتگی",
+      "month": "ماهانه"
+    },
+    "filters": {
+      "ariaLabel": "فیلترهای گزارش بازاریابی",
+      "from": "از",
+      "to": "تا",
+      "interval": "بازه زمانی",
+      "includeCanceled": "شامل سفارش‌های لغوشده"
+    },
+    "tabs": {
+      "ariaLabel": "بخش‌های گزارش بازاریابی",
+      "overview": "نمای کلی",
+      "coupons": "کدهای تخفیف",
+      "campaigns": "کمپین‌ها",
+      "catalog": "محصولات و دسته‌بندی‌ها",
+      "attribution": "کانال‌ها و منبع سفارش"
+    },
+    "kpis": {
+      "ariaLabel": "شاخص‌های عملکرد بازاریابی",
+      "netRevenue": "فروش خالص",
+      "totalSales": "فروش کل",
+      "ordersCount": "تعداد سفارش‌ها",
+      "avgOrderValue": "میانگین ارزش سفارش",
+      "couponsDiscount": "مجموع تخفیف کدها",
+      "discountRate": "نرخ تخفیف"
+    },
+    "chart": {
+      "title": "روند فروش و بازاریابی",
+      "total": "مجموع: {{value}}",
+      "metricSelector": "انتخاب شاخص نمودار",
+      "emptyTitle": "در این بازه داده‌ای ثبت نشده است",
+      "emptyDescription": "بازه زمانی را تغییر دهید یا گزینه نمایش سفارش‌های لغوشده را فعال کنید.",
+      "metrics": {
+        "netRevenue": "فروش خالص",
+        "ordersCount": "تعداد سفارش",
+        "couponsDiscount": "مبلغ تخفیف",
+        "itemsSold": "اقلام فروخته‌شده"
+      }
+    },
+    "coupons": {
+      "totalDiscount": "مجموع مبلغ تخفیف",
+      "discountedOrders": "سفارش‌های دارای تخفیف",
+      "uniqueUsed": "کدهای یکتای استفاده‌شده",
+      "tableTitle": "عملکرد کدهای تخفیف",
+      "createCoupon": "افزودن کد تخفیف",
+      "emptyTitle": "هنوز کد تخفیفی ثبت نشده است",
+      "emptyDescription": "برای سنجش نرخ استفاده و درآمد منتسب، اولین کد تخفیف خود را بسازید.",
+      "code": "کد تخفیف",
+      "campaign": "کمپین",
+      "discountAmount": "مبلغ تخفیف",
+      "attributedRevenue": "فروش منتسب",
+      "usage": "مصرف / سقف"
+    },
+    "campaigns": {
+      "title": "عملکرد کمپین‌های بازاریابی",
+      "createCampaign": "ایجاد کمپین",
+      "emptyTitle": "کمپینی ثبت نشده است",
+      "emptyDescription": "کدهای تخفیف را داخل یک کمپین گروه‌بندی کنید تا بودجه و درآمد را بسنجید.",
+      "schedule": "بازه اجرا",
+      "promotionsCount": "تعداد کدها",
+      "budget": "بودجه مصرف‌شده"
+    },
+    "catalog": {
+      "topProducts": "پرفروش‌ترین محصولات",
+      "topCategories": "پرفروش‌ترین دسته‌بندی‌ها",
+      "itemsSold": "تعداد فروش",
+      "emptyProducts": "در این بازه محصولی فروخته نشده است.",
+      "emptyCategories": "در این بازه فروشی در دسته‌بندی‌ها ثبت نشده است."
+    },
+    "segments": {
+      "title": "مشتریان جدید در برابر بازگشتی",
+      "newCustomers": "مشتریان جدید",
+      "returningCustomers": "مشتریان بازگشتی"
+    },
+    "attribution": {
+      "title": "کانال‌های جذب و منبع سفارش",
+      "source": "منبع (Source)",
+      "medium": "رسانه (Medium)",
+      "campaign": "کمپین UTM",
+      "direct": "مستقیم / نامشخص",
+      "empty": "در این بازه سفارشی ثبت نشده است.",
+      "trackingHint": "سفارش‌های فعلی متادیتای UTM ندارند. برای نمایش خودکار کانال‌های جذب، در زمان ثبت سفارش کلیدهای metadata.utm_source، metadata.utm_medium، metadata.utm_campaign یا metadata.source_type را ذخیره کنید."
+    },
+    "errors": {
+      "loadFailed": "بارگذاری گزارش‌های بازاریابی ناموفق بود."
+    }
   }
 }
