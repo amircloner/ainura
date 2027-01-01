@@ -2911,6 +2911,24 @@ export function getRouteMap({
               ],
             },
             {
+              path: "digipay",
+              element: (
+                <PermissionsRequirementsProvider>
+                  <RoutePermissionGuard />
+                </PermissionsRequirementsProvider>
+              ),
+              handle: {
+                breadcrumb: () => t("digipay.domain"),
+                permissions: "store:read",
+              },
+              children: [
+                {
+                  path: "",
+                  lazy: () => import("../../routes/digipay"),
+                },
+              ],
+            },
+            {
               path: "refund-reasons",
               element: (
                 <PermissionsRequirementsProvider>

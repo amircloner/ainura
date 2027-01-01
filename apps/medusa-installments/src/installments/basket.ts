@@ -82,13 +82,17 @@ const CART_FIELDS = [
 
 export async function loadCart(scope: Pick<MedusaContainer, "resolve">, id: string) {
   const { data: [cart] } = await scope.resolve(ContainerRegistrationKeys.QUERY).graph({ entity: "cart", fields: CART_FIELDS, filters: { id } })
-  return cart as Cart | undefined
+  return cart as unknown as Cart | undefined
 }
 
-export function prepareCart(cart: Cart, gateway: Gateway) {
+export function prepareCart(
+  cart: Cart,
+  gateway: Gateway,
+  defaultDigipayProductType = 1
+) {
   if (cart.completed_at || !cart.shipping_address?.country_code || !cart.shipping_address.address_1 || !cart.shipping_methods?.length) throw unsupported()
   const phone = paymentPhone(cart.shipping_address.phone)
-  const basket = basketFor(cart, gateway)
+  const basket = basketFor(cart, gateway, defaultDigipayProductType)
   const { id, address_1, city, country_code, postal_code } = cart.shipping_address
   const fingerprint = createHash("sha256").update(JSON.stringify([
     cart.currency_code, cart.region_id, cart.sales_channel_id, cart.customer_id,
@@ -116,7 +120,11 @@ export function paymentPhone(phone: string | null | undefined) {
   return normalized
 }
 
-export function basketFor(cart: Cart, gateway: Gateway): Basket {
+export function basketFor(
+  cart: Cart,
+  gateway: Gateway,
+  defaultDigipayProductType = 1
+): Basket {
   if (!cart.items?.length || MathBN.gt(cart.raw_credit_line_total, 0) || cart.raw_total == null) throw unsupported()
   const rials = (value: BigNumberInput) => toRials(value, cart.currency_code)
   const lines = [...cart.items].sort((a, b) => a.id.localeCompare(b.id)).map((item) => {
@@ -125,7 +133,7 @@ export function basketFor(cart: Cart, gateway: Gateway): Basket {
     const brand = metadata?.digipay_brand ?? item.product?.brand?.name
     const name = item.product_title || item.title
     const commissionType = metadata?.snapppay_commission_type ?? 100
-    const productType = metadata?.digipay_product_type ?? 1
+    const productType = metadata?.digipay_product_type ?? defaultDigipayProductType
     if (!item.variant_id || !name || !Number.isSafeInteger(item.quantity) || item.quantity <= 0 || item.raw_unit_price == null || item.raw_original_total == null) throw unsupported()
     if (gateway === "snapppay" && (typeof category !== "string" || !category.trim() || typeof commissionType !== "number" || !Number.isSafeInteger(commissionType) || commissionType <= 0)) throw unsupported()
     if (gateway === "digipay" && (!item.variant_sku?.trim() || typeof brand !== "string" || !brand.trim() || typeof productType !== "number" || ![1, 2, 3, 4].includes(productType))) throw unsupported()

@@ -83,6 +83,10 @@ const useSettingRoutes = (): INavItem[] => {
               label: t("store.domain"),
               to: "/settings/store",
             },
+            {
+              label: t("digipay.domain"),
+              to: "/settings/digipay",
+            },
           ]
         : []),
       ...(canReadUsers

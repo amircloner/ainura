@@ -16967,6 +16967,460 @@
         "errors"
       ],
       "additionalProperties": false
+    },
+    "digipay": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "tabs": {
+          "type": "object",
+          "properties": {
+            "settings": {
+              "type": "string"
+            },
+            "transactions": {
+              "type": "string"
+            },
+            "refundInquiry": {
+              "type": "string"
+            }
+          },
+          "required": ["settings", "transactions", "refundInquiry"],
+          "additionalProperties": false
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "connectionTitle": {
+              "type": "string"
+            },
+            "connectionSubtitle": {
+              "type": "string"
+            },
+            "statusActive": {
+              "type": "string"
+            },
+            "statusInactive": {
+              "type": "string"
+            },
+            "sourceDatabase": {
+              "type": "string"
+            },
+            "sourceEnv": {
+              "type": "string"
+            },
+            "sourceNone": {
+              "type": "string"
+            },
+            "testConnection": {
+              "type": "string"
+            },
+            "testOk": {
+              "type": "string"
+            },
+            "testFailed": {
+              "type": "string"
+            },
+            "enableGateway": {
+              "type": "string"
+            },
+            "enableGatewayHint": {
+              "type": "string"
+            },
+            "apiUrl": {
+              "type": "string"
+            },
+            "callbackUrl": {
+              "type": "string"
+            },
+            "callbackUrlHint": {
+              "type": "string"
+            },
+            "storefrontOrigin": {
+              "type": "string"
+            },
+            "redirectOrigins": {
+              "type": "string"
+            },
+            "credentialsTitle": {
+              "type": "string"
+            },
+            "credentialsSubtitle": {
+              "type": "string"
+            },
+            "secretConfigured": {
+              "type": "string"
+            },
+            "secretEmpty": {
+              "type": "string"
+            },
+            "secretLeaveBlank": {
+              "type": "string"
+            },
+            "upgTitle": {
+              "type": "string"
+            },
+            "upgSubtitle": {
+              "type": "string"
+            },
+            "allowedTypesLabel": {
+              "type": "string"
+            },
+            "defaultProductType": {
+              "type": "string"
+            },
+            "maxPayableSeconds": {
+              "type": "string"
+            },
+            "autoDelivery": {
+              "type": "string"
+            },
+            "autoDeliveryHint": {
+              "type": "string"
+            },
+            "refundEnabled": {
+              "type": "string"
+            },
+            "refundEnabledHint": {
+              "type": "string"
+            },
+            "merchantReady": {
+              "type": "string"
+            },
+            "merchantReadyHint": {
+              "type": "string"
+            },
+            "panelRefundsApproved": {
+              "type": "string"
+            },
+            "panelRefundsApprovedHint": {
+              "type": "string"
+            },
+            "missingReceiptSecretWarning": {
+              "type": "string"
+            },
+            "savedToast": {
+              "type": "string"
+            },
+            "loadError": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "connectionTitle",
+            "connectionSubtitle",
+            "statusActive",
+            "statusInactive",
+            "sourceDatabase",
+            "sourceEnv",
+            "sourceNone",
+            "testConnection",
+            "testOk",
+            "testFailed",
+            "enableGateway",
+            "enableGatewayHint",
+            "apiUrl",
+            "callbackUrl",
+            "callbackUrlHint",
+            "storefrontOrigin",
+            "redirectOrigins",
+            "credentialsTitle",
+            "credentialsSubtitle",
+            "secretConfigured",
+            "secretEmpty",
+            "secretLeaveBlank",
+            "upgTitle",
+            "upgSubtitle",
+            "allowedTypesLabel",
+            "defaultProductType",
+            "maxPayableSeconds",
+            "autoDelivery",
+            "autoDeliveryHint",
+            "refundEnabled",
+            "refundEnabledHint",
+            "merchantReady",
+            "merchantReadyHint",
+            "panelRefundsApproved",
+            "panelRefundsApprovedHint",
+            "missingReceiptSecretWarning",
+            "savedToast",
+            "loadError"
+          ],
+          "additionalProperties": false
+        },
+        "transactions": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "subtitle": {
+              "type": "string"
+            },
+            "searchPlaceholder": {
+              "type": "string"
+            },
+            "stateAll": {
+              "type": "string"
+            },
+            "lastInquiryResult": {
+              "type": "string"
+            },
+            "colOrder": {
+              "type": "string"
+            },
+            "colTracking": {
+              "type": "string"
+            },
+            "colType": {
+              "type": "string"
+            },
+            "colAmount": {
+              "type": "string"
+            },
+            "colState": {
+              "type": "string"
+            },
+            "colDelivery": {
+              "type": "string"
+            },
+            "colRefunds": {
+              "type": "string"
+            },
+            "colActions": {
+              "type": "string"
+            },
+            "empty": {
+              "type": "string"
+            },
+            "refundedPrefix": {
+              "type": "string"
+            },
+            "deliveryNotRequired": {
+              "type": "string"
+            },
+            "notDelivered": {
+              "type": "string"
+            },
+            "deliverAction": {
+              "type": "string"
+            },
+            "deliverSuccess": {
+              "type": "string"
+            },
+            "refundAction": {
+              "type": "string"
+            },
+            "inquireAction": {
+              "type": "string"
+            },
+            "refundModalTitle": {
+              "type": "string"
+            },
+            "refundableRemaining": {
+              "type": "string"
+            },
+            "refundAmountRials": {
+              "type": "string"
+            },
+            "customerNameOptional": {
+              "type": "string"
+            },
+            "descriptionOptional": {
+              "type": "string"
+            },
+            "submitRefund": {
+              "type": "string"
+            },
+            "refundSubmitted": {
+              "type": "string"
+            },
+            "inquiryUpdated": {
+              "type": "string"
+            },
+            "invalidRefundAmount": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "subtitle",
+            "searchPlaceholder",
+            "stateAll",
+            "lastInquiryResult",
+            "colOrder",
+            "colTracking",
+            "colType",
+            "colAmount",
+            "colState",
+            "colDelivery",
+            "colRefunds",
+            "colActions",
+            "empty",
+            "refundedPrefix",
+            "deliveryNotRequired",
+            "notDelivered",
+            "deliverAction",
+            "deliverSuccess",
+            "refundAction",
+            "inquireAction",
+            "refundModalTitle",
+            "refundableRemaining",
+            "refundAmountRials",
+            "customerNameOptional",
+            "descriptionOptional",
+            "submitRefund",
+            "refundSubmitted",
+            "inquiryUpdated",
+            "invalidRefundAmount"
+          ],
+          "additionalProperties": false
+        },
+        "inquiry": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "subtitle": {
+              "type": "string"
+            },
+            "inquiryIdLabel": {
+              "type": "string"
+            },
+            "inquiryIdWarning": {
+              "type": "string"
+            },
+            "refundTypeLabel": {
+              "type": "string"
+            },
+            "submit": {
+              "type": "string"
+            },
+            "missingIdError": {
+              "type": "string"
+            },
+            "statusSucceeded": {
+              "type": "string"
+            },
+            "statusPending": {
+              "type": "string"
+            },
+            "statusFailed": {
+              "type": "string"
+            },
+            "notFoundTitle": {
+              "type": "string"
+            },
+            "notFoundHint": {
+              "type": "string"
+            },
+            "retryTitle": {
+              "type": "string"
+            },
+            "retryHint": {
+              "type": "string"
+            },
+            "fields": {
+              "type": "object",
+              "properties": {
+                "trackingCode": {
+                  "type": "string"
+                },
+                "providerId": {
+                  "type": "string"
+                },
+                "destinationType": {
+                  "type": "string"
+                },
+                "destination": {
+                  "type": "string"
+                },
+                "bankRefNumbers": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "trackingCode",
+                "providerId",
+                "destinationType",
+                "destination",
+                "bankRefNumbers"
+              ],
+              "additionalProperties": false
+            },
+            "creditBnplDetails": {
+              "type": "string"
+            },
+            "failedDefault": {
+              "type": "string"
+            },
+            "failedDocumentedHint": {
+              "type": "string"
+            },
+            "failedUndocumentedHint": {
+              "type": "string"
+            },
+            "pendingHint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "subtitle",
+            "inquiryIdLabel",
+            "inquiryIdWarning",
+            "refundTypeLabel",
+            "submit",
+            "missingIdError",
+            "statusSucceeded",
+            "statusPending",
+            "statusFailed",
+            "notFoundTitle",
+            "notFoundHint",
+            "retryTitle",
+            "retryHint",
+            "fields",
+            "creditBnplDetails",
+            "failedDefault",
+            "failedDocumentedHint",
+            "failedUndocumentedHint",
+            "pendingHint"
+          ],
+          "additionalProperties": false
+        },
+        "common": {
+          "type": "object",
+          "properties": {
+            "yes": {
+              "type": "string"
+            },
+            "no": {
+              "type": "string"
+            },
+            "loading": {
+              "type": "string"
+            }
+          },
+          "required": ["yes", "no", "loading"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "domain",
+        "subtitle",
+        "tabs",
+        "settings",
+        "transactions",
+        "inquiry",
+        "common"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -17041,7 +17495,8 @@
     "auth",
     "permissions",
     "dashboardHome",
-    "marketingReports"
+    "marketingReports",
+    "digipay"
   ],
   "additionalProperties": false
 }

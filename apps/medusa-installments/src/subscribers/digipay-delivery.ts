@@ -15,7 +15,13 @@ import {
 } from "@medusajs/framework/utils"
 import type { Basket } from "../installments/basket"
 import { INSTALLMENT_PROVIDERS } from "../installments/config"
+import {
+  DIGIPAY_PURCHASE_TYPES,
+  isDeliveryRequiredForPurchaseType,
+  isDigipayPurchaseType,
+} from "../installments/digipay-upg"
 import { retryDigipayDelivery } from "../installments/operations"
+import { resolveDigipayRuntimeConfig } from "../installments/settings"
 import { INSTALLMENTS_MODULE } from "../modules/installments"
 import type InstallmentService from "../modules/installments/service"
 
@@ -46,6 +52,15 @@ export default async function digipayDelivery({
         { take: 2 }
       )
       if (!attempt || others.length || !attempt.tracking_code) return
+      const runtimeConfig = await resolveDigipayRuntimeConfig(container).catch(
+        () => undefined
+      )
+      if (runtimeConfig && !runtimeConfig.autoDeliveryOnFulfillment) return
+      const purchaseType = isDigipayPurchaseType(attempt.purchase_type)
+        ? attempt.purchase_type
+        : DIGIPAY_PURCHASE_TYPES.BNPL
+      // UPG Section 10: Delivery Order is mandatory only for Credit (5) and BNPL (13), not Wallet (11).
+      if (!isDeliveryRequiredForPurchaseType(purchaseType)) return
 
       const key = `digi-delivery:${attempt.id}`
       const [existing] = await service.listInstallmentOperations({ key })
@@ -73,7 +88,7 @@ export default async function digipayDelivery({
         ],
         filters: { id: orderId },
       })
-      const order = result as
+      const order = result as unknown as
         | (OrderDTO & {
             fulfillments?: FulfillmentDTO[]
             payment_collections?: {
@@ -152,6 +167,7 @@ export default async function digipayDelivery({
         state: "pending",
         payload: {
           attempts: 0,
+          purchaseType,
           body: {
             deliveryDate,
             invoiceNumber: String(order.display_id),

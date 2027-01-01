@@ -1,9 +1,14 @@
-import { validateAndTransformBody, type MiddlewareRoute } from "@medusajs/framework/http"
+import {
+  validateAndTransformBody,
+  type MiddlewareRoute,
+} from "@medusajs/framework/http"
 import { InstallmentReceipt, StartInstallment } from "../installments/http"
+import { adminDigipayMiddlewares } from "./admin/digipay/middlewares"
 import { adminInstallmentOperationMiddlewares } from "./admin/installments/middlewares"
 
 export const installmentMiddlewares: MiddlewareRoute[] = [
   ...adminInstallmentOperationMiddlewares,
+  ...adminDigipayMiddlewares,
   {
     matcher: "/store/carts/:id/installment-payment",
     methods: ["POST"],

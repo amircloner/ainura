@@ -30,7 +30,7 @@ test("precise rial snapshot, tax, shipping, discount and Iranian mobile normaliz
 test("callback keeps long tracking IDs as strings and accepts only known contracts", () => {
   const tracking = "14212206401785573880949"
   const body = { providerId: reference, trackingCode: tracking, amount: "1240", type: "13", result: "SUCCESS" }
-  assert.deepEqual(parseCallback("digipay", body), { reference, trackingCode: tracking, amount: 1240, accepted: true })
+  assert.deepEqual(parseCallback("digipay", body), { reference, trackingCode: tracking, amount: 1240, accepted: true, purchaseType: 13 })
   assert.equal(parseCallback("digipay", { ...body, trackingCode: Number(tracking) }), undefined)
   assert.equal(parseCallback("digipay", { ...body, type: "11" }), undefined)
   assert.equal(parseCallback("digipay", {}), undefined)

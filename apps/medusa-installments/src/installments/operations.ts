@@ -30,7 +30,13 @@ import { INSTALLMENTS_MODULE } from "../modules/installments"
 import type InstallmentService from "../modules/installments/service"
 import { snapBasket, toRials, type Basket } from "./basket"
 import { getGateway, INSTALLMENT_PROVIDERS } from "./config"
+import {
+  DIGIPAY_PURCHASE_TYPES,
+  isDigipayPurchaseType,
+  type DigipayPurchaseType,
+} from "./digipay-upg"
 import { GatewayError, type Gateway } from "./gateways"
+import { resolveDigipayGateway } from "./settings"
 
 type Resolver = Pick<MedusaContainer, "resolve">
 type Attempt = Awaited<
@@ -127,7 +133,7 @@ async function getOrder(container: Resolver, orderId: string): Promise<Order> {
     },
     { throwIfKeyNotFound: true }
   )
-  return order as Order
+  return order as unknown as Order
 }
 
 async function getPayment(container: Resolver, order: Order, attempt: Attempt) {
@@ -186,7 +192,7 @@ async function getRefund(
     fields: ["id", "status", "amount", "raw_amount"],
     filters: { payment_id: paymentId, idempotency_key: operationId },
   })
-  return refund as (RefundDTO & { status: RefundStatus }) | undefined
+  return refund as unknown as (RefundDTO & { status: RefundStatus }) | undefined
 }
 
 async function validateOrder(
@@ -664,12 +670,17 @@ export async function retryDigipayDelivery(
       )
         return
 
-      const { body, attempts } = operation.payload as {
+      const { body, attempts, purchaseType } = operation.payload as {
         body: Record<string, unknown>
         attempts: number
+        purchaseType?: DigipayPurchaseType
       }
-      const client = getGateway("digipay")
+      const resolved = await resolveDigipayGateway(container)
+      const client = resolved?.client
       if (!client) throw conflict("DigiPay is unavailable")
+      const effectiveType = isDigipayPurchaseType(purchaseType)
+        ? purchaseType
+        : DIGIPAY_PURCHASE_TYPES.BNPL
       if (attempts >= 3) {
         await service.updateInstallmentOperations({
           id: operation.id,
@@ -681,11 +692,11 @@ export async function retryDigipayDelivery(
       await service.updateInstallmentOperations({
         id: operation.id,
         state: "submitted",
-        payload: { body, attempts: attempts + 1 },
+        payload: { body, attempts: attempts + 1, purchaseType: effectiveType },
       })
       signal?.throwIfAborted()
       try {
-        await client.deliver(body)
+        await client.deliver(body, effectiveType)
       } catch (error) {
         if (
           attempts === 2 ||
