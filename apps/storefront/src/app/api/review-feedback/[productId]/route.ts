@@ -2,6 +2,7 @@ import {
   allReviewPages,
   type ReviewVote,
 } from "../../../../lib/review-feedback.ts"
+import { logEvent } from "../../../../lib/server/logger.ts"
 import { reviewVotes } from "../../../../lib/server/review-votes.ts"
 
 export const runtime = "nodejs"
@@ -82,7 +83,7 @@ async function feedback(
       .map((review) => review.id)
     if (change && !ids.includes(change.review_id))
       return json({ error: "Review not found" }, 404)
-    const counts = reviewVotes(
+    const counts = await reviewVotes(
       productId,
       change ? [change.review_id] : ids,
       customer,
@@ -91,6 +92,9 @@ async function feedback(
     return json(change ? counts[change.review_id] : counts)
   } catch (error) {
     if (error instanceof Response) return error
+    logEvent("error", "review_feedback_error", {
+      error_name: error instanceof Error ? error.name : "UnknownError",
+    })
     return json({ error: "Feedback unavailable" }, 503)
   }
 }

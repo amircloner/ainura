@@ -1,10 +1,14 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto"
 import { DatabaseSync } from "node:sqlite"
 
-const MINUTE = 60_000
-const COOLDOWN = MINUTE
-const TTL = 3 * MINUTE
-const TRIES = 5
+export const MINUTE = 60_000
+export const COOLDOWN = MINUTE
+export const TTL = 3 * MINUTE
+export const TRIES = 5
+
+export function otpMac(secret: string, ...fields: string[]) {
+  return createHmac("sha256", secret).update(fields.join("\0")).digest("hex")
+}
 
 export class OtpLimit extends Error {
   retryAfter: number
@@ -14,7 +18,6 @@ export class OtpLimit extends Error {
   }
 }
 
-// ponytail: all workers share one durable local filesystem. Multi-host needs a shared DB.
 export class OtpStore {
   private path: string
   private secret: string
@@ -24,9 +27,7 @@ export class OtpStore {
   }
 
   private mac(...fields: string[]) {
-    return createHmac("sha256", this.secret)
-      .update(fields.join("\0"))
-      .digest("hex")
+    return otpMac(this.secret, ...fields)
   }
 
   private write<T>(action: (db: DatabaseSync, now: number) => T): T {

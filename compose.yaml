@@ -8,15 +8,19 @@ services:
     container_name: ainura_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: medusa-store
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-medusa-store}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
       - ainura_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "medusa-store"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-medusa-store}",
+        ]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -32,6 +36,201 @@ services:
       interval: 5s
       timeout: 3s
       retries: 12
+
+  # Release job (Factor V & XII): run database migrations once before starting replicas.
+  # Supply production env files with strong secrets and SILO_* via BACKEND_ENV_FILE and STOREFRONT_ENV_FILE.
+  migrate:
+    profiles: ["prod"]
+    image: ainura-backend:local
+    build:
+      context: ../ainura-app
+      dockerfile: Dockerfile
+      additional_contexts:
+        ainura: .
+    restart: "no"
+    env_file:
+      - path: ${BACKEND_ENV_FILE:-../ainura-app/.env.production}
+        required: false
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${INTERNAL_DATABASE_URL:-postgres://postgres:postgres@postgres:5432/medusa-store}
+      REDIS_URL: ${INTERNAL_REDIS_URL:-redis://redis:6379}
+      LOG_FORMAT: json
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command:
+      [
+        "sh",
+        "-c",
+        "cd .medusa/server && exec ../../node_modules/.bin/medusa db:migrate",
+      ]
+
+  backend:
+    profiles: ["prod"]
+    image: ainura-backend:local
+    build:
+      context: ../ainura-app
+      dockerfile: Dockerfile
+      additional_contexts:
+        ainura: .
+    restart: unless-stopped
+    stop_grace_period: 30s
+    env_file:
+      - path: ${BACKEND_ENV_FILE:-../ainura-app/.env.production}
+        required: false
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 9000
+      MEDUSA_WORKER_MODE: server
+      MEDUSA_ADMIN_DISABLE: "false"
+      LOG_FORMAT: json
+      DATABASE_URL: ${INTERNAL_DATABASE_URL:-postgres://postgres:postgres@postgres:5432/medusa-store}
+      REDIS_URL: ${INTERNAL_REDIS_URL:-redis://redis:6379}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-9000}:9000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:9000/health/ready').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  worker:
+    profiles: ["prod"]
+    image: ainura-backend:local
+    build:
+      context: ../ainura-app
+      dockerfile: Dockerfile
+      additional_contexts:
+        ainura: .
+    restart: unless-stopped
+    stop_grace_period: 30s
+    env_file:
+      - path: ${BACKEND_ENV_FILE:-../ainura-app/.env.production}
+        required: false
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 9000
+      MEDUSA_WORKER_MODE: worker
+      MEDUSA_ADMIN_DISABLE: "true"
+      LOG_FORMAT: json
+      DATABASE_URL: ${INTERNAL_DATABASE_URL:-postgres://postgres:postgres@postgres:5432/medusa-store}
+      REDIS_URL: ${INTERNAL_REDIS_URL:-redis://redis:6379}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    # Worker mode skips loadEntrypoints(), so only Medusa's built-in /health endpoint is mounted.
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:9000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  storefront-migrate:
+    profiles: ["prod"]
+    image: ainura-storefront:local
+    build:
+      context: .
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${NEXT_PUBLIC_MEDUSA_BACKEND_URL:-http://localhost:9000}
+        NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:-}
+        NEXT_PUBLIC_MEDUSA_REGION_ID: ${NEXT_PUBLIC_MEDUSA_REGION_ID:-}
+        NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD: ${NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD:-0}
+    restart: "no"
+    env_file:
+      - path: ${STOREFRONT_ENV_FILE:-apps/storefront/.env.production}
+        required: false
+    environment:
+      NODE_ENV: production
+      STOREFRONT_DATABASE_URL: ${INTERNAL_DATABASE_URL:-postgres://postgres:postgres@postgres:5432/medusa-store}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      [
+        "node",
+        "--disable-warning=ExperimentalWarning",
+        "--experimental-strip-types",
+        "apps/storefront/scripts/migrate.ts",
+      ]
+
+  storefront:
+    profiles: ["prod"]
+    image: ainura-storefront:local
+    build:
+      context: .
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        NEXT_PUBLIC_MEDUSA_BACKEND_URL: ${NEXT_PUBLIC_MEDUSA_BACKEND_URL:-http://localhost:9000}
+        NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: ${NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY:-}
+        NEXT_PUBLIC_MEDUSA_REGION_ID: ${NEXT_PUBLIC_MEDUSA_REGION_ID:-}
+        NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD: ${NEXT_PUBLIC_FREE_SHIPPING_THRESHOLD:-0}
+    restart: unless-stopped
+    stop_grace_period: 20s
+    env_file:
+      - path: ${STOREFRONT_ENV_FILE:-apps/storefront/.env.production}
+        required: false
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: 8000
+      STOREFRONT_DATABASE_URL: ${INTERNAL_DATABASE_URL:-postgres://postgres:postgres@postgres:5432/medusa-store}
+      # Readiness checks backend over internal HTTP; OTP_MEDUSA_URL still requires https:// for non-loopback hosts.
+      STOREFRONT_BACKEND_HEALTH_URL: ${STOREFRONT_BACKEND_HEALTH_URL:-http://backend:9000}
+      OTP_MEDUSA_URL: ${OTP_MEDUSA_URL:-https://backend:9000}
+    ports:
+      - "127.0.0.1:${STOREFRONT_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+      storefront-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8000/api/health/ready').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
 
 volumes:
   ainura_postgres_data:

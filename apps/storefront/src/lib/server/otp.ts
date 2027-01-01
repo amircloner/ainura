@@ -2,7 +2,16 @@ import { createHmac, randomInt, randomUUID } from "node:crypto"
 import { isIP } from "node:net"
 import { isAbsolute } from "node:path"
 import { normalizeDigits, normalizeIranMobile } from "../otp-input.ts"
+import { logEvent } from "./logger.ts"
+import { PostgresOtpStore } from "./otp-pg-store.ts"
 import { OtpLimit, OtpStore, retryAfter } from "./otp-store.ts"
+import { resolveStorefrontDbUrl } from "./pg.ts"
+
+type OtpBackend = {
+  reserve(phone: string, ip: string | null, code: string): Promise<string> | string
+  finish(phone: string, generation: string, delivered: boolean): Promise<boolean> | boolean
+  consume(phone: string, ip: string | null, code: string): Promise<boolean> | boolean
+}
 
 class SmsDeliveryError extends Error {}
 
@@ -12,18 +21,32 @@ function required(name: string) {
   return value
 }
 
+function resolveStore(pepper: string): OtpBackend {
+  const dbUrl = resolveStorefrontDbUrl("OTP_DATABASE_URL")
+  if (dbUrl) {
+    return new PostgresOtpStore(dbUrl, pepper)
+  }
+  const allowSqlite =
+    process.env.NODE_ENV !== "production" ||
+    process.env.ALLOW_LOCAL_SQLITE === "true"
+  const path = process.env.OTP_DB_PATH?.trim()
+  if (allowSqlite && path && isAbsolute(path)) {
+    return new OtpStore(path, pepper)
+  }
+  throw new Error("OTP configuration invalid")
+}
+
 function config() {
-  const path = required("OTP_DB_PATH")
   const pepper = required("OTP_CHALLENGE_SECRET")
   const secret = required("OTP_ASSERTION_SECRET")
   const backend = new URL(required("OTP_MEDUSA_URL"))
-  const sender = process.env.IPPANEL_SENDER_NUMBER?.trim() || required("IPPANEL_FROM_NUMBER")
+  const sender =
+    process.env.IPPANEL_SENDER_NUMBER?.trim() || required("IPPANEL_FROM_NUMBER")
   const param = required("IPPANEL_PATTERN_PARAM")
   const loopback = ["127.0.0.1", "[::1]", "localhost"].includes(
     backend.hostname
   )
   if (
-    !isAbsolute(path) ||
     Buffer.byteLength(pepper) < 32 ||
     Buffer.byteLength(secret) < 32 ||
     pepper === secret ||
@@ -41,7 +64,7 @@ function config() {
     throw new Error("OTP configuration invalid")
   }
   return {
-    store: new OtpStore(path, pepper),
+    store: resolveStore(pepper),
     secret,
     backend,
     sender,
@@ -84,7 +107,7 @@ async function send(
   cfg: ReturnType<typeof config>
 ) {
   const code = randomInt(1_000_000).toString().padStart(6, "0")
-  const generation = cfg.store.reserve(phone, ip, code)
+  const generation = await cfg.store.reserve(phone, ip, code)
   try {
     // Sora Connect's sendPattern uses a domestic recipient; identity stays E.164.
     const reply = await post(
@@ -102,10 +125,10 @@ async function send(
       throw new Error("OTP not accepted")
     }
   } catch {
-    cfg.store.finish(phone, generation, false)
+    await cfg.store.finish(phone, generation, false)
     throw new SmsDeliveryError()
   }
-  if (!cfg.store.finish(phone, generation, true))
+  if (!(await cfg.store.finish(phone, generation, true)))
     throw new Error("OTP expired or superseded")
   return { retryAfter }
 }
@@ -200,11 +223,12 @@ export async function otp(request: Request, action: "request" | "verify") {
     const cfg = config()
     const ip = trustedIp(request.headers)
     if (action === "request") return json(await send(phone, ip, cfg))
-    if (!cfg.store.consume(phone, ip, code))
+    if (!(await cfg.store.consume(phone, ip, code)))
       return json({ message: "کد اشتباه است یا منقضی شده است." }, 401)
     return json(await exchange(phone, cfg))
   } catch (error) {
-    if (error instanceof SmsDeliveryError)
+    if (error instanceof SmsDeliveryError) {
+      logEvent("warn", "otp_sms_delivery_failed", { action })
       return json(
         {
           message:
@@ -213,10 +237,16 @@ export async function otp(request: Request, action: "request" | "verify") {
         503,
         { "Retry-After": String(retryAfter) }
       )
-    if (error instanceof OtpLimit)
+    }
+    if (error instanceof OtpLimit) {
       return json({ message: "لطفاً کمی بعد دوباره تلاش کنید." }, 429, {
         "Retry-After": String(error.retryAfter),
       })
+    }
+    logEvent("error", "otp_error", {
+      action,
+      error_name: error instanceof Error ? error.name : "UnknownError",
+    })
     return json({ message: "سرویس ورود موقتاً در دسترس نیست." }, 503)
   }
 }

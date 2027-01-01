@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "next dev --port 8000",
     "build": "next build",
-    "start": "next start --port 8000",
+    "start": "sh -c 'exec next start -H \"${HOSTNAME:-0.0.0.0}\" -p \"${PORT:-8000}\"'",
+    "migrate": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/migrate.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test src/lib/__tests__/*.test.ts src/components/catalog/*.test.ts"
   },
@@ -14,12 +15,14 @@
     "@medusajs/js-sdk": "workspace:^",
     "@medusajs/types": "workspace:^",
     "next": "16.4.6",
+    "pg": "8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.5",
+    "@types/pg": "8.15.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.10",

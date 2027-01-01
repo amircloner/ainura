@@ -5,7 +5,7 @@ services:
     image: *minio
     command: server /data --console-address :9001
     restart: unless-stopped
-    env_file: ../../../ainura-app/.local/minio.env
+    env_file: ${MINIO_ENV_FILE:-../../../ainura-app/.local/minio.env}
     ports:
       - "127.0.0.1:9010:9000"
       - "127.0.0.1:9011:9001"
@@ -23,8 +23,8 @@ services:
       minio:
         condition: service_healthy
     env_file:
-      - ../../../ainura-app/.local/minio.env
-      - ../../../ainura-app/.local/media/.env
+      - ${MINIO_ENV_FILE:-../../../ainura-app/.local/minio.env}
+      - ${MEDIA_ENV_FILE:-../../../ainura-app/.local/media/.env}
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
