@@ -34,9 +34,11 @@ export function MediaField({
   label,
   value,
   alt,
+  disabled,
   onChange,
 }: Omit<FieldProps, "onChange"> & {
   alt?: string
+  disabled?: boolean
   onChange: (url: string, alt?: string) => void
 }) {
   const { isInstalled, isLoading, isError } =
@@ -81,10 +83,11 @@ export function MediaField({
           className="min-w-36 flex-1"
           dir="ltr"
           placeholder="https://…"
+          disabled={disabled}
           value={value ?? ""}
           onChange={(event) => onChange(event.target.value)}
         />
-        {isInstalled && (
+        {!disabled && isInstalled && (
           <MediaPicker
             acceptedTypes={IMAGE_TYPES}
             onSelect={([image]) => {
@@ -97,7 +100,7 @@ export function MediaField({
             }}
           />
         )}
-        {!isInstalled && !isLoading && !isError && (
+        {!disabled && !isInstalled && !isLoading && !isError && (
           <PermissionGuard permission="file:create">
             <input
               ref={fileInput}

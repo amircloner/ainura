@@ -1,12 +1,12 @@
 import Medusa from "@medusajs/js-sdk"
 import type { HttpTypes, ProductFashionMetadata } from "@medusajs/types"
 import { cache } from "react"
-import { reviewStats } from "./format"
+import { reviewStats } from "./format.ts"
 import {
   allReviewPages,
   type ReviewFeedback,
   type ReviewVote,
-} from "./review-feedback"
+} from "./review-feedback.ts"
 import type {
   CatalogBrand,
   CatalogCategory,
@@ -17,8 +17,8 @@ import type {
   ReviewStats,
 } from "./seed-data"
 
-export * from "./format"
-export * from "./seed-data"
+export * from "./format.ts"
+export * from "./seed-data.ts"
 export type { ReviewFeedback, ReviewVote } from "./review-feedback"
 
 const backendUrl = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
@@ -359,6 +359,73 @@ export const getStorefrontColors = cache(
     }
   }
 )
+
+function storeBlog() {
+  if (!connected) throw new Error("Blog is unavailable")
+  return sdk.store.blog
+}
+
+// Store blog GETs use no-store in the SDK. Primitive keys share reads only
+// within the current React request, including generateMetadata.
+async function withBlogTimeout<T>(promise: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Blog request timed out")), 4000)
+      }),
+    ])
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
+}
+
+export const getBlogPosts = cache(
+  async (page: number, q: string, kind?: HttpTypes.BlogTermKind, slug?: string) => {
+    const limit = 9
+    const blog = storeBlog()
+    const [result, featured] = await Promise.all([
+      withBlogTimeout(blog.list({
+        limit,
+        offset: (page - 1) * limit,
+        q: q || undefined,
+        category: kind === "categories" ? slug : undefined,
+        tag: kind === "tags" ? slug : undefined,
+      })),
+      page === 1 && !q && !kind
+        ? withBlogTimeout(blog.list({ featured: true, limit: 1 }))
+        : null,
+    ])
+    const lead = featured ? featured.posts[0] ?? result.posts[0] : undefined
+    return { ...result, lead, posts: result.posts.filter((post) => post.id !== lead?.id) }
+  }
+)
+
+export const getBlogTerm = cache(async (kind: HttpTypes.BlogTermKind, slug: string) => {
+  const { terms } = await withBlogTimeout(storeBlog().listTerms(kind, { slug, limit: 1 }))
+  return terms[0] ?? null
+})
+
+export const getBlogPost = cache(async (slug: string) => {
+  try {
+    return (await withBlogTimeout(storeBlog().retrieve(slug))).post
+  } catch (error) {
+    if (error instanceof Error && "status" in error && error.status === 404) return null
+    throw error
+  }
+})
+
+export const getBlogComments = cache(async (slug: string, page: number) => {
+  const limit = 20
+  return withBlogTimeout(storeBlog().listComments(slug, { limit, offset: (page - 1) * limit }))
+})
+
+export async function submitBlogComment(slug: string, text: string) {
+  const body = text.trim()
+  if (!body || body.length > 2000) throw new Error("Invalid comment")
+  return storeBlog().comment(slug, { body })
+}
 
 export async function getReviews(
   productId: string

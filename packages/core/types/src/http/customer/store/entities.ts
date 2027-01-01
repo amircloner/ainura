@@ -6,6 +6,10 @@ export interface StoreCustomer extends Omit<BaseCustomer, "created_by"> {
    * The customer's address.
    */
   addresses: StoreCustomerAddress[]
+  /**
+   * Whether the customer has a registered account rather than a guest profile.
+   */
+  has_account?: boolean
 }
 export interface StoreCustomerAddress extends BaseCustomerAddress {}
 

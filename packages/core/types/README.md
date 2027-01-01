@@ -53,6 +53,7 @@
 - Shared contracts for product brands, review moderation and statistics, customer wishlist items, and optional fashion metadata (`ProductFashionMetadata`).
 - Product review ratings are optional on creation and null for text-only entries.
 - Storefront CMS contracts distinguish admin drafts (`draft_version`, `published_version`) from public page content, global chrome, and route template slots.
+- Blog contracts in `HttpTypes` separate versioned `AdminBlogPost` drafts and revisions from `StoreBlogPostSummary` lists and `StoreBlogPost` details. `BlogDocument` describes the supported Tiptap JSON, not raw HTML.
 - `MedusaContainer`, `ConfigModule`, and other framework-level types.
 
 ## Usage

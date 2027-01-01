@@ -9,7 +9,7 @@ import {
   StepResponse,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
-import { mediaReferences } from "../media-references"
+import { usedMediaUrls } from "../media-references"
 import { mediaFields, uploadMedia, type MediaUpload } from "../media-upload"
 import type MediaLibraryService from "../modules/media-library/service"
 
@@ -65,13 +65,9 @@ const mutateMediaStep = createStep(
         .forUpdate()
       const used =
         action === "trash"
-          ? new Set(
-              (
-                await mediaReferences(
-                  trx,
-                  assets.map((item) => item.url)
-                )
-              ).map((ref) => ref.url)
+          ? await usedMediaUrls(
+              trx,
+              assets.map((item) => item.url)
             )
           : new Set()
       const changes: HttpTypes.AdminMediaBatchResponse["results"] = ids.map(

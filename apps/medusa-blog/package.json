@@ -1,0 +1,11 @@
+{
+  "name": "@ainura/medusa-blog-test-host",
+  "private": true,
+  "version": "0.0.0",
+  "devDependencies": {
+    "@medusajs/cli": "workspace:*",
+    "@medusajs/framework": "workspace:*",
+    "@medusajs/medusa": "workspace:*",
+    "@medusajs/test-utils": "workspace:*"
+  }
+}

@@ -1,6 +1,7 @@
 import { Client } from "../client.js"
 import { ApiKey } from "./api-key.js"
 import { AuditLog } from "./audit-log.js"
+import { Blog } from "./blog.js"
 import { Campaign } from "./campaign.js"
 import { Claim } from "./claim.js"
 import { Currency } from "./currency.js"
@@ -307,6 +308,10 @@ export class Admin {
    */
   public review: Review
   /**
+   * @tags blog
+   */
+  public blog: Blog
+  /**
    * @tags store
    */
   public storefrontPage: StorefrontPage
@@ -375,6 +380,7 @@ export class Admin {
     this.rbacPolicy = new RbacPolicy(client)
     this.brand = new Brand(client)
     this.review = new Review(client)
+    this.blog = new Blog(client)
     this.storefrontPage = new StorefrontPage(client)
     this.storefrontColor = new StorefrontColor(client)
   }

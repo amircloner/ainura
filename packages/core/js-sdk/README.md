@@ -51,6 +51,8 @@ Medusa JS SDK: a JavaScript/TypeScript client for the Medusa Store and Admin API
 - `sdk.admin` methods for the Admin API routes.
 - With the optional media library installed, `sdk.admin.media` lists public files and folders, retrieves usage, updates metadata, and creates folders. Upload one `File` per `create({ file, upload_id })` call, reusing the same UUID on retries. Check `batch` results per file when moving, trashing, or restoring items. Trash does not revoke public URLs.
 - `sdk.store.storefrontPage` reads published pages and global content. `sdk.admin.storefrontPage` manages drafts, private previews, publication, and unpublication.
+- With the optional blog module, `sdk.store.blog` reads published posts, categories, tags, and approved comments. Pass unencoded slugs to `retrieve`, `listComments`, and `comment`. Customer comments require sign-in and return `{ status: "pending" }`.
+- `sdk.admin.blog` manages drafts, revision history, publication, scheduling, taxonomy, and moderation. Pass the current `post.version` to `update` and `action`. On HTTP `409`, keep local edits and reconcile with the latest post before retrying.
 - `sdk.store.brand` lists and retrieves brands. `sdk.store.review` lists approved reviews with rating statistics and submits authenticated reviews. `sdk.store.wishlist` manages the authenticated customer's saved products. `sdk.admin.brand` and `sdk.admin.review` manage brands and moderate reviews.
 - `sdk.auth` methods to register, log in, log out, and reset passwords for any actor type, such as `customer` or `user`.
 - `sdk.client.fetch` to send requests to custom API routes with the configured headers and authentication.

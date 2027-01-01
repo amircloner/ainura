@@ -3364,6 +3364,28 @@
       ],
       "additionalProperties": false
     },
+    "blog": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "newPost": {
+          "type": "string"
+        },
+        "categories": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "string"
+        },
+        "comments": {
+          "type": "string"
+        }
+      },
+      "required": ["domain", "newPost", "categories", "tags", "comments"],
+      "additionalProperties": false
+    },
     "storefrontPages": {
       "type": "object",
       "properties": {
@@ -16966,6 +16988,7 @@
     "sales_channels",
     "products",
     "mediaLibrary",
+    "blog",
     "storefrontPages",
     "brands",
     "reviews",

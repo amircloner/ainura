@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { useCommerce, useStorefrontTemplate } from "@/lib/commerce"
 import { EditorialLinks } from "@/components/layout/ui"
+import { commentReturn } from "@/lib/blog"
 import { normalizeDigits, normalizeIranMobile } from "@/lib/otp-input"
 import styles from "./otp-login.module.css"
 
@@ -87,7 +88,7 @@ export function OtpLogin() {
       if (typeof data.token !== "string" || !data.token) throw new Error()
       await completeOtpLogin(data.token)
       const next = new URLSearchParams(window.location.search).get("next")
-      if (next && /^\/products?\/[\w%-]+(?:#reviews)?$/.test(next))
+      if (next && (/^\/products?\/[\w%-]+(?:#reviews)?$/.test(next) || commentReturn(next)))
         router.replace(next)
     } catch {
       setError("ارتباط با سرویس ورود برقرار نشد. دوباره تلاش کنید.")

@@ -9,6 +9,7 @@ import {
   House,
   Images,
   MagnifyingGlass,
+  Newspaper,
   OpenRectArrowOut,
   ReceiptPercent,
   ShoppingBag,
@@ -22,6 +23,7 @@ import { useTranslation } from "react-i18next"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 
 import { useLogout } from "../../../hooks/api"
+import { useBlogAccess } from "../../../hooks/api/blog"
 import { useIsModuleInstalled } from "../../../hooks/api/modules"
 import { useStore } from "../../../hooks/api/store"
 import { useDocumentDirection } from "../../../hooks/use-document-direction"
@@ -195,6 +197,19 @@ const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
   const { isInstalled: hasMedia } = useIsModuleInstalled("mediaLibrary")
   const { canRead: canReadMedia, isLoading: loadingMediaPermissions } =
     useResourcePermissions("file")
+  const { access: blogAccess, isInstalled: hasBlog } = useBlogAccess()
+  const canSeeBlog =
+    hasBlog &&
+    Boolean(
+      blogAccess?.read ||
+        blogAccess?.taxonomy ||
+        blogAccess?.comments
+    )
+  const blogRoot = blogAccess?.read
+    ? "/blog"
+    : blogAccess?.taxonomy
+      ? "/blog/categories"
+      : "/blog/comments"
   const { canRead: canReadStorefrontPages } =
     useResourcePermissions("storefront_page")
 
@@ -264,6 +279,26 @@ const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
       : []),
     ...(hasMedia && canReadMedia && !loadingMediaPermissions
       ? [{ icon: <Images />, label: t("mediaLibrary.domain"), to: "/media" }]
+      : []),
+    ...(canSeeBlog
+      ? [
+          {
+            icon: <Newspaper />,
+            label: t("blog.domain"),
+            to: blogRoot,
+            items: [
+              ...(blogAccess?.read || blogAccess?.taxonomy
+                ? [
+                    { label: t("blog.categories"), to: "/blog/categories" },
+                    { label: t("blog.tags"), to: "/blog/tags" },
+                  ]
+                : []),
+              ...(blogAccess?.comments
+                ? [{ label: t("blog.comments"), to: "/blog/comments" }]
+                : []),
+            ],
+          },
+        ]
       : []),
     ...(canReadStorefrontPages
       ? [

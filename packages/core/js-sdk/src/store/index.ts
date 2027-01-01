@@ -2125,6 +2125,87 @@ export class Store {
   }
 
   /**
+   * @tags blog
+   */
+  public blog = {
+    /**
+     * List published post summaries. Category and tag filters take slugs.
+     *
+     * @example
+     * const { posts, count } = await sdk.store.blog.list({ category: "news", limit: 10 })
+     */
+    list: async (
+      query?: HttpTypes.StoreBlogPostParams,
+      headers?: ClientHeaders
+    ) =>
+      this.client.fetch<HttpTypes.StoreBlogPostListResponse>(
+        "/store/blog/posts",
+        { query, headers, cache: "no-store" }
+      ),
+
+    /**
+     * Retrieve a published post and its visible product IDs by unencoded slug.
+     *
+     * @example
+     * const { post } = await sdk.store.blog.retrieve("spring-guide")
+     */
+    retrieve: async (slug: string, headers?: ClientHeaders) =>
+      this.client.fetch<HttpTypes.StoreBlogPostResponse>(
+        `/store/blog/posts/${encodeURIComponent(slug)}`,
+        { headers, cache: "no-store" }
+      ),
+
+    /**
+     * List public categories or tags with their post counts.
+     *
+     * @example
+     * const { terms } = await sdk.store.blog.listTerms("tags", { slug: "spring" })
+     */
+    listTerms: async (
+      kind: HttpTypes.BlogTermKind,
+      query?: HttpTypes.BlogTermParams,
+      headers?: ClientHeaders
+    ) =>
+      this.client.fetch<HttpTypes.BlogTermListResponse>(`/store/blog/${kind}`, {
+        query,
+        headers,
+        cache: "no-store",
+      }),
+
+    /**
+     * List approved comments and replies for a post by unencoded slug.
+     *
+     * @example
+     * const { comments } = await sdk.store.blog.listComments("spring-guide", { limit: 20 })
+     */
+    listComments: async (
+      slug: string,
+      query?: HttpTypes.BlogListParams,
+      headers?: ClientHeaders
+    ) =>
+      this.client.fetch<HttpTypes.StoreBlogCommentListResponse>(
+        `/store/blog/posts/${encodeURIComponent(slug)}/comments`,
+        { query, headers, cache: "no-store" }
+      ),
+
+    /**
+     * Submit a plain-text comment as the signed-in customer. It starts as pending.
+     *
+     * @example
+     * const { status } = await sdk.store.blog.comment("spring-guide", { body: "Thanks!" })
+     */
+    comment: async (
+      slug: string,
+      body: HttpTypes.StoreCreateBlogComment,
+      headers?: ClientHeaders
+    ) =>
+      this.client.fetch<HttpTypes.StoreBlogCommentResponse>(
+        `/store/blog/posts/${encodeURIComponent(slug)}/comments`,
+        { method: "POST", body, headers }
+      ),
+  }
+
+  /**
    * @tags store
    */
   public storefrontPage = {

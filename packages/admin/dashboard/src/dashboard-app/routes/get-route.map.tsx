@@ -10,6 +10,7 @@ import { ErrorBoundary } from "../../components/utilities/error-boundary"
 import { PermissionsRequirementsProvider } from "../../providers/permissions-provider"
 import { HydrateFallback } from "../../components/utilities/hydrate-fallback"
 import { auditModuleLoader } from "../../routes/audit-logs/common/audit-module-loader"
+import { blogModuleLoader } from "../../routes/blog/blog-module-loader"
 import { mediaModuleLoader } from "../../routes/media/media-module-loader"
 
 export function getRouteMap({
@@ -901,6 +902,62 @@ export function getRouteMap({
               },
               children: [
                 { index: true, lazy: () => import("../../routes/media") },
+              ],
+            },
+            {
+              path: "/blog",
+              loader: blogModuleLoader,
+              errorElement: <ErrorBoundary />,
+              lazy: () => import("../../routes/blog/layout"),
+              handle: {
+                breadcrumb: () => t("blog.domain"),
+              },
+              children: [
+                {
+                  index: true,
+                  lazy: () => import("../../routes/blog/posts"),
+                  handle: {
+                    permissions: "blog_post:read",
+                  },
+                },
+                {
+                  path: "new",
+                  lazy: () => import("../../routes/blog/editor"),
+                  handle: {
+                    breadcrumb: () => t("blog.newPost"),
+                    permissions: "blog_post:create",
+                  },
+                },
+                {
+                  path: "categories",
+                  lazy: () => import("../../routes/blog/categories"),
+                  handle: {
+                    breadcrumb: () => t("blog.categories"),
+                  },
+                },
+                {
+                  path: "tags",
+                  lazy: () => import("../../routes/blog/tags"),
+                  handle: {
+                    breadcrumb: () => t("blog.tags"),
+                  },
+                },
+                {
+                  path: "comments",
+                  lazy: () => import("../../routes/blog/comments"),
+                  handle: {
+                    breadcrumb: () => t("blog.comments"),
+                    permissions: "blog_comment:update",
+                  },
+                },
+                {
+                  path: ":id",
+                  lazy: () => import("../../routes/blog/editor"),
+                  handle: {
+                    breadcrumb: () => t("general.details"),
+                    permissions: "blog_post:read",
+                  },
+                },
               ],
             },
             {

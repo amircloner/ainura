@@ -25,6 +25,7 @@ function toCard(product: HttpTypes.StoreProduct) {
 - Product brands and reviews use `ProductTypes`; wishlist records use `CustomerTypes`. `ProductFashionMetadata` documents optional structured fields in product metadata. Store review contracts omit private customer IDs and metadata.
 - Text-only reviews omit `rating` on creation and return `rating: null`.
 - `StoreTypes` defines typed editorial pages, global content, template slots, and publication snapshots. Store HTTP types omit draft state and private CMS metadata; Admin responses report saved and published revision numbers.
+- Blog contracts live in `src/http/blog`. `HttpTypes.AdminBlogPost.version` is required for updates and actions. `StoreBlogPostSummary` carries terms, not draft IDs, body or products. `StoreBlogPost` adds the `BlogDocument` and visible `product_ids`. Store comments omit moderation state and account IDs.
 - Namespaced bundles (`src/bundles.ts`): `HttpTypes`, `ProductTypes`, `OrderTypes`, `CartTypes`, `PricingTypes`, `ModulesSdkTypes`, `DAL`, `DmlTypes`, `SearchTypes`, `AuditTypes`, `WorkflowsSdkTypes`, ...
 - Provider contracts to implement for custom providers live here (e.g. `IPaymentProvider` in `payment/provider.ts`, `ITaxProvider` in `tax/provider.ts`, `ILockingProvider` in `locking/index.ts`, `ICachingProviderService` in `caching/index.ts`, `IAuditProvider` in `audit/provider.ts`, `AuthMfaProvider` in `auth/mfa-provider.ts`).
 - Typed module options in `defineConfig`: modules augment `ModuleOptions` keyed by their `resolve` string:

@@ -14,7 +14,7 @@ import { test, type TestContext } from "node:test"
 import { knex } from "@medusajs/framework/mikro-orm/knex"
 import type { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
-import { findMediaUsage } from "./src/media-references"
+import { findMediaUsage, usedMediaUrls } from "./src/media-references"
 import { migrateMedia } from "./src/media-migration"
 import type MediaLibraryService from "./src/modules/media-library/service"
 
@@ -242,6 +242,55 @@ async function migration(t: TestContext) {
     png,
   }
 }
+
+test("trash protects every blog revision without exposing it or rewriting its images", async (t) => {
+  const { db, container, run, apply, rollback, manifest } = await migration(t)
+  const cover = "/img/cover.png"
+  const embedded = "https://cdn.test/media/inside.png"
+  const urls = [shared, cover, embedded, unrelated, embedded + "2"]
+  assert.deepEqual(await usedMediaUrls(db, urls), new Set([shared]))
+  await db.raw(
+    "create temp table blog_revision (id text primary key, post_id text, content jsonb)"
+  )
+  const revisions = [
+    { id: "scalar", post_id: "trashed", content: { cover_url: "/img/scalar.png", body: { content: null } } },
+    {
+      id: "old",
+      post_id: "trashed",
+      content: {
+        title: "Private title",
+        cover_url: cover,
+        body: {
+          type: "doc",
+          content: [
+            {
+              type: "blockquote",
+              content: [
+                { type: "image", attrs: { src: embedded, alt: unrelated } },
+                { type: "text", text: unrelated, attrs: { src: unrelated } },
+              ],
+            },
+          ],
+          metadata: { type: "image", attrs: { src: unrelated } },
+        },
+      },
+    },
+    { id: "new", post_id: "trashed", content: { cover_url: shared } },
+  ]
+  await db("blog_revision").insert(revisions)
+  assert.deepEqual(
+    await db.transaction((trx) => usedMediaUrls(trx, [...urls, "/img/scalar.png"])),
+    new Set([shared, cover, embedded, "/img/scalar.png"])
+  )
+  assert.equal((await findMediaUsage(container, [cover, embedded])).size, 0)
+  await run()
+  assert.doesNotMatch(await readFile(manifest, "utf8"), /blog_revision|Private title/)
+  await run(...apply)
+  await run(...apply)
+  assert.deepEqual(await db("blog_revision").orderBy("id", "desc"), revisions)
+  await run(...rollback)
+  assert.deepEqual(await db("blog_revision").orderBy("id", "desc"), revisions)
+})
 
 test("dry run only reads owned public images, reports duplicates and refuses unsafe destinations", async (t) => {
   const { db, root, run, container, manifest, apply, fetch, png } =

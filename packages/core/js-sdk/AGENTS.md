@@ -25,6 +25,8 @@ const { cart } = await sdk.store.cart.create({ region_id: "reg_123" })
 - `apiKey` (admin secret API key) is sent as `Authorization: Basic base64(apiKey + ":")`. Server-side only; never ship it to a browser.
 - Store catalog extensions: `sdk.store.brand`, `sdk.store.review`, and `sdk.store.wishlist`. Review creation and wishlist operations require a customer session or token. Admin management uses `sdk.admin.brand` and `sdk.admin.review`.
 - Storefront CMS: `sdk.store.storefrontPage.list`, `.retrieve`, and `.content` return published content. `sdk.admin.storefrontPage` edits drafts; use `.preview`, `.publish(id, { draft_version })`, and `.unpublish` explicitly.
+- Optional blog: `sdk.store.blog` reads with `cache: "no-store"`. Pass raw slugs, not encoded paths. `list` returns summaries; `retrieve` adds the body and visible product IDs. `comment(slug, { body })` requires customer authentication and returns pending status.
+- `sdk.admin.blog.access()` returns server capabilities. Use the current `post.version` for `update` and `action`. Schedule a specific `revision_id` with an ISO `scheduled_at`; only send `replace: true` after confirmation. `moderate` accepts a decision (`status`) or a reply (`body`).
 - Optional media library (`/admin/media`): `sdk.admin.media.list` returns files and folders; `.retrieve` adds visible usage. `.create` sends a single public `file` and an `upload_id` UUID (reuse on retry), not the `files` array used by `sdk.admin.upload`. Use `.createFolder`, `.update`, and `.batch` for organization. Check `results` for `in_use` or `not_found` even on HTTP success.
 
 ### Auth

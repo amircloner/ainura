@@ -855,6 +855,13 @@
     "in_use": "In use, not moved to trash",
     "not_found": "File not found"
   },
+  "blog": {
+    "domain": "Posts",
+    "newPost": "New post",
+    "categories": "Categories",
+    "tags": "Tags",
+    "comments": "Comments"
+  },
   "storefrontPages": {
     "domain": "Storefront Pages",
     "description": "Manage dynamic homepage, landing pages, banners, carousels, and color swatches.",

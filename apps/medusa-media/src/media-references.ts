@@ -116,6 +116,36 @@ export async function mediaReferences(db: Knex, urls?: string[]) {
   return refs
 }
 
+// Only trash needs private, immutable blog references. Never turn these into
+// API usage records or writable migration slots, even for trashed posts.
+export async function usedMediaUrls(db: Knex, urls: string[]) {
+  const used = new Set((await mediaReferences(db, urls)).map((ref) => ref.url))
+  const remaining = urls.filter((url) => !used.has(url))
+  if (!remaining.length) return used
+  const { rows } = await db.raw("select to_regclass('blog_revision') as blog")
+  if (!rows[0].blog) return used
+
+  const matches = await db.raw(
+    `select distinct url from blog_revision r
+     cross join lateral (
+       with recursive nodes(node) as (
+         select r.content->'body'
+         union all
+         select child from nodes,
+         jsonb_array_elements(
+           case when jsonb_typeof(node->'content') = 'array' then node->'content' else '[]'::jsonb end
+         ) child
+       )
+       select r.content->>'cover_url' as url
+       union all
+       select node#>>'{attrs,src}' from nodes where node->>'type' = 'image'
+     ) images where url = any(?::text[])`,
+    [remaining]
+  )
+  for (const { url } of matches.rows) used.add(url)
+  return used
+}
+
 export async function findMediaUsage(
   container: MedusaContainer,
   urls: string[]
