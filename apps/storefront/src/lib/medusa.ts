@@ -66,7 +66,7 @@ function categoryFrom(category?: Category | null, depth = 0): CatalogCategory {
 }
 
 export const catalogFields =
-  "+metadata,+categories.id,+categories.handle,+categories.name,+categories.description,+categories.thumbnail,+categories.display_type,+categories.parent_category_id,+tags.id,+tags.value,+tags.handle,+tags.description,+variants.calculated_price,+variants.inventory_quantity,+variants.options.option_id"
+  "+metadata,+updated_at,+material,+weight,+categories.id,+categories.handle,+categories.name,+categories.description,+categories.thumbnail,+categories.display_type,+categories.parent_category_id,+tags.id,+tags.value,+tags.handle,+tags.description,+variants.sku,+variants.barcode,+variants.ean,+variants.upc,+variants.manage_inventory,+variants.allow_backorder,+variants.calculated_price,+variants.inventory_quantity,+variants.options.option_id"
 
 export function toCatalogProduct(
   product: HttpTypes.StoreProduct,
@@ -121,6 +121,10 @@ export function toCatalogProduct(
           originalPrice: variant.calculated_price?.original_amount ?? price,
           color: optionValue(/color|colour|رنگ/i) ?? "",
           size: optionValue(/size|سایز|اندازه/i) ?? "",
+          sku: variant.sku ?? null,
+          barcode: variant.barcode ?? null,
+          ean: variant.ean ?? null,
+          upc: variant.upc ?? null,
           available:
             variant.manage_inventory === false ||
             variant.allow_backorder === true ||
@@ -130,6 +134,9 @@ export function toCatalogProduct(
     metadata,
     currency,
     created_at: product.created_at ?? "",
+    updated_at: product.updated_at ?? undefined,
+    material: product.material ?? null,
+    weight: typeof product.weight === "number" ? product.weight : null,
     featured: product.metadata?.featured === true,
     bestSeller: product.metadata?.best_seller === true,
   }
@@ -330,6 +337,58 @@ export const getStorefrontPage = cache(
   }
 )
 
+async function fetchAllPages<T>(
+  load: (offset: number, limit: number) => Promise<{ items: T[]; count: number }>,
+  options: { limit?: number; max?: number; stopWhen?: (items: T[]) => boolean } = {}
+): Promise<T[]> {
+  const limit = options.limit ?? 100
+  const max = options.max ?? 1000
+  const first = await load(0, limit)
+  const items = [...first.items]
+  if (options.stopWhen?.(first.items) || items.length >= Math.min(first.count, max)) {
+    return items.slice(0, max)
+  }
+  const offsets: number[] = []
+  for (let offset = limit; offset < Math.min(first.count, max); offset += limit) {
+    offsets.push(offset)
+  }
+  if (!options.stopWhen) {
+    const pages = await Promise.all(offsets.map((offset) => load(offset, limit)))
+    for (const page of pages) items.push(...page.items)
+    return items.slice(0, max)
+  }
+  for (const offset of offsets) {
+    const next = await load(offset, limit)
+    items.push(...next.items)
+    if (!next.items.length || options.stopWhen(next.items)) break
+  }
+  return items.slice(0, max)
+}
+
+export const getStorefrontPages = cache(
+  async (): Promise<HttpTypes.StoreStorefrontPage[]> => {
+    if (!connected) return []
+    try {
+      return await fetchAllPages(
+        async (offset, limit) => {
+          const result = await sdk.client.fetch<HttpTypes.StoreStorefrontPageListResponse>(
+            "/store/storefront-pages",
+            {
+              cache: "no-store",
+              query: { limit, offset },
+              signal: AbortSignal.timeout(4000),
+            }
+          )
+          return { items: result.storefront_pages, count: result.count }
+        },
+        { max: 500 }
+      )
+    } catch {
+      return []
+    }
+  }
+)
+
 export const getStorefrontContent = cache(
   async (): Promise<HttpTypes.StoreStorefrontContentResponse> => {
     if (connected) {
@@ -420,6 +479,69 @@ export const getBlogComments = cache(async (slug: string, page: number) => {
   const limit = 20
   return withBlogTimeout(storeBlog().listComments(slug, { limit, offset: (page - 1) * limit }))
 })
+
+export const getAllBlogPostsForSitemap = cache(
+  async (max = 1000): Promise<HttpTypes.StoreBlogPostSummary[]> => {
+    if (!connected) return []
+    try {
+      const blog = storeBlog()
+      return await fetchAllPages(
+        async (offset, limit) => {
+          const res = await withBlogTimeout(blog.list({ limit, offset }))
+          return { items: res.posts, count: res.count }
+        },
+        { max }
+      )
+    } catch {
+      return []
+    }
+  }
+)
+
+export const getRecentBlogPostsForNewsSitemap = cache(
+  async (maxAgeMs = 48 * 60 * 60 * 1000, max = 1000): Promise<HttpTypes.StoreBlogPostSummary[]> => {
+    if (!connected) return []
+    const cutoff = Date.now() - maxAgeMs
+    try {
+      const blog = storeBlog()
+      return await fetchAllPages(
+        async (offset, limit) => {
+          const res = await withBlogTimeout(blog.list({ limit, offset }))
+          return { items: res.posts, count: res.count }
+        },
+        {
+          max,
+          // storePosts sorts newest-first; stop paging once a row falls behind the 48h window.
+          stopWhen: (rows) =>
+            rows.some((post) => {
+              const ms = Date.parse(post.published_at)
+              return !Number.isFinite(ms) || ms < cutoff
+            }),
+        }
+      )
+    } catch {
+      return []
+    }
+  }
+)
+
+export const getAllBlogTermsForSitemap = cache(
+  async (kind: HttpTypes.BlogTermKind, max = 500): Promise<HttpTypes.BlogTerm[]> => {
+    if (!connected) return []
+    try {
+      const blog = storeBlog()
+      return await fetchAllPages(
+        async (offset, limit) => {
+          const res = await withBlogTimeout(blog.listTerms(kind, { limit, offset }))
+          return { items: res.terms, count: res.count }
+        },
+        { max }
+      )
+    } catch {
+      return []
+    }
+  }
+)
 
 export async function submitBlogComment(slug: string, text: string) {
   const body = text.trim()

@@ -19,6 +19,7 @@ import {
   insertRevision,
   liveRevisionTerms,
   lockPost,
+  normalizeSeo,
   type StoredContent,
   syncSlugs,
   validateTermIds,
@@ -147,6 +148,8 @@ export async function updatePost(
   }
 
   const base = defaultContent(currentRow.content)
+  // Full replacement: omitting a field inside `seo` clears it back to its default.
+  const seo = input.seo !== undefined ? normalizeSeo(input.seo) : base.seo
   const next: StoredContent = {
     title: input.title ?? base.title,
     slug: input.slug ?? base.slug,
@@ -154,6 +157,7 @@ export async function updatePost(
     author_name: input.author_name ?? base.author_name,
     seo_title: input.seo_title ?? base.seo_title,
     seo_description: input.seo_description ?? base.seo_description,
+    ...(seo ? { seo } : {}),
     cover_url: input.cover_url ?? base.cover_url,
     cover_alt: input.cover_alt ?? base.cover_alt,
     body: input.body ?? base.body,

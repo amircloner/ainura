@@ -164,12 +164,12 @@ test("comments submit plain text only, rejecting blank and oversized bodies", as
 test("SEO metadata uses the configured storefront origin, not request hosts or unsafe covers", async () => {
   const origin = "http://127.0.0.1:44174"
   process.env.STOREFRONT_URL = origin
-  const { blogMetadata } = await import("../../app/blog/metadata.ts")
+  const { buildBlogMetadata } = await import("../seo.ts")
   const path = blogPath("مد")
   const post = { cover_url: "/coat.jpg", cover_alt: "کت", published_at: "2027-01-01T00:00:00Z" }
-  const result = blogMetadata(path, "مد", "کت", post)
+  const result = buildBlogMetadata(path, "مد", "کت", post)
   assert.equal(result.alternates?.canonical, origin + path)
   assert.equal(result.openGraph?.url, origin + path)
   assert.deepEqual(result.openGraph?.images, [{ url: origin + "/coat.jpg", alt: "کت" }])
-  assert.equal(blogMetadata(path, "مد", "کت", { ...post, cover_url: "//bad.org/x.jpg" }).openGraph?.images, undefined)
+  assert.equal(buildBlogMetadata(path, "مد", "کت", { ...post, cover_url: "//bad.org/x.jpg" }).openGraph?.images, undefined)
 })

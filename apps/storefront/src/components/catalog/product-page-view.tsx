@@ -4,19 +4,22 @@ import { ProductRail } from "@/components/catalog/product-card"
 import { ProductDetail } from "@/components/catalog/product-detail"
 import { Reviews } from "@/components/catalog/reviews"
 import { Breadcrumbs, EditorialLinks } from "@/components/layout/ui"
+import { JsonLd } from "@/components/seo/json-ld"
 import { getCatalog, getProduct, getReviews, getStorefrontContent } from "@/lib/medusa"
+import { buildProductGraph, getSiteOrigin, resolveBrandName } from "@/lib/seo"
 import { STOREFRONT_TEMPLATE_BOOTSTRAP } from "@/lib/storefront-bootstrap"
 
 export async function ProductPageView({ handle }: { handle: string }) {
   const product = await getProduct(handle)
   if (!product) notFound()
 
-  const [{ reviews, stats }, products, { templates }] = await Promise.all([
+  const [{ reviews, stats }, products, { global, templates }] = await Promise.all([
     getReviews(product.id),
     getCatalog(),
     getStorefrontContent(),
   ])
   const copy = { ...STOREFRONT_TEMPLATE_BOOTSTRAP.product, ...templates.product }
+  const brandName = resolveBrandName(global?.brand_name)
 
   const byId = new Map(products.map((item) => [item.id, item]))
   const explicitRecs = (product.metadata.recommended_product_ids ?? [])
@@ -54,11 +57,20 @@ export async function ProductPageView({ handle }: { handle: string }) {
     label: category.name,
     href: `/categories/${encodeURIComponent(category.handle)}`,
   }))
+  const productGraph = buildProductGraph({
+    product,
+    reviews,
+    stats,
+    crumbs: crumbs.map(({ label, href }) => ({ name: label, path: href })),
+    origin: getSiteOrigin(),
+    brandName,
+  })
 
   return (
     <main className="ds-product-page">
+      <JsonLd data={productGraph} />
       <div className="ds-pdp-wrap">
-        <Breadcrumbs items={crumbs} homeLabel="دیجی‌استایل" />
+        <Breadcrumbs items={crumbs} homeLabel={brandName} />
         <ProductDetail key={product.id} product={product} stats={stats} />
         {copy.description && <p className="ds-editorial-section">{copy.description}</p>}
         <EditorialLinks links={copy.help_links} />

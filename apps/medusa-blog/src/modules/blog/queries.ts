@@ -133,8 +133,13 @@ export async function adminPosts(db: DB, actor: Actor, input: HttpTypes.AdminBlo
 
 export async function storePosts(db: DB, { id, input = {} }: Command) {
   const { q, category, tag, featured } = input as HttpTypes.StoreBlogPostParams
-  const query = articles(db).select("p.id", "p.published_at", "r.id as revision_id",
-    id ? "r.content" : db.raw("r.content - 'body' - 'product_ids' as content"))
+  const query = articles(db).select(
+    "p.id",
+    "p.published_at",
+    db.raw("greatest(p.published_at, r.created_at) as updated_at"),
+    "r.id as revision_id",
+    id ? "r.content" : db.raw("r.content - 'body' - 'product_ids' as content")
+  )
     .orderBy("p.published_at", "desc").orderBy("p.id", "desc")
   if (id) query.whereRaw("r.content->>'slug' = ?", [id])
   if (q) query.whereRaw("strpos(r.search_text, ?) > 0", [normalize(q)])
@@ -169,9 +174,10 @@ export async function storePosts(db: DB, { id, input = {} }: Command) {
       .filter((entry) => entry.revision_id === row.revision_id && entry.term.kind === kind)
       .map(({ term: { kind: _kind, ...term } }) => term)
     return {
-      id: row.id, published_at: row.published_at, title: c.title, slug: c.slug, excerpt: c.excerpt,
+      id: row.id, published_at: row.published_at, updated_at: row.updated_at, title: c.title, slug: c.slug, excerpt: c.excerpt,
       author_name: c.author_name, cover_url: c.cover_url, cover_alt: c.cover_alt, featured: c.featured,
       comments_open: c.comments_open, seo_title: c.seo_title, seo_description: c.seo_description,
+      ...(c.seo ? { seo: c.seo } : {}),
       categories: assigned("categories"), tags: assigned("tags"),
       ...(id ? { body: c.body, product_ids: c.product_ids } : {}),
     }

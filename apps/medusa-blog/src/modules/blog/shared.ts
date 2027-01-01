@@ -52,6 +52,50 @@ export const searchText = (content: StoredContent) =>
     [content.title, content.excerpt, plainText(content.body)].join(" ")
   )
 
+const SEO_STRING_KEYS = [
+  "canonical_url",
+  "focus_keyword",
+  "og_description",
+  "og_image",
+  "og_image_alt",
+  "og_title",
+  "twitter_description",
+  "twitter_image",
+  "twitter_title",
+] as const
+const SEO_BOOL_KEYS = [
+  "news_sitemap_noindex",
+  "robots_follow",
+  "robots_index",
+  "robots_nosnippet",
+] as const
+
+export function normalizeSeo(
+  seo?: HttpTypes.BlogSeoMeta | null
+): HttpTypes.BlogSeoMeta | undefined {
+  if (!seo || typeof seo !== "object") return undefined
+  const raw: HttpTypes.BlogSeoMeta = {}
+  for (const key of SEO_STRING_KEYS) {
+    const val = seo[key]
+    if (typeof val === "string" && val.trim()) raw[key] = val.trim()
+  }
+  for (const key of SEO_BOOL_KEYS) {
+    if (typeof seo[key] === "boolean") raw[key] = seo[key]
+  }
+  if (
+    seo.schema_type === "BlogPosting" ||
+    seo.schema_type === "Article" ||
+    seo.schema_type === "NewsArticle"
+  ) {
+    raw.schema_type = seo.schema_type
+  }
+  const sortedKeys = Object.keys(raw).sort() as (keyof HttpTypes.BlogSeoMeta)[]
+  if (!sortedKeys.length) return undefined
+  const out: Record<string, unknown> = {}
+  for (const key of sortedKeys) out[key] = raw[key]
+  return out as HttpTypes.BlogSeoMeta
+}
+
 export const canonicalContent = (
   content: StoredContent,
   categoryIds: string[],
@@ -64,6 +108,7 @@ export const canonicalContent = (
     author_name: content.author_name,
     seo_title: content.seo_title,
     seo_description: content.seo_description,
+    seo: normalizeSeo(content.seo) ?? null,
     cover_url: content.cover_url,
     cover_alt: content.cover_alt,
     body: content.body,
@@ -88,6 +133,7 @@ export function defaultContent(
 ): StoredContent {
   const title = input.title ?? ""
   const slug = input.slug ?? (title ? slugify(title) : "")
+  const seo = normalizeSeo(input.seo)
   return {
     title,
     slug,
@@ -95,6 +141,7 @@ export function defaultContent(
     author_name: input.author_name ?? "",
     seo_title: input.seo_title ?? "",
     seo_description: input.seo_description ?? "",
+    ...(seo ? { seo } : {}),
     cover_url: input.cover_url ?? "",
     cover_alt: input.cover_alt ?? "",
     body: input.body ?? { type: "doc", content: [{ type: "paragraph" }] },

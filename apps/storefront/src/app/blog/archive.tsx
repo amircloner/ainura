@@ -2,9 +2,14 @@ import type { HttpTypes } from "@medusajs/types"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Breadcrumbs } from "@/components/layout/ui"
+import { JsonLd } from "@/components/seo/json-ld"
 import { blogPath, blogQuery, blogSlug, blogUrl, pageUrl, type BlogSearch } from "@/lib/blog"
-import { getBlogPosts, getBlogTerm } from "@/lib/medusa"
-import { blogMetadata } from "./metadata"
+import { getBlogPosts, getBlogTerm, getStorefrontContent } from "@/lib/medusa"
+import {
+  buildBlogMetadata,
+  buildCollectionGraph,
+  getSiteOrigin,
+} from "@/lib/seo"
 import { Byline, Pagination } from "./shared"
 import styles from "./blog.module.css"
 
@@ -24,11 +29,16 @@ async function archiveInfo(props: ArchiveProps) {
 }
 
 export async function archiveMetadata(props: ArchiveProps) {
-  const { query, title, path, term } = await archiveInfo(props)
-  return blogMetadata(
-    pageUrl(path, query),
+  const [{ query, title, path, term }, content] = await Promise.all([
+    archiveInfo(props),
+    getStorefrontContent(),
+  ])
+  return buildBlogMetadata(
+    query.q ? path : pageUrl(path, query),
     query.q ? `جستجوی «${query.q}» در ${title}` : title,
-    term?.description || `تازه‌ترین نوشته‌های ${title} دربارهٔ مد، پوشاک و استایل`
+    term?.description || `تازه‌ترین نوشته‌های ${title} دربارهٔ مد، پوشاک و استایل`,
+    undefined,
+    { brandName: content.global?.brand_name, noindex: Boolean(query.q) }
   )
 }
 
@@ -51,11 +61,29 @@ function Story({ post, lead }: { post: HttpTypes.StoreBlogPostSummary; lead?: bo
 }
 
 export async function BlogArchive(props: ArchiveProps) {
-  const { query, title, path, term } = await archiveInfo(props)
+  const [{ query, title, path, term }, content] = await Promise.all([
+    archiveInfo(props),
+    getStorefrontContent(),
+  ])
   const { q, page } = query
   const { lead, posts, count, limit } = await getBlogPosts(page, q, props.kind, term?.slug)
+  const visiblePosts = [...(lead ? [lead] : []), ...posts]
+  const collectionGraph = buildCollectionGraph({
+    path: query.q ? path : pageUrl(path, query),
+    title,
+    description:
+      term?.description || `تازه‌ترین نوشته‌های ${title} دربارهٔ مد، پوشاک و استایل`,
+    crumbs: term ? [{ name: "مجله", path: "/blog" }, { name: title }] : [{ name: title }],
+    origin: getSiteOrigin(),
+    brandName: content.global?.brand_name,
+    items: visiblePosts.map((post) => ({
+      name: post.title,
+      path: blogPath(post.slug),
+    })),
+  })
   return (
     <main className="store-wrap store-page wrap-anywhere">
+      <JsonLd data={collectionGraph} />
       <Breadcrumbs items={term ? [{ label: "مجله", href: "/blog" }, { label: title }] : [{ label: title }]} />
       <header className="mb-6 flex flex-wrap items-center justify-between gap-5 border-b border-(--store-ink) pb-5">
         <h1 className="text-3xl font-extrabold sm:text-4xl">{title}</h1>

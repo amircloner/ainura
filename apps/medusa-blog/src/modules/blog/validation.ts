@@ -60,11 +60,31 @@ const document = z.unknown().refine((value) => {
   return bounded(value, 0) && Buffer.byteLength(JSON.stringify(value) ?? "") <= 262144
 }, "Document too large or deeply nested").pipe(z.strictObject({ type: z.literal("doc"), content: z.array(block).min(1) }))
 
+const optionalUrl = z.union([z.literal(""), url])
+const optionalImage = z.union([z.literal(""), image])
+
+export const seoSchema = z.strictObject({
+  focus_keyword: string(120),
+  canonical_url: optionalUrl,
+  robots_index: z.boolean(),
+  robots_follow: z.boolean(),
+  robots_nosnippet: z.boolean(),
+  news_sitemap_noindex: z.boolean(),
+  schema_type: z.enum(["BlogPosting", "Article", "NewsArticle"]),
+  og_title: string(240),
+  og_description: string(500),
+  og_image: optionalImage,
+  og_image_alt: string(300),
+  twitter_title: string(240),
+  twitter_description: string(500),
+  twitter_image: optionalImage,
+}).partial()
+
 const ids = (max: number) => z.array(string(128).min(1)).max(max).refine((list) => new Set(list).size === list.length)
 export const contentSchema = z.strictObject({
   title: string(240), slug: slugSchema, excerpt: string(1200), body: document,
-  cover_url: z.union([z.literal(""), image]), cover_alt: string(300), author_name: string(100),
-  seo_title: string(240), seo_description: string(500),
+  cover_url: optionalImage, cover_alt: string(300), author_name: string(100),
+  seo_title: string(240), seo_description: string(500), seo: seoSchema,
   category_ids: ids(100), tag_ids: ids(100), product_ids: ids(40),
   featured: z.boolean(), comments_open: z.boolean(),
 }).partial()

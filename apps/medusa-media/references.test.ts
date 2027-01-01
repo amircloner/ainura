@@ -246,8 +246,10 @@ async function migration(t: TestContext) {
 test("trash protects every blog revision without exposing it or rewriting its images", async (t) => {
   const { db, container, run, apply, rollback, manifest } = await migration(t)
   const cover = "/img/cover.png"
+  const ogImage = "/img/og.png"
+  const twitterImage = "/img/twitter.png"
   const embedded = "https://cdn.test/media/inside.png"
-  const urls = [shared, cover, embedded, unrelated, embedded + "2"]
+  const urls = [shared, cover, ogImage, twitterImage, embedded, unrelated, embedded + "2"]
   assert.deepEqual(await usedMediaUrls(db, urls), new Set([shared]))
   await db.raw(
     "create temp table blog_revision (id text primary key, post_id text, content jsonb)"
@@ -260,6 +262,7 @@ test("trash protects every blog revision without exposing it or rewriting its im
       content: {
         title: "Private title",
         cover_url: cover,
+        seo: { og_image: ogImage, twitter_image: twitterImage },
         body: {
           type: "doc",
           content: [
@@ -280,9 +283,9 @@ test("trash protects every blog revision without exposing it or rewriting its im
   await db("blog_revision").insert(revisions)
   assert.deepEqual(
     await db.transaction((trx) => usedMediaUrls(trx, [...urls, "/img/scalar.png"])),
-    new Set([shared, cover, embedded, "/img/scalar.png"])
+    new Set([shared, cover, ogImage, twitterImage, embedded, "/img/scalar.png"])
   )
-  assert.equal((await findMediaUsage(container, [cover, embedded])).size, 0)
+  assert.equal((await findMediaUsage(container, [cover, ogImage, twitterImage, embedded])).size, 0)
   await run()
   assert.doesNotMatch(await readFile(manifest, "utf8"), /blog_revision|Private title/)
   await run(...apply)

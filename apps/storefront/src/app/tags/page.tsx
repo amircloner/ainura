@@ -1,11 +1,36 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { tagsFrom } from "@/components/catalog/catalog"
 import { Breadcrumbs } from "@/components/layout/ui"
+import { JsonLd } from "@/components/seo/json-ld"
 import { toPersian } from "@/lib/format"
-import { getCatalog, getTags } from "@/lib/medusa"
+import { getCatalog, getStorefrontContent, getTags } from "@/lib/medusa"
+import {
+  buildCollectionGraph,
+  buildPageMetadata,
+  getSiteOrigin,
+  resolveBrandName,
+} from "@/lib/seo"
+
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getStorefrontContent()
+  const brandName = resolveBrandName(content.global?.brand_name)
+  return buildPageMetadata({
+    origin: getSiteOrigin(),
+    brandName,
+    path: "/tags",
+    title: "برچسب‌های محصولات",
+    description: `مرور محصولات بر اساس برچسب‌ها و استایل‌های محبوب در ${brandName}.`,
+  })
+}
 
 export default async function TagsIndexPage() {
-  const [products, dbTags] = await Promise.all([getCatalog(), getTags()])
+  const [products, dbTags, content] = await Promise.all([
+    getCatalog(),
+    getTags(),
+    getStorefrontContent(),
+  ])
+  const brandName = resolveBrandName(content.global?.brand_name)
 
   const allTags = [
     ...new Map(
@@ -20,8 +45,24 @@ export default async function TagsIndexPage() {
       )
     ).length
 
+  const collectionGraph = buildCollectionGraph({
+    path: "/tags",
+    title: "برچسب‌های محصولات",
+    crumbs: [
+      { name: "همه محصولات", path: "/products" },
+      { name: "برچسب‌ها" },
+    ],
+    origin: getSiteOrigin(),
+    brandName,
+    items: allTags.map((tag) => ({
+      name: `#${tag.value}`,
+      path: `/tags/${encodeURIComponent(tag.handle)}`,
+    })),
+  })
+
   return (
     <main className="store-wrap store-page">
+      <JsonLd data={collectionGraph} />
       <Breadcrumbs
         items={[
           { label: "همه محصولات", href: "/products" },
@@ -30,7 +71,7 @@ export default async function TagsIndexPage() {
       />
       <div className="store-catalog-intro">
         <div>
-          <p className="store-overline">فروشگاه آینورا</p>
+          <p className="store-overline">فروشگاه {brandName}</p>
           <h1>برچسب‌های محصولات</h1>
         </div>
       </div>

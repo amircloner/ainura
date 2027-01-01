@@ -7,6 +7,7 @@ export interface StoreBlogPostSummary extends Omit<
 > {
   id: string
   published_at: string
+  updated_at?: string
   categories: BlogTerm[]
   tags: BlogTerm[]
 }

@@ -57,6 +57,10 @@ export type CatalogVariant = {
   price: number
   originalPrice: number
   available: boolean
+  sku?: string | null
+  barcode?: string | null
+  ean?: string | null
+  upc?: string | null
 }
 
 export type CatalogProduct = {
@@ -73,6 +77,9 @@ export type CatalogProduct = {
   metadata: ProductFashionMetadata
   currency?: string
   created_at: string
+  updated_at?: string
+  material?: string | null
+  weight?: number | null
   featured?: boolean
   bestSeller?: boolean
   demo?: boolean

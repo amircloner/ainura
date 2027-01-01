@@ -38,6 +38,30 @@ export interface BlogDocument {
   content: BlogNode[]
 }
 
+/** Schema.org article subtype aligned with Rank Math SEO. */
+export type BlogSchemaType = "BlogPosting" | "Article" | "NewsArticle"
+
+/**
+ * Optional Rank Math-style per-post SEO, social, and robots directives stored in revision JSON.
+ * Updating `seo` on a post replaces the entire `seo` object so omitted optional flags revert to defaults.
+ */
+export interface BlogSeoMeta {
+  focus_keyword?: string
+  canonical_url?: string
+  robots_index?: boolean
+  robots_follow?: boolean
+  robots_nosnippet?: boolean
+  news_sitemap_noindex?: boolean
+  schema_type?: BlogSchemaType
+  og_title?: string
+  og_description?: string
+  og_image?: string
+  og_image_alt?: string
+  twitter_title?: string
+  twitter_description?: string
+  twitter_image?: string
+}
+
 /** Editable content captured together in a blog post revision. */
 export interface BlogContent {
   title: string
@@ -46,6 +70,7 @@ export interface BlogContent {
   author_name: string
   seo_title: string
   seo_description: string
+  seo?: BlogSeoMeta
   cover_url: string
   cover_alt: string
   body: BlogDocument

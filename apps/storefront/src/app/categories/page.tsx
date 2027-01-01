@@ -1,17 +1,39 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import {
   categoriesFrom,
   productCategories,
 } from "@/components/catalog/catalog"
 import { Breadcrumbs, Media } from "@/components/layout/ui"
+import { JsonLd } from "@/components/seo/json-ld"
 import { toPersian } from "@/lib/format"
-import { getCatalog, getCategories } from "@/lib/medusa"
+import { getCatalog, getCategories, getStorefrontContent } from "@/lib/medusa"
+import {
+  buildCollectionGraph,
+  buildPageMetadata,
+  getSiteOrigin,
+  resolveBrandName,
+} from "@/lib/seo"
+
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getStorefrontContent()
+  const brandName = resolveBrandName(content.global?.brand_name)
+  return buildPageMetadata({
+    origin: getSiteOrigin(),
+    brandName,
+    path: "/categories",
+    title: "دسته‌بندی محصولات",
+    description: `مرور تمام دسته‌بندی‌های پوشاک، کیف و کفش و اکسسوری در فروشگاه ${brandName}.`,
+  })
+}
 
 export default async function CategoriesIndexPage() {
-  const [products, dbCategories] = await Promise.all([
+  const [products, dbCategories, content] = await Promise.all([
     getCatalog(),
     getCategories(),
+    getStorefrontContent(),
   ])
+  const brandName = resolveBrandName(content.global?.brand_name)
 
   const allCategories = [
     ...new Map(
@@ -29,9 +51,24 @@ export default async function CategoriesIndexPage() {
 
   const topLevel = allCategories.filter((cat) => !cat.parent)
   const list = topLevel.length > 0 ? topLevel : allCategories
+  const collectionGraph = buildCollectionGraph({
+    path: "/categories",
+    title: "دسته‌بندی محصولات",
+    crumbs: [
+      { name: "همه محصولات", path: "/products" },
+      { name: "دسته‌بندی‌ها" },
+    ],
+    origin: getSiteOrigin(),
+    brandName,
+    items: list.map((category) => ({
+      name: category.name,
+      path: `/categories/${encodeURIComponent(category.handle)}`,
+    })),
+  })
 
   return (
     <main className="store-wrap store-page">
+      <JsonLd data={collectionGraph} />
       <Breadcrumbs
         items={[
           { label: "همه محصولات", href: "/products" },
@@ -40,7 +77,7 @@ export default async function CategoriesIndexPage() {
       />
       <div className="store-catalog-intro">
         <div>
-          <p className="store-overline">فروشگاه آینورا</p>
+          <p className="store-overline">فروشگاه {brandName}</p>
           <h1>دسته‌بندی محصولات</h1>
         </div>
       </div>

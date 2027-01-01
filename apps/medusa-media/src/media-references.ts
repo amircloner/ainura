@@ -138,6 +138,10 @@ export async function usedMediaUrls(db: Knex, urls: string[]) {
        )
        select r.content->>'cover_url' as url
        union all
+       select r.content#>>'{seo,og_image}'
+       union all
+       select r.content#>>'{seo,twitter_image}'
+       union all
        select node#>>'{attrs,src}' from nodes where node->>'type' = 'image'
      ) images where url = any(?::text[])`,
     [remaining]

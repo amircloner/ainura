@@ -3,11 +3,12 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ProductRail } from "@/components/catalog/product-card"
 import { Breadcrumbs } from "@/components/layout/ui"
+import { JsonLd } from "@/components/seo/json-ld"
 import { blogPath, blogQuery, blogSlug, blogUrl, relatedProducts, type BlogSearch } from "@/lib/blog"
 import { renderBlogDocument } from "@/lib/blog-document"
-import { getBlogComments, getBlogPost, getCatalog } from "@/lib/medusa"
+import { getBlogComments, getBlogPost, getCatalog, getStorefrontContent } from "@/lib/medusa"
 import { formatPersianDate } from "@/lib/profile"
-import { blogMetadata } from "../metadata"
+import { buildArticleGraph, buildBlogMetadata, getSiteOrigin } from "@/lib/seo"
 import { Byline, Pagination } from "../shared"
 import { CommentForm } from "./comment-form"
 import styles from "../blog.module.css"
@@ -23,12 +24,16 @@ async function article(params: Props["params"]) {
 }
 
 export async function generateMetadata({ params }: Props) {
-  const post = await article(params)
-  return blogMetadata(
+  const [post, content] = await Promise.all([
+    article(params),
+    getStorefrontContent(),
+  ])
+  return buildBlogMetadata(
     blogPath(post.slug),
     post.seo_title || post.title,
     post.seo_description || post.excerpt || post.title,
-    post
+    post,
+    { brandName: content.global?.brand_name }
   )
 }
 
@@ -73,14 +78,22 @@ export default async function ArticlePage({ params, searchParams }: Props) {
   const path = blogPath(post.slug)
   const cover = blogUrl(post.cover_url, true)
   const { page } = blogQuery(await searchParams)
-  const [thread, catalog] = await Promise.all([
+  const [thread, catalog, content] = await Promise.all([
     getBlogComments(post.slug, page).catch(() => null),
     post.product_ids.length ? getCatalog() : [],
+    getStorefrontContent(),
   ])
   const products = relatedProducts(post.product_ids, catalog)
+  const articleGraph = buildArticleGraph({
+    post,
+    path,
+    origin: getSiteOrigin(),
+    brandName: content.global?.brand_name,
+  })
 
   return (
     <main className="store-wrap store-page wrap-anywhere">
+      <JsonLd data={articleGraph} />
       <Breadcrumbs items={[{ label: "مجله", href: "/blog" }, { label: post.title }]} />
       <article>
         <header className="mx-auto grid max-w-3xl gap-4 py-6">

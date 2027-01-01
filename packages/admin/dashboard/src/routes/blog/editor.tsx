@@ -28,8 +28,11 @@ import { EditorTerms, Owner, Products } from "./editor-fields"
 import { EditorPreviewModal } from "./editor-preview-modal"
 import { EditorPublishPanel, type ActionConfirm } from "./editor-publish-panel"
 import { EditorRevisions } from "./editor-revisions"
+import { EditorSeoPanel } from "./editor-seo-panel"
+import { cleanSeo, validateSeoImages } from "./editor-seo"
 
-type FormState = Omit<HttpTypes.BlogContent, "body"> & {
+type FormState = Omit<HttpTypes.BlogContent, "body" | "seo"> & {
+  seo: HttpTypes.BlogSeoMeta
   body: HttpTypes.BlogDocument
   owner_id: string
 }
@@ -47,6 +50,7 @@ function emptyForm(): FormState {
     author_name: "",
     seo_title: "",
     seo_description: "",
+    seo: {},
     cover_url: "",
     cover_alt: "",
     featured: false,
@@ -68,6 +72,7 @@ function fromPost(post: HttpTypes.AdminBlogPost): FormState {
     author_name: draft.author_name,
     seo_title: draft.seo_title,
     seo_description: draft.seo_description,
+    seo: draft.seo ?? {},
     cover_url: draft.cover_url,
     cover_alt: draft.cover_alt,
     featured: draft.featured,
@@ -166,7 +171,7 @@ function EditorForm({
   const dirty = useMemo(() => {
     const keys: (keyof Omit<
       FormState,
-      "body" | "category_ids" | "tag_ids" | "product_ids" | "owner_id"
+      "body" | "seo" | "category_ids" | "tag_ids" | "product_ids" | "owner_id"
     >)[] = [
       "title",
       "slug",
@@ -181,6 +186,8 @@ function EditorForm({
     ]
     return (
       keys.some((key) => form[key] !== base[key]) ||
+      JSON.stringify(cleanSeo(form.seo) ?? {}) !==
+        JSON.stringify(cleanSeo(base.seo) ?? {}) ||
       (access.any && form.owner_id !== base.owner_id) ||
       !sameSet(form.category_ids, base.category_ids) ||
       !sameSet(form.tag_ids, base.tag_ids) ||
@@ -254,6 +261,12 @@ function EditorForm({
       toast.error("متن جایگزین تصویر شاخص الزامی است.")
       return
     }
+    const seoError = validateSeoImages(form.seo)
+    if (seoError) {
+      toast.error(seoError)
+      return
+    }
+    const seo = cleanSeo(form.seo)
     let body: HttpTypes.BlogDocument
     try {
       body = blogDocument(bodyRef.current)
@@ -276,6 +289,7 @@ function EditorForm({
         ...(form.seo_description.trim() && {
           seo_description: form.seo_description.trim(),
         }),
+        ...(seo && { seo }),
         ...(cover && { cover_url: cover, cover_alt: coverAlt }),
         ...(form.category_ids.length && { category_ids: form.category_ids }),
         ...(form.tag_ids.length && { tag_ids: form.tag_ids }),
@@ -315,6 +329,11 @@ function EditorForm({
     }
     if (form.seo_description !== base.seo_description) {
       patch.seo_description = form.seo_description.trim()
+    }
+    if (
+      JSON.stringify(seo ?? {}) !== JSON.stringify(cleanSeo(base.seo) ?? {})
+    ) {
+      patch.seo = seo ?? {}
     }
     if (cover !== base.cover_url) {
       patch.cover_url = cover
@@ -575,51 +594,38 @@ function EditorForm({
             }}
           />
 
-          <div className="grid grid-cols-1 gap-3 border-t pt-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="blog-seo-title" size="small">
-                عنوان SEO
-              </Label>
-              <Input
-                id="blog-seo-title"
-                maxLength={240}
-                disabled={!canEdit}
-                value={form.seo_title}
-                onChange={(event) =>
-                  updateField("seo_title", event.target.value)
-                }
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="blog-author-name" size="small">
-                نام نمایشی نویسنده
-              </Label>
-              <Input
-                id="blog-author-name"
-                maxLength={100}
-                disabled={!canEdit}
-                value={form.author_name}
-                onChange={(event) =>
-                  updateField("author_name", event.target.value)
-                }
-              />
-            </div>
-            <div className="flex flex-col gap-1 sm:col-span-2">
-              <Label htmlFor="blog-seo-desc" size="small">
-                توضیح SEO
-              </Label>
-              <Textarea
-                id="blog-seo-desc"
-                rows={2}
-                maxLength={500}
-                disabled={!canEdit}
-                value={form.seo_description}
-                onChange={(event) =>
-                  updateField("seo_description", event.target.value)
-                }
-              />
-            </div>
+          <div className="flex flex-col gap-1 border-t pt-4 sm:max-w-sm">
+            <Label htmlFor="blog-author-name" size="small">
+              نام نمایشی نویسنده
+            </Label>
+            <Input
+              id="blog-author-name"
+              maxLength={100}
+              disabled={!canEdit}
+              value={form.author_name}
+              onChange={(event) =>
+                updateField("author_name", event.target.value)
+              }
+            />
           </div>
+
+          <EditorSeoPanel
+            title={form.title}
+            slug={form.slug}
+            excerpt={form.excerpt}
+            seoTitle={form.seo_title}
+            seoDescription={form.seo_description}
+            coverUrl={form.cover_url}
+            coverAlt={form.cover_alt}
+            body={form.body}
+            seo={form.seo}
+            disabled={!canEdit}
+            onSeoTitleChange={(value) => updateField("seo_title", value)}
+            onSeoDescriptionChange={(value) =>
+              updateField("seo_description", value)
+            }
+            onSeoChange={(next) => updateField("seo", next)}
+          />
 
           {post && (
             <EditorRevisions

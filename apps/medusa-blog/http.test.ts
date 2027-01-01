@@ -231,7 +231,7 @@ test("disposable Medusa blog lifecycle", async (t) => {
   const draftProd = await products.createProducts({ title: "draft", handle: randomUUID(), status: "draft" })
   await link.create({ [Modules.PRODUCT]: { product_id: draftProd.id }, [Modules.SALES_CHANNEL]: { sales_channel_id: channel.id } })
   const withDraftProd = (await request(path, { version: scheduledOnly.version, product_ids: [ids[0], draftProd.id], comments_open: true })).post
-  await request(`${path}/publish`, { version: withDraftProd.version, revision_id: withDraftProd.draft.id, replace: true })
+  const publishedDraftProd = (await request(`${path}/publish`, { version: withDraftProd.version, revision_id: withDraftProd.draft.id, replace: true })).post
   assert.deepEqual((await read(`/posts/${encodeURIComponent(slug)}`)).post.product_ids, [ids[0]])
 
   // Persian-digit phone numbers are masked and rate limits return 429.
@@ -243,6 +243,38 @@ test("disposable Medusa blog lifecycle", async (t) => {
   await request(`/store/blog/posts/${encodeURIComponent(slug)}/comments`, { body: "نظر دوم سریع" }, 429, phoneAuth)
   const phoneComment = (await request(`/comments?post_id=${post.id}`)).comments.find((c: { body: string }) => c.body === "نظر اول")
   assert.equal(phoneComment.author_name, "مشتری")
+
+  // Rank Math SEO metadata validation, public projection, and draft-edit timestamp isolation.
+  await request(path, { version: publishedDraftProd.version, seo: { canonical_url: "//evil.com/x" } }, 400)
+  await request(path, { version: publishedDraftProd.version, seo: { og_image: "/bad.svg" } }, 400)
+  const seoSaved = (await request(path, {
+    version: publishedDraftProd.version,
+    seo: {
+      focus_keyword: "کت پشمی",
+      canonical_url: "https://shop.example/post",
+      schema_type: "NewsArticle",
+      robots_index: false,
+      news_sitemap_noindex: true,
+      og_image: "https://cdn.example/og.webp",
+      twitter_image: "https://cdn.example/tw.webp",
+    },
+  })).post
+  const publishedSeo = (await request(`${path}/publish`, { version: seoSaved.version, revision_id: seoSaved.draft.id, replace: true })).post
+  const pubBeforeDraftEdit = (await read(`/posts/${encodeURIComponent(slug)}`)).post
+  assert.deepEqual(pubBeforeDraftEdit.seo, {
+    canonical_url: "https://shop.example/post",
+    focus_keyword: "کت پشمی",
+    news_sitemap_noindex: true,
+    og_image: "https://cdn.example/og.webp",
+    robots_index: false,
+    schema_type: "NewsArticle",
+    twitter_image: "https://cdn.example/tw.webp",
+  })
+  // Updating an unpublished draft must not bump the public post's updated_at.
+  await new Promise((resolve) => setTimeout(resolve, 25))
+  await request(path, { version: publishedSeo.version, excerpt: "Private unpublished edit" })
+  const pubAfterDraftEdit = (await read(`/posts/${encodeURIComponent(slug)}`)).post
+  assert.equal(pubAfterDraftEdit.updated_at, pubBeforeDraftEdit.updated_at)
 
   if (enabled) {
     // RBAC-only roles can access only their granted surface without blog_post:read.

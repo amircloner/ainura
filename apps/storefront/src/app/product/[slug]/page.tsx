@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { ProductPageView } from "@/components/catalog/product-page-view"
-import { getProduct } from "@/lib/medusa"
+import { getProduct, getStorefrontContent } from "@/lib/medusa"
+import { buildProductMetadata, getSiteOrigin } from "@/lib/seo"
 
 export async function generateMetadata({
   params,
@@ -8,11 +9,14 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const product = await getProduct(slug)
-  return {
-    title: { absolute: `${product?.title ?? "محصول"} | آینورا` },
-    description: product?.description,
-  }
+  const [product, content] = await Promise.all([
+    getProduct(slug),
+    getStorefrontContent(),
+  ])
+  return buildProductMetadata(product, {
+    origin: getSiteOrigin(),
+    brandName: content.global?.brand_name,
+  })
 }
 
 export default async function DigistyleProductPage({
