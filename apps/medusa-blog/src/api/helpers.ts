@@ -38,13 +38,16 @@ export function parseKind(raw: string): HttpTypes.BlogTermKind {
   throw new MedusaError(MedusaError.Types.NOT_FOUND, "Blog resource not found")
 }
 
+const hasOwn = (obj: object, key: string) =>
+  Object.prototype.hasOwnProperty.call(obj, key)
+
 function setNested(
   target: Record<string, unknown>,
   source: Record<string, unknown>,
   parts: string[]
 ) {
   const [head, ...rest] = parts
-  if (!Object.hasOwn(source, head)) return
+  if (!hasOwn(source, head)) return
   const value = source[head]
   if (!rest.length) {
     target[head] = value
@@ -76,7 +79,7 @@ function setNested(
 
 function removeNested(target: Record<string, unknown>, parts: string[]) {
   const [head, ...rest] = parts
-  if (!Object.hasOwn(target, head)) return
+  if (!hasOwn(target, head)) return
   if (!rest.length) {
     delete target[head]
     return
