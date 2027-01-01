@@ -89,6 +89,7 @@ test("install.sh defaults to preflight, rejects incompatible media, refuses over
   await writeFile(
     join(host, "medusa-config.ts"),
     [
+      "import path from 'path'",
       "import { loadEnv, defineConfig } from '@medusajs/framework/utils'",
       "import { mediaLibraryModule } from './src/media-config'",
       "import { otpAuthModule, otpHttp } from './src/phone-otp-config'",

@@ -1,12 +1,11 @@
 diff --git a/medusa-config.ts b/medusa-config.ts
 --- a/medusa-config.ts
 +++ b/medusa-config.ts
-@@ -1,4 +1,5 @@
+@@ -2,3 +2,4 @@
  import { loadEnv, defineConfig } from '@medusajs/framework/utils'
 +import { blogModule } from './src/blog-config'
  import { mediaLibraryModule } from './src/media-config'
  import { otpAuthModule, otpHttp } from './src/phone-otp-config'
- import { zarinpalPaymentModule } from './src/zarinpal-config'
 @@ -9,3 +10,3 @@
  module.exports = defineConfig({
 -  modules: [otpAuthModule(), zarinpalPaymentModule(), mediaLibraryModule()],
