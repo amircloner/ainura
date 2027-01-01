@@ -83,7 +83,7 @@ const Content: ForwardRefExoticComponent<
     return (
       <FocusModal.Content
         ref={ref}
-        className={clx("top-6!", className)}
+        className={clx("max-h-[76vh] w-[min(calc(100%-2.5rem),50rem)]", className)}
         overlayProps={{
           className: "bg-transparent",
         }}

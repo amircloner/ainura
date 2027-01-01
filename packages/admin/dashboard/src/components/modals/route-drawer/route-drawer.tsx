@@ -98,7 +98,7 @@ const Content = ({ stackedModalOpen, onClose, children }: ContentProps) => {
         stackedModalOpen && "pointer-events-none opacity-60"
       )}
     >
-      <div className="wc-route-page-card wc-metabox flex w-full max-w-[920px] flex-col overflow-hidden">
+      <div className="wc-route-page-card wc-metabox flex w-full max-w-[720px] flex-col overflow-hidden">
         {children}
       </div>
     </section>

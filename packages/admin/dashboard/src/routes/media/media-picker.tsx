@@ -36,7 +36,7 @@ export const MediaPicker = ({ onSelect, ...props }: MediaPickerProps) => {
       </FocusModal.Trigger>
       <FocusModal.Content
         dir={i18n.dir()}
-        className="z-50"
+        className="z-50 h-[min(78vh,40rem)] w-[min(calc(100%-2rem),48rem)]"
         overlayProps={{ className: "z-50" }}
         onKeyDown={(event) => event.stopPropagation()}
         aria-describedby={undefined}

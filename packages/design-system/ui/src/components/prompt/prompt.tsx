@@ -103,7 +103,7 @@ const Content = React.forwardRef<
       <RadixAlertDialog.Content
         ref={ref}
         className={clx(
-          "bg-ui-bg-base shadow-elevation-flyout fixed inset-0 m-auto flex h-fit w-full max-w-[400px] flex-col rounded-lg border focus-visible:outline-hidden",
+          "bg-ui-bg-base shadow-elevation-flyout fixed inset-0 m-auto flex h-fit w-[calc(100%-2rem)] max-w-[360px] flex-col rounded-lg border focus-visible:outline-hidden",
           "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-200",
           className
         )}

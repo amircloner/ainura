@@ -37,7 +37,7 @@ export function MediaDetails({ item, onSaved }: Props) {
       </FocusModal.Trigger>
       <FocusModal.Content
         dir={i18n.dir()}
-        className="z-50"
+        className="z-50 max-h-[78vh] w-[min(calc(100%-2rem),46rem)]"
         overlayProps={{ className: "z-50" }}
         onKeyDown={(e) => e.stopPropagation()}
       >
@@ -51,7 +51,7 @@ export function MediaDetails({ item, onSaved }: Props) {
             </Button>
           </FocusModal.Close>
         </div>
-        <FocusModal.Body className="grid min-h-0 gap-4 overflow-y-auto p-4 md:grid-cols-[minmax(0,1fr)_20rem] md:p-6">
+        <FocusModal.Body className="grid min-h-0 gap-4 overflow-y-auto p-4 md:grid-cols-[minmax(0,1fr)_17rem]">
           <div className="bg-ui-bg-subtle flex min-h-48 min-w-0 items-center justify-center rounded-lg">
             <Preview item={item} />
           </div>
@@ -104,7 +104,7 @@ function Preview({ item }: Pick<Props, "item">) {
         <img
           src={item.url}
           alt={item.alt || item.filename}
-          className="max-h-[70dvh] object-contain"
+          className="max-h-[56dvh] object-contain"
         />
       )
     case "video":
@@ -115,7 +115,7 @@ function Preview({ item }: Pick<Props, "item">) {
           controls
           preload="metadata"
           playsInline
-          className="max-h-[70dvh] w-full"
+          className="max-h-[56dvh] w-full"
         />
       )
     case "audio":

@@ -451,7 +451,7 @@ export function SectionEditorDrawer({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <Drawer.Content className="max-w-2xl">
+      <Drawer.Content className="sm:max-w-[480px]">
         <Drawer.Header>
           <Drawer.Title>
             {section
@@ -459,7 +459,7 @@ export function SectionEditorDrawer({
               : t("storefrontPages.addSection")}
           </Drawer.Title>
         </Drawer.Header>
-        <Drawer.Body className="flex flex-col gap-4 overflow-y-auto p-6">
+        <Drawer.Body className="flex flex-col gap-4 overflow-y-auto p-4">
           <fieldset
             disabled={
               uploading || createSection.isPending || updateSection.isPending
