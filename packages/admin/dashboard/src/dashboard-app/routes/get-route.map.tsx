@@ -10,6 +10,7 @@ import { ErrorBoundary } from "../../components/utilities/error-boundary"
 import { PermissionsRequirementsProvider } from "../../providers/permissions-provider"
 import { HydrateFallback } from "../../components/utilities/hydrate-fallback"
 import { auditModuleLoader } from "../../routes/audit-logs/common/audit-module-loader"
+import { mediaModuleLoader } from "../../routes/media/media-module-loader"
 
 export function getRouteMap({
   settingsRoutes,
@@ -886,6 +887,23 @@ export function getRouteMap({
               ],
             },
             {
+              path: "/media",
+              loader: mediaModuleLoader,
+              errorElement: <ErrorBoundary />,
+              element: (
+                <PermissionsRequirementsProvider>
+                  <RoutePermissionGuard />
+                </PermissionsRequirementsProvider>
+              ),
+              handle: {
+                breadcrumb: () => t("mediaLibrary.domain"),
+                permissions: "file:read",
+              },
+              children: [
+                { index: true, lazy: () => import("../../routes/media") },
+              ],
+            },
+            {
               path: "/storefront-pages",
               errorElement: <ErrorBoundary />,
               element: (
@@ -901,9 +919,7 @@ export function getRouteMap({
                 {
                   path: "",
                   lazy: () =>
-                    import(
-                      "../../routes/storefront-pages/storefront-page-list"
-                    ),
+                    import("../../routes/storefront-pages/storefront-page-list"),
                 },
                 {
                   path: "colors",
@@ -916,9 +932,7 @@ export function getRouteMap({
                 {
                   path: ":id",
                   lazy: () =>
-                    import(
-                      "../../routes/storefront-pages/storefront-page-detail"
-                    ),
+                    import("../../routes/storefront-pages/storefront-page-detail"),
                   handle: { breadcrumb: () => t("general.details") },
                 },
               ],

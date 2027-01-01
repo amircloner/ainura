@@ -9,8 +9,9 @@ export const normalizeProductFormValues = (
   }
 ): HttpTypes.AdminCreateProduct => {
   const thumbnail = values.media?.find((media) => media.isThumbnail)?.url
+  // Legacy thumbnail uploads are standalone. Library picks stay in gallery order.
   const images = values.media
-    ?.filter((media) => !media.isThumbnail)
+    ?.filter((media) => !media.isThumbnail || media.file === null)
     .map((media) => ({ url: media.url }))
 
   const options = values.options.filter((o) => o.title) // clean temp. values

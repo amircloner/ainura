@@ -12,7 +12,6 @@ import {
   useSensors,
 } from "@dnd-kit/core"
 import {
-  arrayMove,
   rectSortingStrategy,
   SortableContext,
   sortableKeyboardCoordinates,
@@ -35,14 +34,13 @@ import {
 } from "../../../../../components/modals"
 import { KeyboundForm } from "../../../../../components/utilities/keybound-form"
 import { useUpdateProduct } from "../../../../../hooks/api/products"
-import { sdk } from "../../../../../lib/client"
 import { UploadMediaFormItem } from "../../../common/components/upload-media-form-item"
+import { resolveProductMedia } from "../../../common/resolve-product-media"
 import {
   EditProductMediaSchema,
   MediaSchema,
 } from "../../../product-create/constants"
 import { EditProductMediaSchemaType } from "../../../product-create/types"
-import { PermissionGuard } from "../../../../../components/common/permission-guard"
 
 type ProductMediaViewProps = {
   product: HttpTypes.AdminProduct
@@ -62,7 +60,7 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
     resolver: zodResolver(EditProductMediaSchema),
   })
 
-  const { fields, append, remove, update } = useFieldArray({
+  const { fields, append, remove, update, move } = useFieldArray({
     name: "media",
     control: form.control,
     keyName: "field_id",
@@ -85,14 +83,10 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
     setActiveId(null)
     const { active, over } = event
 
-    if (active.id !== over?.id) {
+    if (over && active.id !== over.id) {
       const oldIndex = fields.findIndex((item) => item.field_id === active.id)
-      const newIndex = fields.findIndex((item) => item.field_id === over?.id)
-
-      form.setValue("media", arrayMove(fields, oldIndex, newIndex), {
-        shouldDirty: true,
-        shouldTouch: true,
-      })
+      const newIndex = fields.findIndex((item) => item.field_id === over.id)
+      move(oldIndex, newIndex)
     }
   }
 
@@ -103,42 +97,26 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
   const { mutateAsync, isPending } = useUpdateProduct(product.id!)
 
   const handleSubmit = form.handleSubmit(async ({ media }) => {
-    const filesToUpload = media
-      .map((m, i) => ({ file: m.file, index: i }))
-      .filter((m) => !!m.file)
-
-    let uploaded: HttpTypes.AdminFile[] = []
-
-    if (filesToUpload.length) {
-      try {
-        const { files: uploads } = await sdk.admin.upload.create({
-          files: filesToUpload.map((m) => m.file),
-        })
-        uploaded = uploads
-      } catch (error) {
-        form.setError("media", {
-          type: "invalid_file",
-          message:
-            (error instanceof Error && error.message) ||
-            t("products.media.failedToUpload"),
-        })
-        return
-      }
+    let withUpdatedUrls
+    try {
+      withUpdatedUrls = await resolveProductMedia(media)
+    } catch (error) {
+      form.setError("media", {
+        type: "invalid_file",
+        message:
+          (error instanceof Error && error.message) ||
+          t("products.media.failedToUpload"),
+      })
+      return
     }
-
-    const withUpdatedUrls = media.map((entry, i) => {
-      const toUploadIndex = filesToUpload.findIndex((m) => m.index === i)
-      if (toUploadIndex > -1) {
-        return { ...entry, url: uploaded[toUploadIndex]?.url }
-      }
-      return entry
-    })
 
     const thumbnail = withUpdatedUrls.find((m) => m.isThumbnail)?.url
 
     await mutateAsync(
       {
-        images: withUpdatedUrls.map((file) => ({ url: file.url, id: file.id })),
+        images: withUpdatedUrls.map(({ url, id }) =>
+          id ? { url, id } : { url }
+        ),
         thumbnail: thumbnail || null,
       },
       {
@@ -169,7 +147,7 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
 
   const handleDelete = () => {
     const ids = Object.keys(selection)
-    const indices = ids.map((id) => fields.findIndex((m) => m.id === id))
+    const indices = ids.map((id) => fields.findIndex((m) => m.field_id === id))
 
     remove(indices)
     setSelection({})
@@ -191,7 +169,7 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
       })
     }
 
-    const index = fields.findIndex((m) => m.id === ids[0])
+    const index = fields.findIndex((m) => m.field_id === ids[0])
 
     update(index, {
       ...fields[index],
@@ -226,7 +204,7 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
               onDragStart={handleDragStart}
               onDragCancel={handleDragCancel}
             >
-              <div className="size-full overflow-auto bg-ui-bg-subtle">
+              <div className="bg-ui-bg-subtle size-full overflow-auto">
                 <div className="grid h-fit auto-rows-auto grid-cols-4 gap-6 p-6">
                   <SortableContext
                     items={fields.map((m) => m.field_id)}
@@ -235,8 +213,8 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
                     {fields.map((m) => {
                       return (
                         <MediaGridItem
-                          onCheckedChange={handleCheckedChange(m.id!)}
-                          checked={!!selection[m.id!]}
+                          onCheckedChange={handleCheckedChange(m.field_id)}
+                          checked={!!selection[m.field_id]}
                           key={m.field_id}
                           media={m}
                         />
@@ -247,22 +225,16 @@ export const EditProductMediaForm = ({ product }: ProductMediaViewProps) => {
                     {activeId ? (
                       <MediaGridItemOverlay
                         media={fields.find((m) => m.field_id === activeId)!}
-                        checked={
-                          !!selection[
-                            fields.find((m) => m.field_id === activeId)!.id!
-                          ]
-                        }
+                        checked={!!selection[activeId]}
                       />
                     ) : null}
                   </DragOverlay>
                 </div>
               </div>
             </DndContext>
-            <PermissionGuard permission="file:create">
-              <div className="overflow-auto border-b bg-ui-bg-base px-6 py-4 lg:border-b-0 lg:border-l">
-                <UploadMediaFormItem form={form} append={append} />
-              </div>
-            </PermissionGuard>
+            <div className="bg-ui-bg-base overflow-auto border-b px-6 py-4 empty:hidden lg:border-b-0 lg:border-l">
+              <UploadMediaFormItem form={form} append={append} />
+            </div>
           </div>
         </RouteFocusModal.Body>
         <CommandBar open={!!selectionCount}>
@@ -324,10 +296,7 @@ const getDefaultValues = (
     })) || []
 
   if (thumbnail && !media.some((mediaItem) => mediaItem.url === thumbnail)) {
-    const id = Math.random().toString(36).substring(7)
-
     media.unshift({
-      id: id,
       url: thumbnail,
       isThumbnail: true,
       file: null,
@@ -393,28 +362,31 @@ const MediaGridItem = ({
   return (
     <div
       className={clx(
-        "group relative aspect-square h-auto max-w-full overflow-hidden rounded-lg bg-ui-bg-subtle-hover shadow-elevation-card-rest outline-hidden hover:shadow-elevation-card-hover focus-visible:shadow-borders-focus"
+        "group bg-ui-bg-subtle-hover shadow-elevation-card-rest hover:shadow-elevation-card-hover focus-visible:shadow-borders-focus relative aspect-square h-auto max-w-full overflow-hidden rounded-lg outline-hidden"
       )}
       style={style}
       ref={setNodeRef}
     >
       {media.isThumbnail && (
-        <div className="absolute left-2 top-2">
+        <div className="absolute top-2 left-2">
           <Tooltip content={t("products.media.thumbnailTooltip")}>
             <ThumbnailBadge />
           </Tooltip>
         </div>
       )}
       <div
-        className={clx("absolute inset-0 cursor-grab touch-none outline-hidden", {
-          "cursor-grabbing": isDragging,
-        })}
+        className={clx(
+          "absolute inset-0 cursor-grab touch-none outline-hidden",
+          {
+            "cursor-grabbing": isDragging,
+          }
+        )}
         ref={setActivatorNodeRef}
         {...attributes}
         {...listeners}
       />
       <div
-        className={clx("absolute right-2 top-2 opacity-0 transition-fg", {
+        className={clx("transition-fg absolute top-2 right-2 opacity-0", {
           "group-focus-within:opacity-100 group-hover:opacity-100 group-focus:opacity-100":
             !isDragging && !checked,
           "opacity-100": checked,
@@ -445,14 +417,14 @@ export const MediaGridItemOverlay = ({
   checked: boolean
 }) => {
   return (
-    <div className="group relative aspect-square h-auto max-w-full cursor-grabbing overflow-hidden rounded-lg bg-ui-bg-subtle-hover shadow-elevation-card-rest outline-hidden hover:shadow-elevation-card-hover focus-visible:shadow-borders-focus">
+    <div className="group bg-ui-bg-subtle-hover shadow-elevation-card-rest hover:shadow-elevation-card-hover focus-visible:shadow-borders-focus relative aspect-square h-auto max-w-full cursor-grabbing overflow-hidden rounded-lg outline-hidden">
       {media.isThumbnail && (
-        <div className="absolute left-2 top-2">
+        <div className="absolute top-2 left-2">
           <ThumbnailBadge />
         </div>
       )}
       <div
-        className={clx("absolute right-2 top-2 opacity-0 transition-fg", {
+        className={clx("transition-fg absolute top-2 right-2 opacity-0", {
           "opacity-100": checked,
         })}
       >

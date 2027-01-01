@@ -13,6 +13,7 @@ import { FulfillmentProvider } from "./fulfillment-provider.js"
 import { FulfillmentSet } from "./fulfillment-set.js"
 import { InventoryItem } from "./inventory-item.js"
 import { Invite } from "./invite.js"
+import { Media } from "./media.js"
 import { Notification } from "./notification.js"
 import { Order } from "./order.js"
 import { OrderEdit } from "./order-edit.js"
@@ -104,6 +105,10 @@ export class Admin {
    * @tags file
    */
   public upload: Upload
+  /**
+   * @tags file
+   */
+  public media: Media
   /**
    * @tags region
    */
@@ -321,6 +326,7 @@ export class Admin {
     this.product = new Product(client)
     this.productType = new ProductType(client)
     this.upload = new Upload(client)
+    this.media = new Media(client)
     this.region = new Region(client)
     this.returnReason = new ReturnReason(client)
     this.stockLocation = new StockLocation(client)

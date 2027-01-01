@@ -119,6 +119,7 @@
     "zod-validation-error": "5.0.0"
   },
   "scripts": {
+    "dev:local": "node scripts/dev-local.mjs",
     "build": "turbo run build build:plugin --concurrency=100% --no-daemon",
     "lint": "eslint --ext .js,.ts,.tsx .",
     "lint:medusa": "eslint --config eslint.medusa.mjs --ext .js,.ts,.tsx .",

@@ -3176,6 +3176,194 @@
       ],
       "additionalProperties": false
     },
+    "mediaLibrary": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "pick": {
+          "type": "string"
+        },
+        "uploadOrPick": {
+          "type": "string"
+        },
+        "public": {
+          "type": "string"
+        },
+        "upload": {
+          "type": "string"
+        },
+        "queueLimit": {
+          "type": "string"
+        },
+        "invalidFile": {
+          "type": "string"
+        },
+        "queued": {
+          "type": "string"
+        },
+        "uploading": {
+          "type": "string"
+        },
+        "uploaded": {
+          "type": "string"
+        },
+        "progress": {
+          "type": "string"
+        },
+        "retry": {
+          "type": "string"
+        },
+        "loading": {
+          "type": "string"
+        },
+        "empty": {
+          "type": "string"
+        },
+        "grid": {
+          "type": "string"
+        },
+        "list": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "audio": {
+          "type": "string"
+        },
+        "video": {
+          "type": "string"
+        },
+        "pdf": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "noFolder": {
+          "type": "string"
+        },
+        "newFolder": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "string"
+        },
+        "tagLimit": {
+          "type": "string"
+        },
+        "preview": {
+          "type": "string"
+        },
+        "copy": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "alt": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "usage": {
+          "type": "string"
+        },
+        "noUsage": {
+          "type": "string"
+        },
+        "trash": {
+          "type": "string"
+        },
+        "toTrash": {
+          "type": "string"
+        },
+        "restore": {
+          "type": "string"
+        },
+        "move": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "selectPage": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "string"
+        },
+        "in_use": {
+          "type": "string"
+        },
+        "not_found": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "domain",
+        "pick",
+        "uploadOrPick",
+        "public",
+        "upload",
+        "queueLimit",
+        "invalidFile",
+        "queued",
+        "uploading",
+        "uploaded",
+        "progress",
+        "retry",
+        "loading",
+        "empty",
+        "grid",
+        "list",
+        "type",
+        "image",
+        "audio",
+        "video",
+        "pdf",
+        "from",
+        "to",
+        "folder",
+        "noFolder",
+        "newFolder",
+        "tag",
+        "tags",
+        "tagLimit",
+        "preview",
+        "copy",
+        "title",
+        "alt",
+        "description",
+        "usage",
+        "noUsage",
+        "trash",
+        "toTrash",
+        "restore",
+        "move",
+        "destination",
+        "selectPage",
+        "ok",
+        "in_use",
+        "not_found"
+      ],
+      "additionalProperties": false
+    },
     "storefrontPages": {
       "type": "object",
       "properties": {
@@ -16777,6 +16965,7 @@
     "transferOwnership",
     "sales_channels",
     "products",
+    "mediaLibrary",
     "storefrontPages",
     "brands",
     "reviews",

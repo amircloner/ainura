@@ -48,6 +48,7 @@
 
 - Module service interfaces and DTOs for every commerce and infrastructure module.
 - `HttpTypes` namespace with Store and Admin API request and response types, also used by `@medusajs/js-sdk`.
+- Admin-only media library contracts include `HttpTypes.AdminMedia`, `AdminMediaFolder`, `AdminMediaUsage`, list filters, single-file uploads, metadata updates, and per-file batch results.
 - Namespaced groups such as `CartTypes`, `ProductTypes`, `OrderTypes`, `DAL`, and `WorkflowTypes`.
 - Shared contracts for product brands, review moderation and statistics, customer wishlist items, and optional fashion metadata (`ProductFashionMetadata`).
 - Product review ratings are optional on creation and null for text-only entries.

@@ -7,6 +7,7 @@ import {
   CogSixTooth,
   CurrencyDollar,
   House,
+  Images,
   MagnifyingGlass,
   OpenRectArrowOut,
   ReceiptPercent,
@@ -21,6 +22,7 @@ import { useTranslation } from "react-i18next"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 
 import { useLogout } from "../../../hooks/api"
+import { useIsModuleInstalled } from "../../../hooks/api/modules"
 import { useStore } from "../../../hooks/api/store"
 import { useDocumentDirection } from "../../../hooks/use-document-direction"
 import {
@@ -190,6 +192,9 @@ const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
     useResourcePermissions("product_option")
   const { canRead: canReadBrands } = useResourcePermissions("product_brand")
   const { canRead: canReadReviews } = useResourcePermissions("product_review")
+  const { isInstalled: hasMedia } = useIsModuleInstalled("mediaLibrary")
+  const { canRead: canReadMedia, isLoading: loadingMediaPermissions } =
+    useResourcePermissions("file")
   const { canRead: canReadStorefrontPages } =
     useResourcePermissions("storefront_page")
 
@@ -256,6 +261,9 @@ const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
       : []),
     ...(canReadReviews
       ? [{ icon: <ChatBubble />, label: t("reviews.domain"), to: "/reviews" }]
+      : []),
+    ...(hasMedia && canReadMedia && !loadingMediaPermissions
+      ? [{ icon: <Images />, label: t("mediaLibrary.domain"), to: "/media" }]
       : []),
     ...(canReadStorefrontPages
       ? [
@@ -355,7 +363,7 @@ const Searchbar = () => {
   const { toggleSearch } = useSearch()
 
   return (
-    <div className="px-2.5 pb-2 pt-1">
+    <div className="px-2.5 pt-1 pb-2">
       <button
         type="button"
         onClick={toggleSearch}

@@ -21,10 +21,11 @@ export const isModuleInstalled = (
 ) => !!modules?.some((module) => module.key === key)
 
 export const useIsModuleInstalled = (key: string) => {
-  const { data, isLoading } = useQuery(modulesQueryOptions)
+  const { data, isLoading, isError } = useQuery(modulesQueryOptions)
 
   return {
     isInstalled: isModuleInstalled(data?.modules, key),
     isLoading,
+    isError,
   }
 }

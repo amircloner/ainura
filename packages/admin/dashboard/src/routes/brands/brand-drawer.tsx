@@ -15,7 +15,9 @@ import {
   useCreateBrand,
   useUpdateBrand,
 } from "../../hooks/api/brands"
+import { useIsModuleInstalled } from "../../hooks/api/modules"
 import { useResourcePermissions } from "../../hooks/use-resource-permissions"
+import { MediaPicker } from "../media/media-picker"
 
 const BrandSchema = zod.object({
   name: zod.string().trim().min(1),
@@ -30,6 +32,7 @@ const BrandSchema = zod.object({
 const BrandForm = ({ brand }: { brand?: HttpTypes.AdminBrand }) => {
   const { t } = useTranslation()
   const { handleSuccess } = useRouteModal()
+  const { isInstalled } = useIsModuleInstalled("mediaLibrary")
   const create = useCreateBrand()
   const update = useUpdateBrand(brand?.id ?? "")
   const form = useForm({
@@ -106,6 +109,14 @@ const BrandForm = ({ brand }: { brand?: HttpTypes.AdminBrand }) => {
                   <Form.Control>
                     <Component {...field} />
                   </Form.Control>
+                  {isInstalled &&
+                    (name === "logo_url" || name === "banner_url") && (
+                      <MediaPicker
+                        onSelect={([image]) =>
+                          image && field.onChange(image.url)
+                        }
+                      />
+                    )}
                   <Form.ErrorMessage />
                 </Form.Item>
               )}

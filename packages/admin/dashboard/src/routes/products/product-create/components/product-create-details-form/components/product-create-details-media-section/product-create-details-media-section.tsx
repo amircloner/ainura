@@ -33,7 +33,6 @@ import { ActionMenu } from "../../../../../../../components/common/action-menu"
 import { formatFileSize } from "../../../../../../../lib/format-file-size"
 import { UploadMediaFormItem } from "../../../../../common/components/upload-media-form-item"
 import { ProductCreateSchemaType } from "../../../../types"
-import { PermissionGuard } from "../../../../../../../components/common/permission-guard"
 
 type ProductCreateMediaSectionProps = {
   form: UseFormReturn<ProductCreateSchemaType>
@@ -121,9 +120,7 @@ export const ProductCreateMediaSection = ({
 
   return (
     <div id="media" className="flex flex-col gap-y-2">
-      <PermissionGuard permission="file:create">
-        <UploadMediaFormItem form={form} append={append} showHint={false} />
-      </PermissionGuard>
+      <UploadMediaFormItem form={form} append={append} showHint={false} />
       <DndContext
         sensors={sensors}
         onDragEnd={handleDragEnd}
@@ -161,8 +158,9 @@ export const ProductCreateMediaSection = ({
 type MediaField = {
   isThumbnail: boolean
   url: string
-  id?: string | undefined
-  file?: File
+  filename?: string
+  size?: number
+  file?: File | null
   field_id: string
 }
 
@@ -191,13 +189,9 @@ const MediaItem = ({ field, onDelete, onMakeThumbnail }: MediaItemProps) => {
     transition,
   }
 
-  if (!field.file) {
-    return null
-  }
-
   return (
     <li
-      className="flex items-center justify-between rounded-lg bg-ui-bg-component px-3 py-2 shadow-elevation-card-rest"
+      className="bg-ui-bg-component shadow-elevation-card-rest flex items-center justify-between rounded-lg px-3 py-2"
       ref={setNodeRef}
       style={style}
     >
@@ -214,12 +208,12 @@ const MediaItem = ({ field, onDelete, onMakeThumbnail }: MediaItemProps) => {
           <DotsSix className="text-ui-fg-muted" />
         </IconButton>
         <div className="flex items-center gap-x-3">
-          <div className="h-10 w-[30px] overflow-hidden rounded-md bg-ui-bg-base">
+          <div className="bg-ui-bg-base h-10 w-[30px] overflow-hidden rounded-md">
             <ThumbnailPreview url={field.url} />
           </div>
           <div className="flex flex-col">
             <Text size="small" leading="compact">
-              {field.file.name}
+              {field.file?.name ?? field.filename}
             </Text>
             <div className="flex items-center gap-x-1">
               {field.isThumbnail && <ThumbnailBadge />}
@@ -228,7 +222,7 @@ const MediaItem = ({ field, onDelete, onMakeThumbnail }: MediaItemProps) => {
                 leading="compact"
                 className="text-ui-fg-subtle"
               >
-                {formatFileSize(field.file.size)}
+                {formatFileSize(field.file?.size ?? field.size ?? 0)}
               </Text>
             </div>
           </div>
@@ -272,7 +266,7 @@ const MediaItem = ({ field, onDelete, onMakeThumbnail }: MediaItemProps) => {
 
 const MediaGridItemOverlay = ({ field }: { field: MediaField }) => {
   return (
-    <li className="flex items-center justify-between rounded-lg bg-ui-bg-component px-3 py-2 shadow-elevation-card-rest">
+    <li className="bg-ui-bg-component shadow-elevation-card-rest flex items-center justify-between rounded-lg px-3 py-2">
       <div className="flex items-center gap-x-2">
         <IconButton
           variant="transparent"
@@ -282,12 +276,12 @@ const MediaGridItemOverlay = ({ field }: { field: MediaField }) => {
           <DotsSix className="text-ui-fg-muted" />
         </IconButton>
         <div className="flex items-center gap-x-3">
-          <div className="h-10 w-[30px] overflow-hidden rounded-md bg-ui-bg-base">
+          <div className="bg-ui-bg-base h-10 w-[30px] overflow-hidden rounded-md">
             <ThumbnailPreview url={field.url} />
           </div>
           <div className="flex flex-col">
             <Text size="small" leading="compact">
-              {field.file?.name}
+              {field.file?.name ?? field.filename}
             </Text>
             <div className="flex items-center gap-x-1">
               {field.isThumbnail && <ThumbnailBadge />}
@@ -296,7 +290,7 @@ const MediaGridItemOverlay = ({ field }: { field: MediaField }) => {
                 leading="compact"
                 className="text-ui-fg-subtle"
               >
-                {formatFileSize(field.file?.size ?? 0)}
+                {formatFileSize(field.file?.size ?? field.size ?? 0)}
               </Text>
             </div>
           </div>

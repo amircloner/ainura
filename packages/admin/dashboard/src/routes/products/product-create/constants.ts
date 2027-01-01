@@ -6,6 +6,8 @@ import { decorateVariantsWithDefaultValues } from "./utils"
 export const MediaSchema = z.object({
   id: z.string().optional(),
   url: z.string(),
+  filename: z.string().optional(),
+  size: z.number().optional(),
   isThumbnail: z.boolean(),
   file: z.any().nullable(), // File
 })

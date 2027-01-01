@@ -1,0 +1,41 @@
+x-minio: &minio minio/minio:RELEASE.2025-09-07T16-13-09Z
+
+services:
+  minio:
+    image: *minio
+    command: server /data --console-address :9001
+    restart: unless-stopped
+    env_file: ../../../ainura-app/.local/minio.env
+    ports:
+      - "127.0.0.1:9010:9000"
+      - "127.0.0.1:9011:9001"
+    volumes:
+      - ainura_media_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  media-init:
+    image: *minio
+    depends_on:
+      minio:
+        condition: service_healthy
+    env_file:
+      - ../../../ainura-app/.local/minio.env
+      - ../../../ainura-app/.local/media/.env
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"
+        mc mb --ignore-existing local/ainura-media
+        printf '%s' '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":"arn:aws:s3:::ainura-media/media/*"}]}' > /tmp/read.json
+        mc anonymous set-json /tmp/read.json local/ainura-media
+        printf '%s' '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:PutObject","s3:AbortMultipartUpload","s3:ListMultipartUploadParts"],"Resource":"arn:aws:s3:::ainura-media/media/*"}]}' > /tmp/write.json
+        mc admin policy create local media-upload /tmp/write.json
+        mc admin user add local "$$SILO_ACCESS_KEY_ID" "$$SILO_SECRET_ACCESS_KEY"
+        mc admin policy attach local media-upload --user "$$SILO_ACCESS_KEY_ID"
+
+volumes:
+  ainura_media_data:

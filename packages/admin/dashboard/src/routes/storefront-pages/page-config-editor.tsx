@@ -94,7 +94,10 @@ function Images({
           <MediaField
             label="تصویر"
             value={item.image}
-            onChange={(image) => update({ ...item, image })}
+            alt={item.title}
+            onChange={(image, title = item.title) =>
+              update({ ...item, image, title })
+            }
           />
           <EditorialField
             label="لینک اختیاری تصویر"
@@ -162,15 +165,20 @@ function GlobalFields({
           <MediaField
             label="تصویر دسکتاپ"
             value={announcement.desktop_image}
-            onChange={(desktop_image) =>
-              updateAnnouncement({ desktop_image: optional(desktop_image) })
+            alt={announcement.alt}
+            onChange={(desktop_image, alt = announcement.alt) =>
+              updateAnnouncement({
+                desktop_image: optional(desktop_image),
+                alt,
+              })
             }
           />
           <MediaField
             label="تصویر موبایل"
             value={announcement.mobile_image}
-            onChange={(mobile_image) =>
-              updateAnnouncement({ mobile_image: optional(mobile_image) })
+            alt={announcement.alt}
+            onChange={(mobile_image, alt = announcement.alt) =>
+              updateAnnouncement({ mobile_image: optional(mobile_image), alt })
             }
           />
           <EditorialField

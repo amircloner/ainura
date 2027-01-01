@@ -25,6 +25,7 @@ const { cart } = await sdk.store.cart.create({ region_id: "reg_123" })
 - `apiKey` (admin secret API key) is sent as `Authorization: Basic base64(apiKey + ":")`. Server-side only; never ship it to a browser.
 - Store catalog extensions: `sdk.store.brand`, `sdk.store.review`, and `sdk.store.wishlist`. Review creation and wishlist operations require a customer session or token. Admin management uses `sdk.admin.brand` and `sdk.admin.review`.
 - Storefront CMS: `sdk.store.storefrontPage.list`, `.retrieve`, and `.content` return published content. `sdk.admin.storefrontPage` edits drafts; use `.preview`, `.publish(id, { draft_version })`, and `.unpublish` explicitly.
+- Optional media library (`/admin/media`): `sdk.admin.media.list` returns files and folders; `.retrieve` adds visible usage. `.create` sends a single public `file` and an `upload_id` UUID (reuse on retry), not the `files` array used by `sdk.admin.upload`. Use `.createFolder`, `.update`, and `.batch` for organization. Check `results` for `in_use` or `not_found` even on HTTP success.
 
 ### Auth
 
@@ -81,7 +82,7 @@ cd packages/core/js-sdk && ../../../node_modules/.bin/jest src/__tests__/client.
 ## Gotchas
 
 - Relative imports in `src/` must end in `.js` (e.g. `from "../client.js"`); `src/__tests__/esm-import-specifiers.spec.ts` fails otherwise (the ESM build in `dist/esm` needs explicit extensions).
-- Header values of `null` delete the header. File uploads rely on this: `admin/upload.ts` and `admin/product.ts` pass `"content-type": null` with a `FormData` body so `fetch` sets the multipart boundary.
+- Header values of `null` delete the header. File uploads rely on this: `admin/upload.ts`, `admin/media.ts`, and `admin/product.ts` pass `"content-type": null` with a `FormData` body so `fetch` sets the multipart boundary.
 - Header precedence: defaults (`content-type`, `accept`, API key, publishable key) < `globalHeaders` < JWT `Authorization` < per-call `headers`.
 - Without `auth.jwtTokenStorageMethod`, the token goes to `localStorage` if available, else `nostore` (not persisted) on the server. `"local"`/`"session"` throw outside the browser; `"custom"` throws without `auth.storage`.
 - `credentials` is only set when `Request.prototype` supports it (omitted on some server runtimes); for `jwt` it is `"omit"`.

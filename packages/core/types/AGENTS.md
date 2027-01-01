@@ -21,6 +21,7 @@ function toCard(product: HttpTypes.StoreProduct) {
 ```
 
 - Storefronts and admin extensions that only need HTTP shapes can import `HttpTypes` from `@medusajs/types` directly (no runtime cost).
+- Admin media contracts live in `src/http/file/admin/media.ts`. `HttpTypes.AdminMedia.id` identifies a library record, not a provider key or product image. `AdminMediaListResponse` includes folders, `AdminMediaDetailResponse` includes visible usage, and `AdminMediaResponse` covers create/update without usage.
 - Product brands and reviews use `ProductTypes`; wishlist records use `CustomerTypes`. `ProductFashionMetadata` documents optional structured fields in product metadata. Store review contracts omit private customer IDs and metadata.
 - Text-only reviews omit `rating` on creation and return `rating: null`.
 - `StoreTypes` defines typed editorial pages, global content, template slots, and publication snapshots. Store HTTP types omit draft state and private CMS metadata; Admin responses report saved and published revision numbers.

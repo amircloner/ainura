@@ -582,20 +582,23 @@ export function SectionEditorDrawer({
                     <MediaField
                       label="تصویر دسکتاپ"
                       value={item.desktop_image}
-                      onChange={(desktop_image) => {
+                      alt={item.alt}
+                      onChange={(desktop_image, alt = item.alt) => {
                         const next = [...bannerList]
-                        next[idx] = { ...item, desktop_image }
+                        next[idx] = { ...item, desktop_image, alt }
                         setConfig({ ...config, [bannerKey]: next })
                       }}
                     />
                     <MediaField
                       label="تصویر موبایل (اختیاری)"
                       value={item.mobile_image ?? ""}
-                      onChange={(mobile_image) => {
+                      alt={item.alt}
+                      onChange={(mobile_image, alt = item.alt) => {
                         const next = [...bannerList]
                         next[idx] = {
                           ...item,
                           mobile_image: mobile_image || undefined,
+                          alt,
                         }
                         setConfig({ ...config, [bannerKey]: next })
                       }}
@@ -603,9 +606,7 @@ export function SectionEditorDrawer({
                     <div className="grid grid-cols-2 gap-2">
                       <Input
                         aria-label={
-                          type === "image"
-                            ? "لینک اختیاری تصویر"
-                            : "لینک بنر"
+                          type === "image" ? "لینک اختیاری تصویر" : "لینک بنر"
                         }
                         placeholder={
                           type === "image"
@@ -706,9 +707,10 @@ export function SectionEditorDrawer({
                     <MediaField
                       label="تصویر کارت"
                       value={item.image}
-                      onChange={(image) => {
+                      alt={item.title}
+                      onChange={(image, title = item.title) => {
                         const next = [...tileList]
-                        next[idx] = { ...item, image }
+                        next[idx] = { ...item, image, title }
                         setConfig({ ...config, items: next })
                       }}
                     />
@@ -758,9 +760,10 @@ export function SectionEditorDrawer({
                       <MediaField
                         label="تصویر برند"
                         value={item.image}
-                        onChange={(image) => {
+                        alt={item.alt}
+                        onChange={(image, alt = item.alt) => {
                           const next = [...brandItems]
-                          next[idx] = { ...item, image }
+                          next[idx] = { ...item, image, alt }
                           setConfig({ ...config, brand_items: next })
                         }}
                       />

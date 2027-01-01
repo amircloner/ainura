@@ -2,7 +2,9 @@ import { Photo, Trash } from "@medusajs/icons"
 import { Button, Input, toast } from "@medusajs/ui"
 import { ChangeEvent, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { useIsModuleInstalled } from "../../../../hooks/api/modules"
 import { sdk } from "../../../../lib/client"
+import { MediaPicker } from "../../../media/media-picker"
 
 type CategoryThumbnailInputProps = {
   value?: string | null
@@ -14,6 +16,8 @@ export const CategoryThumbnailInput = ({
   onChange,
 }: CategoryThumbnailInputProps) => {
   const { t } = useTranslation()
+  const { isInstalled, isLoading, isError } =
+    useIsModuleInstalled("mediaLibrary")
   const fileRef = useRef<HTMLInputElement>(null)
   const [isUploading, setIsUploading] = useState(false)
 
@@ -43,11 +47,7 @@ export const CategoryThumbnailInput = ({
       <div className="flex items-center gap-x-3">
         <div className="bg-ui-bg-subtle border-ui-border-base flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md border">
           {value ? (
-            <img
-              src={value}
-              alt=""
-              className="size-full object-cover"
-            />
+            <img src={value} alt="" className="size-full object-cover" />
           ) : (
             <Photo className="text-ui-fg-muted" />
           )}
@@ -59,23 +59,32 @@ export const CategoryThumbnailInput = ({
             placeholder={t("categories.fields.thumbnail.urlPlaceholder")}
             autoComplete="off"
           />
-          <div className="flex items-center gap-x-2">
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleFileChange}
-            />
-            <Button
-              type="button"
-              size="small"
-              variant="secondary"
-              isLoading={isUploading}
-              onClick={() => fileRef.current?.click()}
-            >
-              {t("categories.fields.thumbnail.upload")}
-            </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {isInstalled && (
+              <MediaPicker
+                onSelect={([image]) => image && onChange(image.url)}
+              />
+            )}
+            {!isInstalled && !isLoading && !isError && (
+              <>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleFileChange}
+                />
+                <Button
+                  type="button"
+                  size="small"
+                  variant="secondary"
+                  isLoading={isUploading}
+                  onClick={() => fileRef.current?.click()}
+                >
+                  {t("categories.fields.thumbnail.upload")}
+                </Button>
+              </>
+            )}
             {value && (
               <Button
                 type="button"

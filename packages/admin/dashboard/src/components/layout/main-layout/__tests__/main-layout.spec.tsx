@@ -7,6 +7,14 @@ import { MainLayout } from "../main-layout"
 
 const mocks = vi.hoisted(() => ({
   menuItems: [] as Record<string, unknown>[],
+  hasMedia: false,
+  canReadFiles: true,
+}))
+
+vi.mock("../../../../hooks/api/modules", () => ({
+  useIsModuleInstalled: (key: string) => ({
+    isInstalled: key === "mediaLibrary" && mocks.hasMedia,
+  }),
 }))
 
 vi.mock("react-i18next", () => ({
@@ -29,7 +37,9 @@ vi.mock("../../../../hooks/use-resource-permissions", () => {
     useProductPermissions: allowed,
     usePromotionPermissions: allowed,
     useReservationItemPermissions: allowed,
-    useResourcePermissions: allowed,
+    useResourcePermissions: (resource: string) => ({
+      canRead: resource !== "file" || mocks.canReadFiles,
+    }),
   }
 })
 
@@ -108,6 +118,16 @@ const renderNav = () => {
 describe("MainLayout", () => {
   afterEach(() => {
     mocks.menuItems = []
+    mocks.hasMedia = false
+    mocks.canReadFiles = true
+  })
+
+  it("shows media only when installed and readable", () => {
+    expect(renderNav()["/media"]).toBeUndefined()
+    mocks.hasMedia = true
+    expect(renderNav()["/media"]).toEqual([])
+    mocks.canReadFiles = false
+    expect(renderNav()["/media"]).toBeUndefined()
   })
 
   it("should nest an extension route under the core Orders route", () => {
@@ -132,7 +152,9 @@ describe("MainLayout", () => {
   })
 
   it("should keep core children when nesting an extension route", () => {
-    mocks.menuItems = [{ label: "Bundles", to: "/bundles", nested: "/products" }]
+    mocks.menuItems = [
+      { label: "Bundles", to: "/bundles", nested: "/products" },
+    ]
 
     const nav = renderNav()
 

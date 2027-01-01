@@ -1,0 +1,37 @@
+diff --git a/medusa-config.ts b/medusa-config.ts
+--- a/medusa-config.ts
++++ b/medusa-config.ts
+@@ -2,3 +2,4 @@
+ import { loadEnv, defineConfig } from '@medusajs/framework/utils'
++import { mediaLibraryModule } from './src/media-config'
+ import { otpAuthModule, otpHttp } from './src/phone-otp-config'
+ import { zarinpalPaymentModule } from './src/zarinpal-config'
+@@ -8,3 +9,3 @@
+ module.exports = defineConfig({
+-  modules: [otpAuthModule(), zarinpalPaymentModule()],
++  modules: [otpAuthModule(), zarinpalPaymentModule(), mediaLibraryModule()],
+   projectConfig: {
+diff --git a/src/api/middlewares.ts b/src/api/middlewares.ts
+--- a/src/api/middlewares.ts
++++ b/src/api/middlewares.ts
+@@ -4,2 +4,3 @@
+ } from "@medusajs/framework/http"
++import { mediaMiddlewares } from "../media-middlewares"
+ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+@@ -19,3 +20,4 @@
+ export default defineMiddlewares({ routes: [
++  ...mediaMiddlewares,
+   { matcher: "/store", middlewares: [rejectLegacyCustomer] },
+   { matcher: "/auth", middlewares: [rejectLegacyCustomer] },
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -18,5 +18,7 @@
+     "@medusajs/framework": "link:../ainura/packages/core/framework",
+-    "@medusajs/medusa": "link:../ainura/packages/medusa"
++    "@medusajs/medusa": "link:../ainura/packages/medusa",
++    "multer": "link:../ainura/node_modules/multer"
+   },
+   "devDependencies": {
++    "@types/multer": "link:../ainura/node_modules/@types/multer",
+     "@medusajs/admin-shared": "link:../ainura/packages/admin/admin-shared",

@@ -1,4 +1,5 @@
 export * from "./entities"
+export * from "./media"
 export * from "./payloads"
 export * from "./responses"
 export * from "./queries"

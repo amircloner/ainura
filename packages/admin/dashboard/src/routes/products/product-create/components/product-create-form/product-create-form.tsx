@@ -1,4 +1,4 @@
-import { AdminFile, HttpTypes } from "@medusajs/types"
+import { HttpTypes } from "@medusajs/types"
 import { Button, ProgressStatus, ProgressTabs, toast } from "@medusajs/ui"
 import { useEffect, useMemo, useState } from "react"
 import { useWatch } from "react-hook-form"
@@ -10,8 +10,8 @@ import {
 import { KeyboundForm } from "../../../../../components/utilities/keybound-form"
 import { useExtendableForm } from "../../../../../dashboard-app/forms/hooks"
 import { useCreateProduct } from "../../../../../hooks/api/products"
-import { sdk } from "../../../../../lib/client"
 import { useExtension } from "../../../../../providers/extension-provider"
+import { resolveProductMedia } from "../../../common/resolve-product-media"
 import {
   PRODUCT_CREATE_FORM_DEFAULTS,
   ProductCreateSchema,
@@ -109,59 +109,21 @@ export const ProductCreateForm = ({
       isDraftSubmission = submitter.dataset.name === SAVE_DRAFT_BUTTON
     }
 
-    const media = values.media || []
-    const payload = { ...values, media: undefined }
-
-    let uploadedMedia: {
-      id?: string
-      url: string
-      isThumbnail: boolean
-      file: File
-    }[] = []
+    let media
     try {
-      if (media.length) {
-        const thumbnailReq = media.find((m) => m.isThumbnail)
-        const otherMediaReq = media.filter((m) => !m.isThumbnail)
-
-        const fileReqs = [] as Promise<
-          (AdminFile & {
-            isThumbnail: boolean
-          })[]
-        >[]
-        if (thumbnailReq) {
-          fileReqs.push(
-            sdk.admin.upload
-              .create({ files: [thumbnailReq.file] })
-              .then((r) => r.files.map((f) => ({ ...f, isThumbnail: true })))
-          )
-        }
-        if (otherMediaReq?.length) {
-          fileReqs.push(
-            sdk.admin.upload
-              .create({
-                files: otherMediaReq.map((m) => m.file),
-              })
-              .then((r) => r.files.map((f) => ({ ...f, isThumbnail: false })))
-          )
-        }
-
-        uploadedMedia = (await Promise.all(fileReqs)).flat() as {
-          id?: string
-          url: string
-          isThumbnail: boolean
-          file: File
-        }[]
-      }
+      media = await resolveProductMedia(values.media ?? [])
     } catch (error) {
-      if (error instanceof Error) {
-        toast.error(error.message)
-      }
+      toast.error(
+        (error instanceof Error && error.message) ||
+          t("products.media.failedToUpload")
+      )
+      return
     }
 
     await mutateAsync(
       normalizeProductFormValues({
-        ...payload,
-        media: uploadedMedia,
+        ...values,
+        media,
         status: (isDraftSubmission ? "draft" : "published") as any,
         regionsCurrencyMap,
       }),
@@ -234,7 +196,9 @@ export const ProductCreateForm = ({
           // We want to continue to the next tab on enter instead of saving as draft immediately
           if (e.key === "Enter") {
             if (
-              e.target instanceof HTMLTextAreaElement &&
+              (e.target instanceof HTMLTextAreaElement ||
+                (e.target instanceof HTMLButtonElement &&
+                  e.target.type === "button")) &&
               !(e.metaKey || e.ctrlKey)
             ) {
               return

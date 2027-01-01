@@ -8,7 +8,10 @@ import {
   RejectedFile,
 } from "../../../../../components/common/file-upload"
 import { Form } from "../../../../../components/common/form"
+import { PermissionGuard } from "../../../../../components/common/permission-guard"
+import { useIsModuleInstalled } from "../../../../../hooks/api/modules"
 import { formatFileSize } from "../../../../../lib/format-file-size"
+import { MediaPicker } from "../../../../media/media-picker"
 import { MediaSchema } from "../../../product-create/constants"
 import {
   EditProductMediaSchemaType,
@@ -43,10 +46,12 @@ export const UploadMediaFormItem = ({
   form:
     | UseFormReturn<ProductCreateSchemaType>
     | UseFormReturn<EditProductMediaSchemaType>
-  append: (value: Media) => void
+  append: (value: Media | Media[]) => void
   showHint?: boolean
 }) => {
   const { t } = useTranslation()
+  const { isInstalled, isLoading, isError } =
+    useIsModuleInstalled("mediaLibrary")
 
   const hasInvalidFiles = useCallback(
     (fileList: FileType[] = [], rejectedFiles: RejectedFile[] = []) => {
@@ -102,18 +107,24 @@ export const UploadMediaFormItem = ({
         return
       }
 
-      files?.forEach((f) => append({ ...f, isThumbnail: false }))
+      files.forEach(({ url, file }) =>
+        append({ url, file, isThumbnail: false })
+      )
     },
     [form, append, hasInvalidFiles]
   )
 
-  return (
+  if (isLoading || (isError && !isInstalled)) {
+    return null
+  }
+
+  const item = (
     <Form.Field
       control={
         form.control as UseFormReturn<EditProductMediaSchemaType>["control"]
       }
       name="media"
-      render={() => {
+      render={({ field }) => {
         return (
           <Form.Item>
             <div className="flex flex-col gap-y-2">
@@ -123,20 +134,48 @@ export const UploadMediaFormItem = ({
                   <Form.Hint>{t("products.media.editHint")}</Form.Hint>
                 )}
               </div>
-              <Form.Control>
-                <FileUpload
-                  label={t("products.media.uploadImagesLabel")}
-                  hint={t("products.media.uploadImagesHint")}
-                  hasError={!!form.formState.errors.media}
-                  formats={SUPPORTED_FORMATS}
-                  onUploaded={onUploaded}
+              {isInstalled ? (
+                <MediaPicker
+                  multiple
+                  onSelect={(items) => {
+                    form.clearErrors("media")
+                    const urls = new Set(field.value?.map((image) => image.url))
+                    const additions = items
+                      .filter(({ url }) => !urls.has(url))
+                      .map(({ url, filename, size }) => ({
+                        url,
+                        filename,
+                        size,
+                        isThumbnail: false,
+                        file: null,
+                      }))
+                    if (additions.length) {
+                      append(additions)
+                    }
+                  }}
                 />
-              </Form.Control>
+              ) : (
+                <Form.Control>
+                  <FileUpload
+                    label={t("products.media.uploadImagesLabel")}
+                    hint={t("products.media.uploadImagesHint")}
+                    hasError={!!form.formState.errors.media}
+                    formats={SUPPORTED_FORMATS}
+                    onUploaded={onUploaded}
+                  />
+                </Form.Control>
+              )}
               <Form.ErrorMessage className="whitespace-pre-line" />
             </div>
           </Form.Item>
         )
       }}
     />
+  )
+
+  return (
+    <PermissionGuard permission={isInstalled ? "file:read" : "file:create"}>
+      {item}
+    </PermissionGuard>
   )
 }

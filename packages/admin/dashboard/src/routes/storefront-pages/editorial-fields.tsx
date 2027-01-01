@@ -2,8 +2,10 @@ import { Button, Input, Label, Text, Textarea, toast } from "@medusajs/ui"
 import { useMutation } from "@tanstack/react-query"
 import { useId, useRef, type ComponentProps, type ReactNode } from "react"
 import { PermissionGuard } from "../../components/common/permission-guard"
+import { useIsModuleInstalled } from "../../hooks/api/modules"
 import { sdk } from "../../lib/client"
 import { MEDUSA_STOREFRONT_URL } from "../../lib/storefront"
+import { MediaPicker } from "../media/media-picker"
 import { isPreviewImageUrl } from "./editorial"
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"]
@@ -28,7 +30,17 @@ export function EditorialImage({ src, ...props }: ComponentProps<"img">) {
   )
 }
 
-export function MediaField({ label, value, onChange }: FieldProps) {
+export function MediaField({
+  label,
+  value,
+  alt,
+  onChange,
+}: Omit<FieldProps, "onChange"> & {
+  alt?: string
+  onChange: (url: string, alt?: string) => void
+}) {
+  const { isInstalled, isLoading, isError } =
+    useIsModuleInstalled("mediaLibrary")
   const fileInput = useRef<HTMLInputElement>(null)
   const id = useId()
   const upload = useMutation({
@@ -49,7 +61,7 @@ export function MediaField({ label, value, onChange }: FieldProps) {
       }
       return url
     },
-    onSuccess: onChange,
+    onSuccess: (url) => onChange(url),
     onError: (error) => toast.error(error.message),
   })
 
@@ -72,30 +84,45 @@ export function MediaField({ label, value, onChange }: FieldProps) {
           value={value ?? ""}
           onChange={(event) => onChange(event.target.value)}
         />
-        <PermissionGuard permission="file:create">
-          <input
-            ref={fileInput}
-            type="file"
-            accept={IMAGE_TYPES.join(",")}
-            hidden
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              event.target.value = ""
-              if (file) upload.mutate(file)
+        {isInstalled && (
+          <MediaPicker
+            acceptedTypes={IMAGE_TYPES}
+            onSelect={([image]) => {
+              if (image && isPreviewImageUrl(image.url)) {
+                onChange(
+                  image.url,
+                  alt?.trim() ? undefined : image.alt.trim() || undefined
+                )
+              }
             }}
           />
-          <Button
-            type="button"
-            size="small"
-            variant="secondary"
-            isLoading={upload.isPending}
-            aria-label={`بارگذاری ${label}`}
-            aria-describedby={`${id}-upload-notice`}
-            onClick={() => fileInput.current?.click()}
-          >
-            بارگذاری
-          </Button>
-        </PermissionGuard>
+        )}
+        {!isInstalled && !isLoading && !isError && (
+          <PermissionGuard permission="file:create">
+            <input
+              ref={fileInput}
+              type="file"
+              accept={IMAGE_TYPES.join(",")}
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                event.target.value = ""
+                if (file) upload.mutate(file)
+              }}
+            />
+            <Button
+              type="button"
+              size="small"
+              variant="secondary"
+              isLoading={upload.isPending}
+              aria-label={`بارگذاری ${label}`}
+              aria-describedby={`${id}-upload-notice`}
+              onClick={() => fileInput.current?.click()}
+            >
+              بارگذاری
+            </Button>
+          </PermissionGuard>
+        )}
       </div>
       <Text
         id={`${id}-upload-notice`}
