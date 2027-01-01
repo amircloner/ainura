@@ -393,8 +393,9 @@
 }
 
 .dialog {
-  max-width: min(100% - 28px, 560px);
-  max-height: calc(100dvh - 28px);
+  width: min(calc(100% - 32px), 440px);
+  max-width: min(calc(100% - 32px), 440px);
+  max-height: min(calc(100dvh - 32px), 80dvh);
 }
 
 .form label {

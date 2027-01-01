@@ -1,9 +1,16 @@
-.store-modal.ds-review-composer,
-.store-modal.ds-review-popover {
-  width: min(calc(100% - 24px), 520px);
-  max-height: calc(100dvh - 16px);
+.store-modal.ds-review-composer {
+  width: min(calc(100% - 32px), 420px);
+  max-height: min(calc(100dvh - 32px), 80dvh);
   border: 0;
-  border-radius: 16px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.store-modal.ds-review-popover {
+  width: min(calc(100% - 32px), 360px);
+  max-height: min(calc(100dvh - 32px), 80dvh);
+  border: 0;
+  border-radius: 14px;
   background: #fff;
 }
 
@@ -15,7 +22,7 @@
 .ds-review-composer > .store-modal-inner {
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 16px);
+  max-height: min(calc(100dvh - 32px), 80dvh);
   padding: 0;
 }
 
@@ -236,6 +243,6 @@
 @media (max-width: 520px) {
   .store-modal.ds-review-composer,
   .store-modal.ds-review-popover {
-    width: 100%;
+    width: calc(100% - 16px);
   }
 }

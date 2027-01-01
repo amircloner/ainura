@@ -383,8 +383,8 @@ html:has(dialog[open]) {
 }
 
 .store-modal {
-  width: min(calc(100% - 28px), 640px);
-  max-height: min(calc(100% - 28px), 90dvh);
+  width: min(calc(100% - 32px), 480px);
+  max-height: min(calc(100% - 32px), 80dvh);
   margin: auto;
   padding: 0;
   border: 1px solid var(--store-line);
@@ -396,17 +396,17 @@ html:has(dialog[open]) {
   background: rgb(17 17 17 / 0.65);
 }
 .store-modal-inner {
-  padding: 20px;
+  padding: 16px;
 }
 .store-modal-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-block-end: 15px;
+  gap: 12px;
+  margin-block-end: 12px;
 }
 .store-modal-heading h2 {
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 850;
 }
 .store-search-form {
@@ -1044,12 +1044,12 @@ html:has(dialog[open]) {
   margin-block: 0;
 }
 .store-lightbox {
-  width: calc(100% - 22px);
-  height: calc(100dvh - 22px);
-  max-height: none;
+  width: min(calc(100% - 32px), 780px);
+  height: auto;
+  max-height: min(calc(100dvh - 32px), 80dvh);
 }
 .store-lightbox-body .store-media {
-  height: calc(100dvh - 161px);
+  height: min(60dvh, 520px);
 }
 .store-lightbox-body img {
   object-fit: contain;
